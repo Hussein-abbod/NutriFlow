@@ -13,16 +13,19 @@ NutriFlow is an AI-driven nutrition tracking app (FYP project).
 | --- | --- | --- |
 | `backend/` | Python · FastAPI · SQLAlchemy · MySQL · Alembic · LangChain (Groq, Gemini) · USDA API | **Active** |
 | `frontend/` | React · TypeScript · Vite · PWA (later wrapped with Capacitor for Android/iOS) | **Active — main client** |
-| `mobile/` | Original Flutter app | **FROZEN — reference only** |
+| `flutter` branch → `mobile/` | Original Flutter app (not on `master`) | **FROZEN — reference only** |
 | `screenshots/` | Screenshots of the Flutter app (visual reference) | Reference |
 
-### The Flutter app is frozen
-- **Never edit, delete, move, or reformat anything in `mobile/`.**
+### The Flutter app is frozen (git branch `flutter`)
+- The Flutter app was removed from `master`. It lives only on the **`flutter` branch**, in `mobile/`.
+- **Never commit to the `flutter` branch** and never bring `mobile/` back to `master`.
+- Read its files without switching branches: `git show flutter:mobile/lib/<path>.dart`
+  (list them with `git ls-tree -r --name-only flutter -- mobile/lib`).
 - Use it only as the **source of truth for UI and behaviour**: when building a screen in `frontend/`,
   open the matching Dart file in `mobile/lib/` and reproduce its layout, spacing, colours, typography,
   icons, copy (text), states (loading / empty / error) and animations as closely as the web allows.
-- Design tokens (colours, gradients, font sizes, radii) come from `mobile/lib/config/theme.dart` and
-  `mobile/lib/config/animations.dart`.
+- Design tokens (colours, gradients, font sizes, radii) are already ported to
+  `frontend/src/styles/tokens.css` (from `mobile/lib/config/theme.dart` and `animations.dart`).
 
 ---
 

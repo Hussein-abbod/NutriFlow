@@ -1,5 +1,6 @@
 /**
- * Port of NutriAnimations.stagger(index, total, overlap) from mobile/lib/config/animations.dart.
+ * Port of NutriAnimations.stagger(index, total, overlap) from the Flutter app's
+ * mobile/lib/config/animations.dart (git branch `flutter`).
  * Flutter runs one controller of `controllerMs` and gives each item an Interval(start, end);
  * in CSS that becomes an animation delay + duration per item.
  */

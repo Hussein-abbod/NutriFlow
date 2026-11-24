@@ -1,5 +1,8 @@
 # Migration prompts — Flutter → React + TypeScript (PWA)
 
+> **Historical.** The migration is finished. The Flutter app (`mobile/`) was removed from `master`
+> and lives on the `flutter` branch; read its files with `git show flutter:mobile/<path>`.
+
 Use **one prompt per Claude Code session**, in order. Start each session fresh, from the repo root.
 Each prompt tells the agent to read `AGENTS.md` and `PROJECT_STATE.md` first and to update
 `PROJECT_STATE.md` at the end, so nothing is lost between sessions.

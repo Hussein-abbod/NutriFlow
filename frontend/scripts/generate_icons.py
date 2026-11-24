@@ -1,6 +1,6 @@
 """
-Generate the PWA icons in public/icons from the Flutter app logo
-(mobile/assets/images/logo.png, 1024 x 1024). Run from frontend/:
+Generate the PWA icons in public/icons from the app logo
+(scripts/assets/logo.png, 1024 x 1024). Run from frontend/:
 
     python scripts/generate_icons.py
 
@@ -13,7 +13,7 @@ from pathlib import Path
 from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[2]
-SOURCE = ROOT / "mobile" / "assets" / "images" / "logo.png"
+SOURCE = ROOT / "frontend" / "scripts" / "assets" / "logo.png"
 OUT = ROOT / "frontend" / "public" / "icons"
 
 ANY_SIZES = [48, 72, 96, 128, 144, 152, 192, 256, 384, 512]

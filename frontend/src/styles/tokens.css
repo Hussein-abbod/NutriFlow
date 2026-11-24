@@ -1,6 +1,7 @@
 /*
  * NutriFlow design tokens.
- * Source of truth: mobile/lib/config/theme.dart + mobile/lib/config/animations.dart.
+ * Ported from the Flutter app (git branch `flutter`):
+ * mobile/lib/config/theme.dart + mobile/lib/config/animations.dart.
  * Light theme on :root, dark theme on [data-theme='dark'], which lib/theme sets from the user's
  * choice in Profile or, by default, from prefers-color-scheme (Flutter ThemeMode.system).
  */
