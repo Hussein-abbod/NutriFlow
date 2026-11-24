@@ -3,13 +3,14 @@
 > Every AI session: read [AGENTS.md](AGENTS.md) first, then this file.
 > At the end of the session, update this file so the next session can continue.
 
-_Last updated: 2026-11-24 — session 4 done: **migration complete**. Next: Capacitor (see "Next step")._
+_Last updated: 2026-11-24 — migration complete; Flutter app moved to the `flutter` branch. Next: Capacitor (see "Next step")._
 
 ---
 
 ## Current goal: migrate the client from Flutter to React + TypeScript (PWA)
 
-- The Flutter app in `mobile/` is **frozen** (reference only, do not edit).
+- The Flutter app is **frozen** and is no longer on `master`: it lives on the **`flutter` branch**
+  (`mobile/`). Read it with `git show flutter:mobile/lib/<path>` (see AGENTS.md §1).
 - The new client lives in `frontend/` (React 18 + TypeScript + Vite, PWA). It will later be wrapped
   with Capacitor to produce Android and iOS apps.
 - The FastAPI backend in `backend/` stays and is improved where needed (with tests).
@@ -28,7 +29,7 @@ Status legend: ⬜ not started · 🟨 in progress · ✅ done
 
 ## Flutter → React screen map
 
-| Flutter file (`mobile/lib/…`) | React target (`frontend/src/…`) | Status |
+| Flutter file (`flutter` branch, `mobile/lib/…`) | React target (`frontend/src/…`) | Status |
 | --- | --- | --- |
 | `screens/splash_screen.dart` | `features/auth/pages/SplashPage.tsx` | ✅ |
 | `screens/login_screen.dart` | `features/auth/pages/LoginPage.tsx` | ✅ |
@@ -218,6 +219,7 @@ web gets the refresh cookie). README lists the same endpoints.
 | 2026-11-24 | SW in `prompt` mode (update toast), API never cached; session restore that can't reach the server shows an offline screen | Signed-in users were sent to login when offline |
 | 2026-11-24 | Coach, profile, onboarding are lazy routes; vendor chunks split | Main chunk 507 → 87 kB |
 | 2026-11-24 | `targets_service.apply_daily_targets` shared by profile edits and extend-goal (weeks left; whole period after it ended) | Was inconsistent |
+| 2026-11-24 | Flutter app removed from `master`, kept on the `flutter` branch (made from commit `002c8d5`); logo source moved to `frontend/scripts/assets/logo.png`; `run.bat` / `run_phone.bat` start Vite | Developer no longer uses Flutter; keeps `master` lean |
 
 ## Known issues / TODO
 
@@ -233,9 +235,6 @@ web gets the refresh cookie). README lists the same endpoints.
 - `food_log` async routes (session 3) still call the sync SQLAlchemy session on the event loop; the
   coach route now uses `run_in_threadpool` — do the same in `food_lookup_service` / `food_log_service`.
 - The precache includes the lazy zxing chunk (~460 kB); fine for now, exclude it if install size matters.
-- Old `generated_plugin_registrant.cc` local change in `mobile/` — still not ours, not committed.
-- `mobile/windows/flutter/generated_plugin_registrant.cc` has a local, uncommitted change that was
-  already there before session 2 — not ours, left untouched and not committed.
 - passlib 1.7 + bcrypt 4.2 logs a harmless `bcrypt.__about__` traceback at first hash; consider
   replacing passlib with direct `bcrypt` calls.
 - `npm audit`: 0 production vulnerabilities; 4 moderate dev-only (glob/minimatch inside
@@ -330,7 +329,7 @@ login), axe WCAG 2.1 AA at 360px light + dark on food log / coach / profile (+ s
   `lib/theme`, `lib/platform/notifications` (adapter), `lib/notifications`, `lib/platform/pwa`,
   `app/layout/{OfflineScreen,ConnectionBanner,UpdateToast,RouteErrorScreen}`, `hooks/useOnlineStatus`,
   `hooks/useHeightVariable` (bottom-nav height → `--bottom-nav-height` for the full-height chat).
-- **PWA:** icons from `mobile/assets/images/logo.png` via `frontend/scripts/generate_icons.py` (Pillow);
+- **PWA:** icons from `frontend/scripts/assets/logo.png` (the Flutter logo) via `frontend/scripts/generate_icons.py` (Pillow);
   manifest with all sizes, maskable, shortcuts; `public/sw-notifications.js` (notification click).
 - **Session state:** `SessionStatus` has `unreachable` (refresh got network/429/5xx) → `OfflineScreen`.
 
