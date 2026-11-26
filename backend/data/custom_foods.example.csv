@@ -1,0 +1,3 @@
+name,brand_name,category,aliases,barcode,is_primary,is_liquid,default_serving_size,density_g_per_ml,portion_unit,portion_grams,calories_per_100g,protein_per_100g,carbs_per_100g,fat_per_100g,fiber_per_100g,sugar_per_100g,sodium_per_100g
+Nasi Lemak (with egg & anchovies),,Malaysian Dishes,coconut rice sambal,9550000000012,true,false,280,1.0,plate,280,168,5.8,24.5,5.2,1.2,2.4,310
+Teh Tarik,,Beverages,pulled milk tea,,true,true,240,1.03,glass,250,62,1.6,10.4,1.5,0,9.8,32

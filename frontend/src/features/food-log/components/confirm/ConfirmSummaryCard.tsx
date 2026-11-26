@@ -10,6 +10,13 @@ const MACROS: readonly { key: 'protein' | 'carbs' | 'fat'; label: string; icon: 
   { key: 'fat', label: 'Fat', icon: 'waterDrop' },
 ];
 
+function formatMacroGrams(value: number): string {
+  if (value > 0 && value < 1) {
+    return `${Math.round(value * 10) / 10}g`;
+  }
+  return `${Math.round(value)}g`;
+}
+
 /** Gradient "Total Nutrition" card: kcal counting up (900 ms) and the three macros. */
 export function ConfirmSummaryCard({ totals }: { totals: PortionNutrition }) {
   const calories = useCountUp(totals.calories, 900);
@@ -26,7 +33,7 @@ export function ConfirmSummaryCard({ totals }: { totals: PortionNutrition }) {
         {MACROS.map(({ key, label, icon }) => (
           <div key={key} className={styles.macro}>
             <dt className={styles.macroLabel}>{label}</dt>
-            <dd className={styles.macroValue}>{Math.round(totals[key])}g</dd>
+            <dd className={styles.macroValue}>{formatMacroGrams(totals[key])}</dd>
             <Icon name={icon} size={16} className={styles.macroIcon} />
           </div>
         ))}

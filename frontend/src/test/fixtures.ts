@@ -85,6 +85,7 @@ export function buildFoodResult(overrides: Partial<FoodItemResultDto> = {}): Foo
     fdc_id: 169757,
     food_name: 'Rice, white, long-grain, cooked',
     brand_name: null,
+    is_verified: true,
     serving_size: 100,
     serving_unit: 'g',
     calories: 130,

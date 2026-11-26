@@ -1,18 +1,24 @@
-"""Smoke tests proving external services are mocked and food-log ownership is enforced."""
+"""Smoke tests proving local catalog works offline and food-log ownership is enforced."""
 
 from datetime import date
+import httpx
 
 from app.models.food_log import FoodLog, FoodLogItem, LogMethod, MealType
+from app.services import usda_client
 
 
-def test_text_search_uses_mocked_usda(client, auth_headers):
+def test_text_search_uses_local_catalog_without_external_usda(client, auth_headers, monkeypatch):
+    async def forbidden(*args, **kwargs):
+        raise httpx.ConnectError("External USDA must not be called for text search")
+
+    monkeypatch.setattr(usda_client, "search_foods", forbidden)
     response = client.post(
         "/food-log/text",
         json={"query": "rice", "meal_type": "lunch"},
         headers=auth_headers,
     )
     assert response.status_code == 200
-    assert response.json()[0]["food_name"] == "rice (USDA)"
+    assert response.json()[0]["food_name"] == "Rice, white, long-grain, cooked"
 
 
 def test_user_cannot_delete_another_users_food_item(client, auth_headers, other_auth_headers, db_session):

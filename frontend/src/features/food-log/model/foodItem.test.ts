@@ -22,22 +22,29 @@ describe('fromFoodResult', () => {
     expect(item.per100g.calories).toBe(130);
   });
 
-  it('falls back to 100 g and gives every food its own key', () => {
+  it('falls back to 100 g (or 240 ml for liquids) and gives every food its own key', () => {
     const result = buildFoodResult({ serving_size: null, serving_unit: null });
     const first = fromFoodResult(result);
     expect(first).toMatchObject({ quantity: 100, unit: 'g' });
     expect(fromFoodResult(result).key).not.toBe(first.key);
     expect(duplicateItem(first).key).not.toBe(first.key);
+
+    const drink = fromFoodResult(
+      buildFoodResult({ is_liquid: true, serving_size: null, serving_unit: null }),
+    );
+    expect(drink).toMatchObject({ quantity: 240, unit: 'ml', isLiquid: true });
   });
 });
 
-describe('quantityInGrams (FoodItemModel._quantityInGrams)', () => {
+describe('quantityInGrams', () => {
   it.each([
     [100, 'g', 100],
+    [1, 'g', 1],
     [2, 'oz', 56.699],
     [1, 'lb', 453.592],
     [0.5, 'kg', 500],
     [250, 'ml', 250],
+    [1.5, 'L', 1500],
     [1, 'fl oz', 29.5735],
     [2, 'cup', 480],
     [1, 'cups', 240],
@@ -54,10 +61,23 @@ describe('quantityInGrams (FoodItemModel._quantityInGrams)', () => {
   ])('%s %s = %s g', (quantity, unit, grams) => {
     expect(quantityInGrams(quantity, unit)).toBeCloseTo(grams, 3);
   });
+
+  it('prefers verified food portions and liquid density over generic defaults', () => {
+    const ricePortions = [{ unit: 'cup', gramWeight: 158 }];
+    expect(quantityInGrams(1, 'cup', ricePortions)).toBe(158);
+    expect(quantityInGrams(50, 'g', ricePortions)).toBe(50);
+
+    const milkPortions = [
+      { unit: 'ml', gramWeight: 1.0167 },
+      { unit: 'cup', gramWeight: 244 },
+    ];
+    expect(quantityInGrams(250, 'ml', milkPortions)).toBeCloseTo(254.175, 2);
+    expect(quantityInGrams(1, 'L', milkPortions)).toBeCloseTo(1016.7, 2);
+  });
 });
 
 describe('portions', () => {
-  it('scales per-100 g values to the portion, rounded to one decimal', () => {
+  it('scales per-100 g values to the portion, including 1 g and verified portions', () => {
     expect(portionNutrition(withPortion(rice(), 200))).toEqual({
       calories: 260,
       protein: 5.4,
@@ -65,6 +85,29 @@ describe('portions', () => {
       fat: 0.6,
     });
     expect(portionNutrition(withPortion(rice(), 1, 'cup')).calories).toBe(312);
+
+    const verifiedEgg = fromFoodResult(
+      buildFoodResult({
+        food_name: 'Egg, whole, cooked, hard-boiled',
+        calories: 155,
+        protein: 12.6,
+        carbs: 1.1,
+        fat: 10.6,
+        portions: [{ unit: 'large egg', gram_weight: 50 }],
+      }),
+    );
+    expect(portionNutrition(withPortion(verifiedEgg, 2, 'large egg'))).toEqual({
+      calories: 155,
+      protein: 12.6,
+      carbs: 1.1,
+      fat: 10.6,
+    });
+    expect(portionNutrition(withPortion(verifiedEgg, 1, 'g'))).toEqual({
+      calories: 1.6,
+      protein: 0.1,
+      carbs: 0,
+      fat: 0.1,
+    });
   });
 
   it('sums several foods', () => {
@@ -94,22 +137,50 @@ describe('portions', () => {
 
 describe('units', () => {
   it.each([
-    ['Egg, whole, raw', ['large egg', 'medium egg', 'small egg', 'g', 'oz']],
-    ['Milk, whole', ['cup', 'fl oz', 'ml', 'tbsp', 'tsp', 'g']],
-    ['Rice, cooked', ['cup', 'bowl', 'g', 'oz']],
-    ['Bread, white', ['slice', 'g', 'oz']],
-    ['Chicken breast', ['g', 'oz', 'lb', 'piece']],
-  ])('offers the Flutter units for %s (plus the current unit)', (foodName, units) => {
-    expect(availableUnits({ foodName, unit: 'g' })).toEqual(units);
+    ['Egg, whole, raw', 'g', ['large egg', 'medium egg', 'small egg', 'g', 'oz']],
+    ['Milk, whole', 'ml', ['cup', 'fl oz', 'ml', 'L', 'tbsp', 'tsp', 'g']],
+    ['Olive oil', 'tbsp', ['cup', 'fl oz', 'ml', 'L', 'tbsp', 'tsp', 'g']],
+    ['Rice, cooked', 'g', ['cup', 'bowl', 'g', 'oz']],
+    ['Bread, white', 'g', ['slice', 'g', 'oz']],
+    ['Chicken breast', 'g', ['g', 'oz', 'lb', 'piece']],
+  ])('always includes g (and L for drinks) for %s', (foodName, unit, units) => {
+    expect(availableUnits({ foodName, unit })).toEqual(units);
+  });
+
+  it('builds unit lists from verified catalog portions for solids and drinks', () => {
+    expect(
+      availableUnits({
+        foodName: 'Egg, whole, cooked',
+        unit: 'large egg',
+        portions: [
+          { unit: 'large egg', gramWeight: 50 },
+          { unit: 'small egg', gramWeight: 38 },
+        ],
+      }),
+    ).toEqual(['g', 'large egg', 'small egg', 'oz']);
+
+    expect(
+      availableUnits({
+        foodName: 'Milk, whole',
+        unit: 'ml',
+        isLiquid: true,
+        portions: [
+          { unit: 'ml', gramWeight: 1.0167 },
+          { unit: 'L', gramWeight: 1016.7 },
+          { unit: 'cup', gramWeight: 244 },
+        ],
+      }),
+    ).toEqual(['ml', 'L', 'cup', 'g', 'fl oz']);
   });
 
   it('falls back to the full unit list', () => {
-    expect(availableUnits({ foodName: 'Apple', unit: 'g' })).toHaveLength(12);
+    expect(availableUnits({ foodName: 'Apple', unit: 'g' })).toHaveLength(13);
   });
 
-  it('steps grams and millilitres by 10, everything else by 1', () => {
+  it('steps g and ml by 10, L by 0.5, everything else by 1', () => {
     expect(quantityStep('g')).toBe(10);
     expect(quantityStep('ML')).toBe(10);
+    expect(quantityStep('L')).toBe(0.5);
     expect(quantityStep('cup')).toBe(1);
   });
 

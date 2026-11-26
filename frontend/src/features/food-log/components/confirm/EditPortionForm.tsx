@@ -22,7 +22,7 @@ export interface EditPortionFormProps {
 /** Quantity + unit with a live kcal preview; "Update" saves a valid portion. */
 export function EditPortionForm({ item, onSave }: EditPortionFormProps) {
   const units = useMemo(() => availableUnits(item), [item]);
-  const schema = useMemo(() => portionSchema(units), [units]);
+  const schema = useMemo(() => portionSchema(units, item.portions), [units, item.portions]);
   const form = useForm<PortionForm, unknown, z.output<typeof schema>>({
     resolver: zodResolver(schema),
     defaultValues: { quantity: formatQuantity(item.quantity), unit: item.unit },

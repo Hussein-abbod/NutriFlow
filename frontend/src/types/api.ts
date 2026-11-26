@@ -176,13 +176,23 @@ export interface ImageRequestDto {
   meal_type: MealType;
 }
 
+/** backend: schemas.food_log.FoodPortionOut */
+export interface FoodPortionDto {
+  unit: string;
+  gram_weight: number;
+}
+
 /** backend: schemas.food_log.FoodItemResult — nutrients are per 100 g. */
 export interface FoodItemResultDto {
   fdc_id: number | null;
+  food_id?: number | null;
   food_name: string;
   brand_name: string | null;
+  is_verified?: boolean;
+  is_liquid?: boolean;
   serving_size: number | null;
   serving_unit: string | null;
+  portions?: FoodPortionDto[];
   calories: number;
   protein: number;
   carbs: number;

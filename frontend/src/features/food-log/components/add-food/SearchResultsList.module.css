@@ -34,13 +34,28 @@
   min-width: 0;
 }
 
+.nameRow {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-1);
+}
+
+.verifiedIcon {
+  flex-shrink: 0;
+  margin-top: var(--radius-xs);
+  color: var(--color-primary);
+}
+
 .name {
+  flex: 1;
+  min-width: 0;
   color: var(--color-on-surface);
   font: 700 16px/1.4 var(--font-family);
   overflow-wrap: anywhere;
 }
 
 .detail {
+  margin-top: var(--radius-xs);
   color: var(--color-text-secondary);
   font: 400 12px/1.4 var(--font-family);
 }

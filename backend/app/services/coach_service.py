@@ -53,7 +53,7 @@ def _prepare(db: Session, user: User, data: CoachMessageRequest):
     else:
         prompt = data.message
         opening = CoachMessage(user_id=user.id, role=MessageRole.USER, content=data.message)
-    return coach_agent.build_user_context(db, user), history, prompt, opening
+    return coach_agent.build_user_context(db, user, query_hint=prompt), history, prompt, opening
 
 
 def _store(db: Session, user: User, opening: CoachMessage, reply_text: str) -> CoachMessage:

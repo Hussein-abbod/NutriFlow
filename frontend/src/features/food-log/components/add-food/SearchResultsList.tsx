@@ -12,7 +12,7 @@ function describe(item: FoodItem): string {
   return item.brandName ? `${item.brandName} · ${calories}` : calories;
 }
 
-/** Result cards of TextFoodScreen: icon, name, "brand · kcal / portion" and an add button. */
+/** Result cards of TextFoodScreen: icon, name (+ Verified badge), "brand · kcal / portion" and add button. */
 export function SearchResultsList({ results, onAdd }: SearchResultsListProps) {
   return (
     <ul className={styles.list} aria-label="Search results">
@@ -22,7 +22,12 @@ export function SearchResultsList({ results, onAdd }: SearchResultsListProps) {
             <Icon name="restaurant" />
           </span>
           <div className={styles.text}>
-            <p className={styles.name}>{item.foodName}</p>
+            <div className={styles.nameRow}>
+              {item.isVerified && (
+                <Icon name="verified" size={16} label="Verified" className={styles.verifiedIcon} />
+              )}
+              <p className={styles.name}>{item.foodName}</p>
+            </div>
             <p className={styles.detail}>{describe(item)}</p>
           </div>
           <button
