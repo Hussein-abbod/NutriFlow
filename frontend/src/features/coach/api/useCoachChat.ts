@@ -1,5 +1,8 @@
 import { useMutation, useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query';
-import type { CoachMessageDto, CoachRole } from '@/types/api';
+// Only the query keys: the dashboard feature's index would pull its lazy chart bundle in.
+import { dashboardKeys } from '@/features/dashboard/api/queryKeys';
+import { foodLogKeys } from '@/features/food-log';
+import type { CoachMessageDto, CoachRole, FoodSubmitRequestDto } from '@/types/api';
 import type { CoachContext } from '../navigation';
 import { coachApi } from './coachApi';
 import { coachKeys } from './queryKeys';
@@ -41,7 +44,8 @@ export function useCoachHistory() {
 export function useSendCoachMessage() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (message: string) => coachApi.send({ message }),
+    // The local hour picks the meal when the user says what they ate.
+    mutationFn: (message: string) => coachApi.send({ message, local_hour: new Date().getHours() }),
     onMutate: (message) => appendLocal(queryClient, localMessage('user', message)),
     onSuccess: (reply) =>
       queryClient.setQueryData<Messages>(coachKeys.history(), (old = []) => [...old, reply]),
@@ -62,6 +66,29 @@ export function useDiscussMeal() {
     onMutate: (context) => appendLocal(queryClient, localMessage('assistant', context.advice)),
     onError: (_error, _context, local) => removeLocal(queryClient, local?.localId),
     onSettled: () => queryClient.invalidateQueries({ queryKey: coachKeys.history() }),
+  });
+}
+
+/**
+ * "Add N items" on a food draft: the meal is saved, the message comes back linked to it, and
+ * the food log and dashboard reload. A failure (e.g. already logged in another tab) reloads
+ * the conversation so the card shows the stored state.
+ */
+export function useLogFoodDraft() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (input: { messageId: number; body: FoodSubmitRequestDto }) =>
+      coachApi.logFoodDraft(input.messageId, input.body),
+    onSuccess: (logged) => {
+      queryClient.setQueryData<Messages>(coachKeys.history(), (old = []) =>
+        old.map((message) => (message.id === logged.id ? logged : message)),
+      );
+      return Promise.all([
+        queryClient.invalidateQueries({ queryKey: foodLogKeys.all, refetchType: 'all' }),
+        queryClient.invalidateQueries({ queryKey: dashboardKeys.all }),
+      ]);
+    },
+    onError: () => queryClient.invalidateQueries({ queryKey: coachKeys.history() }),
   });
 }
 

@@ -298,13 +298,32 @@ export interface AllergiesResponseDto {
 
 export type CoachRole = 'user' | 'assistant';
 
-/** backend: schemas.coach.CoachMessageOut */
+/** backend: schemas.coach.FoodDraftOut — foods found in "I ate …"; no meal = the coach asks. */
+export interface CoachFoodDraftDto {
+  meal_type: MealType | null;
+  items: FoodItemResultDto[];
+}
+
+/** backend: schemas.coach.CoachLoggedMealOut — the meal a food draft was logged as. */
+export interface CoachLoggedMealDto {
+  id: number;
+  meal_type: MealType;
+  total_calories: number | null;
+}
+
+/** backend: schemas.coach.CoachMessageOut (messages shown before they are stored have no draft). */
 export interface CoachMessageDto {
   id: number;
   role: CoachRole;
   content: string;
   created_at: string;
+  food_draft?: CoachFoodDraftDto | null;
+  food_log?: CoachLoggedMealDto | null;
 }
 
-/** backend: schemas.coach.CoachMessageRequest — a message, or a logged meal to discuss. */
-export type CoachMessageRequestDto = { message: string } | { food_log_id: number };
+/**
+ * backend: schemas.coach.CoachMessageRequest — a message (with the user's local hour, which
+ * picks the meal of reported food), or a logged meal to discuss.
+ */
+export type CoachMessageRequestDto =
+  { message: string; local_hour?: number } | { food_log_id: number };

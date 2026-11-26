@@ -73,7 +73,9 @@ describe('CoachPage', () => {
 
     expect(await within(list).findByText('Coach reply to: What about dinner?')).toBeVisible();
     expect(within(list).queryByRole('status')).not.toBeInTheDocument();
-    expect(coach.requests).toEqual([{ message: 'What about dinner?' }]);
+    expect(coach.requests).toEqual([
+      { message: 'What about dinner?', local_hour: expect.any(Number) },
+    ]);
   });
 
   it('sends with Enter and adds a new line with Shift+Enter', async () => {
@@ -83,7 +85,11 @@ describe('CoachPage', () => {
     await userEvents.type(input(), 'Line one{Shift>}{Enter}{/Shift}Line two');
     expect(coach.requests).toEqual([]);
     await userEvents.keyboard('{Enter}');
-    await waitFor(() => expect(coach.requests).toEqual([{ message: 'Line one\nLine two' }]));
+    await waitFor(() =>
+      expect(coach.requests).toEqual([
+        { message: 'Line one\nLine two', local_hour: expect.any(Number) },
+      ]),
+    );
   });
 
   it('keeps the earlier conversation when a message is sent before it has loaded', async () => {
@@ -117,7 +123,9 @@ describe('CoachPage', () => {
     expect(
       await within(await conversation()).findByText(/Coach reply to: Suggest some/),
     ).toBeVisible();
-    expect(coach.requests).toEqual([{ message: 'Suggest some low calorie snacks' }]);
+    expect(coach.requests).toEqual([
+      { message: 'Suggest some low calorie snacks', local_hour: expect.any(Number) },
+    ]);
   });
 
   it('takes the question back and keeps the text when the coach is unavailable', async () => {

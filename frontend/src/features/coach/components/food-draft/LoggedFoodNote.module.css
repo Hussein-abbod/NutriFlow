@@ -1,0 +1,39 @@
+.note {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-2);
+  padding: var(--space-1) var(--space-1) var(--space-1) var(--space-3);
+  border-radius: var(--space-4);
+  background: var(--color-draft-bar);
+  color: var(--color-on-draft-bar);
+  font: var(--font-label-lg);
+}
+
+.icon {
+  flex: none;
+  color: var(--color-on-draft-bar);
+}
+
+.text {
+  flex: 1;
+  min-width: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.link {
+  display: inline-grid;
+  place-items: center;
+  min-height: 44px;
+  padding: 0 var(--space-3);
+  border-radius: var(--radius-chip);
+  color: inherit;
+  font: var(--font-label-lg);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.link:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: -2px;
+}

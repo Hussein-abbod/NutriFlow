@@ -1,0 +1,77 @@
+/*
+ * Macros across the top (they wrap item by item when the numbers are long); below, the total
+ * takes the free space and the button keeps its size, dropping under the total only when a
+ * very large total leaves no room.
+ */
+.bar {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-3) var(--space-3) var(--space-4);
+  border-radius: 18px;
+  background: var(--color-draft-bar);
+  color: var(--color-on-draft-bar);
+}
+
+.macros {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font: var(--font-body-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+.macro {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  white-space: nowrap;
+}
+
+.dot {
+  flex: none;
+  width: 7px;
+  height: 7px;
+  border-radius: var(--radius-full);
+}
+
+.protein {
+  background: var(--color-macro-protein);
+}
+
+.carbs {
+  background: var(--color-macro-carbs);
+}
+
+.fat {
+  background: var(--color-macro-fat);
+}
+
+.footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+}
+
+.total {
+  flex: 1 1 auto;
+  min-width: 0;
+  font: var(--font-label-md);
+  overflow-wrap: anywhere;
+}
+
+.calories {
+  font: 700 18px/1.2 var(--font-family);
+  font-variant-numeric: tabular-nums;
+}
+
+.add {
+  flex: none;
+  margin-left: auto;
+  padding: 0 var(--space-5);
+  font: var(--font-label-lg);
+}

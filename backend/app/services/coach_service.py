@@ -11,7 +11,7 @@ from app.models.coach_message import CoachMessage, MessageRole
 from app.models.food_log import FoodLog
 from app.models.user import User
 from app.schemas.coach import CoachMessageRequest
-from app.services import coach_agent
+from app.services import coach_agent, coach_food_service
 
 # Earlier messages the model sees (10 exchanges), like the old window memory.
 MEMORY_WINDOW = 20
@@ -56,8 +56,12 @@ def _prepare(db: Session, user: User, data: CoachMessageRequest):
     return coach_agent.build_user_context(db, user, query_hint=prompt), history, prompt, opening
 
 
-def _store(db: Session, user: User, opening: CoachMessage, reply_text: str) -> CoachMessage:
-    reply = CoachMessage(user_id=user.id, role=MessageRole.ASSISTANT, content=reply_text)
+def _store(
+    db: Session, user: User, opening: CoachMessage, reply_text: str, food_draft: dict | None = None
+) -> CoachMessage:
+    reply = CoachMessage(
+        user_id=user.id, role=MessageRole.ASSISTANT, content=reply_text, food_draft=food_draft
+    )
     db.add(opening)
     db.flush()  # the opening gets the lower id, so it sorts first within the same second
     db.add(reply)
@@ -74,7 +78,15 @@ async def send_message(db: Session, user: User, data: CoachMessageRequest) -> Co
     With `food_log_id` the meal's advice is added to the chat as a coach message and the
     coach acknowledges it; the instruction sent to the model is not stored. Database work
     runs in the threadpool (sync session), so it never blocks the event loop.
+
+    A message that reports food the user ate ("I had 2 eggs") is answered with a food draft
+    for the user to confirm (coach_food_service) instead of a model reply.
     """
+    if data.message is not None:
+        found = await coach_food_service.find_food_draft(db, data.message, data.local_hour)
+        if found is not None:
+            opening = CoachMessage(user_id=user.id, role=MessageRole.USER, content=data.message)
+            return await run_in_threadpool(_store, db, user, opening, found.reply, found.draft)
     context, history, prompt, opening = await run_in_threadpool(_prepare, db, user, data)
     try:
         reply_text = await coach_agent.generate_reply(context, history, prompt)

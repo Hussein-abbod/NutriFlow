@@ -16,7 +16,14 @@ os.environ["CORS_ORIGINS"] = "http://localhost:5174"
 
 from app.database import SessionLocal  # noqa: E402
 from app.main import app  # noqa: E402
-from app.services import advice_agent, barcode_client, coach_agent, usda_client  # noqa: E402
+from app.services import (  # noqa: E402
+    advice_agent,
+    barcode_client,
+    coach_agent,
+    food_report_parser,
+    usda_client,
+)
+from app.services.food_report_parser import FoodReport, ReportedFood  # noqa: E402
 from app.utils.food_cleaner import CleanedFood, CleanedPortion, build_search_text  # noqa: E402
 from scripts.seed_foods import upsert_foods  # noqa: E402
 
@@ -120,11 +127,26 @@ async def fake_coach_reply(user_context: str, history, message: str) -> str:
     return f"Coach says: try more vegetables with \"{message[:60]}\"."
 
 
+async def fake_parse_food_report(message: str, max_items: int) -> FoodReport | None:
+    """'I ate ...' always reports 2 eggs and a cup of rice (the meal comes from the hour)."""
+    if not message.lower().startswith("i ate"):
+        return None
+    return FoodReport(
+        meal=None,
+        foods=[
+            # Exact catalog names: the dev database also holds the full USDA catalog.
+            ReportedFood("Egg, whole, cooked, hard-boiled", 2, "egg"),
+            ReportedFood("Rice, white, long-grain, cooked", 1, "cup"),
+        ],
+    )
+
+
 usda_client.search_by_barcode = fake_search_by_barcode
 barcode_client.search_openfoodfacts = fake_openfoodfacts
 advice_agent.parse_food_text = fake_parse_food_text
 advice_agent.identify_foods_from_image = fake_identify_foods_from_image
 advice_agent.generate_meal_advice = fake_meal_advice
 coach_agent.generate_reply = fake_coach_reply
+food_report_parser.parse_food_report = fake_parse_food_report
 
 __all__ = ["app"]
