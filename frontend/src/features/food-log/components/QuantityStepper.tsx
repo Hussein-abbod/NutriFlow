@@ -1,6 +1,6 @@
 import { Icon } from '@/components';
 import { cn } from '@/lib/utils/cn';
-import { formatQuantity, quantityInGrams, quantityStep } from '../model/foodItem';
+import { formatQuantity, quantityInGrams, quantityStep, type FoodPortion } from '../model/foodItem';
 import { FOOD_LIMITS } from '../schemas/limits';
 import styles from './QuantityStepper.module.css';
 
@@ -8,15 +8,16 @@ export interface QuantityStepperProps {
   foodName: string;
   quantity: number;
   unit: string;
+  portions?: readonly FoodPortion[];
   onChange: (quantity: number) => void;
   /** `large`: the barcode result card (filled 32px icons, 20px value). */
   size?: 'compact' | 'large';
 }
 
-function canIncrease(quantity: number, unit: string): boolean {
+function canIncrease(quantity: number, unit: string, portions?: readonly FoodPortion[]): boolean {
   return (
     quantity <= FOOD_LIMITS.quantityMax &&
-    quantityInGrams(quantity, unit) <= FOOD_LIMITS.portionGramsMax
+    quantityInGrams(quantity, unit, portions) <= FOOD_LIMITS.portionGramsMax
   );
 }
 
@@ -25,6 +26,7 @@ export function QuantityStepper({
   foodName,
   quantity,
   unit,
+  portions,
   onChange,
   size = 'compact',
 }: QuantityStepperProps) {
@@ -52,7 +54,7 @@ export function QuantityStepper({
         type="button"
         className={styles.button}
         aria-label={`More ${foodName}`}
-        disabled={!canIncrease(quantity + step, unit)}
+        disabled={!canIncrease(quantity + step, unit, portions)}
         onClick={() => onChange(quantity + step)}
       >
         <Icon name={large ? 'addCircle' : 'addCircleOutline'} size={large ? 32 : 24} />

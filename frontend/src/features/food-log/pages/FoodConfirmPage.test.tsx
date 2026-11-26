@@ -134,6 +134,60 @@ describe('FoodConfirmPage', () => {
     expect(screen.getByRole('region', { name: 'Total Nutrition' })).toHaveTextContent('524 kcal');
   });
 
+  it('supports 1 g portions with sub-gram macro precision and drink ml/L switching', async () => {
+    const milk = fromFoodResult(
+      buildFoodResult({
+        fdc_id: 171265,
+        food_name: 'Milk, whole',
+        is_liquid: true,
+        serving_size: 240,
+        serving_unit: 'ml',
+        calories: 61,
+        protein: 3.2,
+        carbs: 4.8,
+        fat: 3.3,
+        portions: [
+          { unit: 'ml', gram_weight: 1.0167 },
+          { unit: 'L', gram_weight: 1016.7 },
+          { unit: 'cup', gram_weight: 244 },
+        ],
+      }),
+    );
+    const tinyChicken = fromFoodResult(
+      buildFoodResult({
+        fdc_id: 171477,
+        food_name: 'Chicken breast, cooked',
+        serving_size: 1,
+        serving_unit: 'g',
+        calories: 165,
+        protein: 31,
+        carbs: 0,
+        fat: 3.6,
+      }),
+    );
+    const { unmount } = renderConfirm({
+      items: [tinyChicken],
+      method: 'text',
+      returnSteps: 0,
+    });
+    const summary = await screen.findByRole('region', { name: 'Total Nutrition' });
+    expect(summary).toHaveTextContent('Protein0.3g');
+    unmount();
+
+    // Also verify drink switching between ml, L and g
+    const milkView = renderConfirm({ items: [milk], method: 'text', returnSteps: 0 });
+    await milkView.userEvents.click(
+      await screen.findByRole('button', { name: 'Edit Milk, whole: 240 ml 149 kcal' }),
+    );
+    const sheet = screen.getByRole('dialog', { name: 'Edit Milk, whole' });
+    const qtyInput = within(sheet).getByRole('textbox', { name: 'Quantity' });
+    const unitSelect = within(sheet).getByRole('combobox', { name: 'Unit' });
+    await milkView.userEvents.clear(qtyInput);
+    await milkView.userEvents.type(qtyInput, '0.5');
+    await milkView.userEvents.selectOptions(unitSelect, 'L');
+    expect(within(sheet).getByText('310 kcal · 0.5 L')).toBeInTheDocument();
+  });
+
   it('removes foods and disables Log Meal when none are left', async () => {
     const { userEvents } = renderConfirm();
     await userEvents.click(await screen.findByRole('button', { name: 'Remove Chicken breast' }));

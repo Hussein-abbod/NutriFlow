@@ -1,4 +1,4 @@
-"""Food-log lookups: POST /food-log/text, /barcode and /image (USDA, Groq, Gemini mocked)."""
+"""Food-log lookups: POST /food-log/text, /barcode and /image (local catalog + mocked external barcode/AI)."""
 
 import asyncio
 import base64
@@ -7,7 +7,7 @@ import httpx
 import pytest
 from tenacity import stop_after_attempt
 
-from app.services import advice_agent, usda_client
+from app.services import advice_agent, food_catalog_service, usda_client
 from app.utils.image_validation import MAX_BASE64_CHARS, MAX_IMAGE_BYTES
 
 # conftest replaces usda_client.search_by_barcode for every test; keep the real one here.
@@ -55,21 +55,23 @@ def test_lookups_require_auth(client, method, path, body):
     assert getattr(client, method)(path, **kwargs).status_code == 401
 
 
-# ---------- POST /text ----------
+# ---------- POST /text (local verified catalog) ----------
 
 
-def test_text_search_returns_usda_values_per_100g(client, auth_headers):
+def test_text_search_returns_local_verified_values_per_100g(client, auth_headers):
     response = client.post("/food-log/text", json={"query": "  rice ", "meal_type": "lunch"}, headers=auth_headers)
 
     assert response.status_code == 200
-    [food] = response.json()
-    assert food["food_name"] == "rice (USDA)"
-    assert food["serving_size"] == 100
-    assert food["serving_unit"] == "g"
-    assert food["calories"] == 130
+    foods = response.json()
+    assert foods[0]["food_name"] == "Rice, white, long-grain, cooked"
+    assert foods[0]["is_verified"] is True
+    assert foods[0]["serving_size"] == 100
+    assert foods[0]["serving_unit"] == "g"
+    assert foods[0]["calories"] == 130
+    assert foods[0]["portions"] == [{"unit": "cup", "gram_weight": 158.0}]
 
 
-def test_ai_parse_keeps_valid_items_with_their_portions(client, auth_headers, monkeypatch):
+def test_ai_parse_keeps_valid_items_with_their_verified_portions(client, auth_headers, monkeypatch):
     async def fake_parse(text):
         return [
             {"food_name": "egg, whole, raw", "quantity": 2, "unit": "Egg"},
@@ -89,9 +91,9 @@ def test_ai_parse_keeps_valid_items_with_their_portions(client, auth_headers, mo
     assert response.status_code == 200
     foods = response.json()
     assert [(f["food_name"], f["serving_size"], f["serving_unit"]) for f in foods] == [
-        ("egg, whole, raw (USDA)", 2, "egg"),
-        ("milk, whole (USDA)", 100, "cup"),
-        ("toast (USDA)", 100, "g"),
+        ("Egg, whole, raw", 2, "large egg"),
+        ("Milk, whole, 3.25% milkfat", 100, "cup"),
+        ("Bread, white, commercially prepared, toasted", 100, "g"),
     ]
 
 
@@ -99,33 +101,42 @@ def test_ai_parse_falls_back_to_the_query_and_keeps_unknown_foods(client, auth_h
     async def fake_parse(text):
         return []
 
-    async def no_match(query, page_size=10):
-        return []
-
     monkeypatch.setattr(advice_agent, "parse_food_text", fake_parse)
-    monkeypatch.setattr(usda_client, "search_foods", no_match)
     response = client.post(
         "/food-log/text",
-        json={"query": "grandma's stew", "meal_type": "dinner", "use_ai_parse": True},
+        json={"query": "grandma's dragonfruit stew", "meal_type": "dinner", "use_ai_parse": True},
         headers=auth_headers,
     )
 
     assert response.status_code == 200
     assert response.json() == [
         {
-            "fdc_id": None, "food_name": "grandma's stew", "brand_name": None, "serving_size": 100.0,
-            "serving_unit": "g", "calories": 0, "protein": 0, "carbs": 0, "fat": 0, "fiber": 0,
-            "sugar": 0, "sodium": 0,
+            "fdc_id": None,
+            "food_id": None,
+            "food_name": "grandma's dragonfruit stew",
+            "brand_name": None,
+            "is_verified": False,
+            "is_liquid": False,
+            "serving_size": 100.0,
+            "serving_unit": "g",
+            "portions": [],
+            "calories": 0,
+            "protein": 0,
+            "carbs": 0,
+            "fat": 0,
+            "fiber": 0,
+            "sugar": 0,
+            "sodium": 0,
         }
     ]
 
 
-def test_usda_outage_is_a_503_with_a_friendly_message(client, auth_headers, monkeypatch):
-    async def down(query, page_size=10):
+def test_barcode_external_outage_is_a_503_with_a_friendly_message(client, auth_headers, monkeypatch):
+    async def down(upc):
         raise httpx.ConnectError("boom")
 
-    monkeypatch.setattr(usda_client, "search_foods", down)
-    response = client.post("/food-log/text", json={"query": "rice", "meal_type": "lunch"}, headers=auth_headers)
+    monkeypatch.setattr(usda_client, "search_by_barcode", down)
+    response = client.post("/food-log/barcode", json={"barcode": "999999999999"}, headers=auth_headers)
 
     assert response.status_code == 503
     assert response.json() == {"detail": "The food database is not available right now. Please try again."}
@@ -148,13 +159,23 @@ def test_text_search_validation(client, auth_headers, body):
 # ---------- POST /barcode ----------
 
 
-def test_barcode_lookup(client, auth_headers):
+def test_barcode_lookup_and_local_cache(client, auth_headers, monkeypatch):
     response = client.post("/food-log/barcode", json={"barcode": " 012345678905 "}, headers=auth_headers)
 
     assert response.status_code == 200
     body = response.json()
     assert body["food_name"] == "Barcode 012345678905"
     assert body["calories"] == 130
+    assert body["is_verified"] is False
+
+    # Second scan uses the local DB cache without touching the external client
+    async def down(upc):
+        raise httpx.ConnectError("offline")
+
+    monkeypatch.setattr(usda_client, "search_by_barcode", down)
+    cached_resp = client.post("/food-log/barcode", json={"barcode": "012345678905"}, headers=auth_headers)
+    assert cached_resp.status_code == 200
+    assert cached_resp.json()["food_name"] == "Barcode 012345678905"
 
 
 def test_unknown_barcode_is_404(client, auth_headers, monkeypatch):
@@ -171,7 +192,6 @@ def test_unknown_barcode_is_404(client, auth_headers, monkeypatch):
 @pytest.mark.parametrize("barcode", ["", "abc", "1234567", "123456789012345", "0123-4567-8905", "12345678\n"])
 def test_barcode_format_is_validated(client, auth_headers, barcode):
     response = client.post("/food-log/barcode", json={"barcode": barcode}, headers=auth_headers)
-    # A trailing newline is whitespace and is stripped, so only that one is accepted.
     expected = 200 if barcode == "12345678\n" else 422
     assert response.status_code == expected
 
@@ -215,8 +235,8 @@ def test_image_identification(client, auth_headers, identified, image, mime):
     assert identified == [mime]
     foods = response.json()
     assert [(f["food_name"], f["serving_size"], f["serving_unit"]) for f in foods] == [
-        ("chicken breast, cooked, roasted (USDA)", 150, "g"),
-        ("broccoli, cooked (USDA)", 80, "g"),
+        ("Chicken breast, cooked, roasted", 150, "g"),
+        ("Broccoli, cooked, boiled", 80, "g"),
     ]
 
 
@@ -283,14 +303,14 @@ def test_lookups_are_rate_limited(client, auth_headers, identified, rate_limited
 @pytest.mark.parametrize(
     "upce, upca",
     [
-        ("04252614", "042100005264"),  # last digit 0-2: manufacturer keeps it
-        ("01234531", "012300000451"),  # last digit 3
-        ("01234532", None),  # wrong check digit -> not a UPC-E (could be EAN-8)
-        ("00123457", "001234000057"),  # last digit 5-9
-        ("12345670", "123456000070"),  # number system 1
+        ("04252614", "042100005264"),
+        ("01234531", "012300000451"),
+        ("01234532", None),
+        ("00123457", "001234000057"),
+        ("12345670", "123456000070"),
         ("12345671", None),
-        ("40063813", None),  # EAN-8 style, system digit 4
-        ("012345678905", None),  # already UPC-A
+        ("40063813", None),
+        ("012345678905", None),
     ],
 )
 def test_expand_upce(upce, upca):
@@ -324,10 +344,10 @@ def test_upce_lookup_also_searches_usda_with_the_upca_form(monkeypatch):
 # ---------- Unexpected errors are not hidden as outages ----------
 
 
-def test_programming_errors_in_usda_lookups_are_not_reported_as_503(client, auth_headers, monkeypatch):
-    async def broken(query, page_size=10):
-        raise KeyError("foodNutrients")
+def test_programming_errors_in_catalog_lookups_are_not_reported_as_503(client, auth_headers, monkeypatch):
+    def broken(db, query, limit=10):
+        raise KeyError("search_text")
 
-    monkeypatch.setattr(usda_client, "search_foods", broken)
+    monkeypatch.setattr(food_catalog_service, "search_local_foods", broken)
     with pytest.raises(KeyError):
         client.post("/food-log/text", json={"query": "rice", "meal_type": "lunch"}, headers=auth_headers)

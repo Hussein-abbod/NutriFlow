@@ -96,13 +96,23 @@ class FoodSubmitRequest(BaseModel):
 
 # ---------- Responses ----------
 
+class FoodPortionOut(BaseModel):
+    """One verified portion conversion (grams for 1 unit)."""
+    unit: str
+    gram_weight: float
+
+
 class FoodItemResult(BaseModel):
-    """A food found by USDA search / barcode / image. Nutrients are per 100 g."""
+    """A food found in the local catalog or by barcode. Nutrients are per 100 g."""
     fdc_id: Optional[int] = None
+    food_id: Optional[int] = None
     food_name: str
     brand_name: Optional[str] = None
+    is_verified: bool = True
+    is_liquid: bool = False
     serving_size: Optional[float] = None
     serving_unit: Optional[str] = "g"
+    portions: list[FoodPortionOut] = []
     calories: float = 0
     protein: float = 0
     carbs: float = 0

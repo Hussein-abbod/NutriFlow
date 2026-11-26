@@ -65,7 +65,30 @@ describe('TextSearchPanel', () => {
     expect(within(results).getAllByRole('listitem')).toHaveLength(2);
     expect(within(results).getByText('130 kcal / 100 g')).toBeInTheDocument();
     expect(within(results).getByText('E2E Foods · 140 kcal / 85 g')).toBeInTheDocument();
+    expect(within(results).getAllByRole('img', { name: 'Verified' })).toHaveLength(2);
     expect(requests).toEqual([{ query: 'rice', meal_type: 'lunch', use_ai_parse: false }]);
+  });
+
+  it('shows the Verified icon before the food name only on verified items', async () => {
+    const unverified = buildFoodResult({
+      fdc_id: null,
+      food_name: 'Scanned Snack Bar',
+      brand_name: 'Corner Shop',
+      is_verified: false,
+    });
+    searchReturns([rice, unverified]);
+    const { user } = renderPanel();
+
+    await user.type(searchBox(), 'snack{Enter}');
+    const results = await screen.findByRole('list', { name: 'Search results' });
+    const items = within(results).getAllByRole('listitem');
+    const verifiedIcon = within(items[0] as HTMLElement).getByRole('img', { name: 'Verified' });
+    const foodTitle = within(items[0] as HTMLElement).getByText('Rice, white, long-grain, cooked');
+    expect(verifiedIcon.compareDocumentPosition(foodTitle)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+    expect(within(items[0] as HTMLElement).queryByText('Verified')).not.toBeInTheDocument();
+    expect(
+      within(items[1] as HTMLElement).queryByRole('img', { name: 'Verified' }),
+    ).not.toBeInTheDocument();
   });
 
   it('lets the AI parse a whole meal description', async () => {

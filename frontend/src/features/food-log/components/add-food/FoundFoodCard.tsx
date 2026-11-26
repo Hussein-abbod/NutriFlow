@@ -24,6 +24,7 @@ export function FoundFoodCard({ item, onQuantityChange, onRescan, onConfirm }: F
           foodName={item.foodName}
           quantity={item.quantity}
           unit={item.unit}
+          portions={item.portions}
           onChange={onQuantityChange}
         />
       </div>

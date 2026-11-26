@@ -1,33 +1,32 @@
 """
-Food lookups for the food log: USDA search, USDA barcode lookup, AI meal-text parsing and
-AI photo recognition (each AI-named food is then looked up in USDA).
-
-Results carry USDA nutrients per 100 g; the client scales them to the chosen portion.
+Food lookups for the food log:
+- Text search, AI meal-text parsing, and AI photo recognition match exclusively against the
+  cleaned, verified local `foods` + `food_portions` database (zero external USDA calls).
+- Barcode lookup checks the local database first; on a cache miss, fetches externally once,
+  normalizes to per-100g, caches into `foods`, and serves locally thereafter.
 """
 
-import asyncio
-import logging
 from dataclasses import dataclass
+import logging
 
-import httpx
 from fastapi import HTTPException, status
+from fastapi.concurrency import run_in_threadpool
+import httpx
+from sqlalchemy.orm import Session
 from tenacity import RetryError
 
 from app.schemas.food_log import QUANTITY_MAX, FoodItemResult
-from app.services import advice_agent, usda_client
+from app.services import advice_agent, barcode_client, food_catalog_service
 from app.utils.image_validation import decode_image
 
 logger = logging.getLogger(__name__)
 
 DEFAULT_SERVING_G = 100.0
 TEXT_SEARCH_PAGE_SIZE = 10
-AI_MATCH_PAGE_SIZE = 3
-MAX_AI_ITEMS = 10  # bounds the USDA lookups one AI request can trigger
+MAX_AI_ITEMS = 10
 FOOD_NAME_MAX = 255
 UNIT_MAX = 50
-
-NUTRIENT_KEYS = ("calories", "protein", "carbs", "fat", "fiber", "sugar", "sodium")
-USDA_UNAVAILABLE = "The food database is not available right now. Please try again."
+EXTERNAL_DB_UNAVAILABLE = "The food database is not available right now. Please try again."
 
 
 @dataclass(frozen=True)
@@ -38,17 +37,6 @@ class ParsedFood:
     unit: str
 
 
-def _usda_result(food: dict, serving_size: float, serving_unit: str) -> FoodItemResult:
-    return FoodItemResult(
-        fdc_id=food.get("fdc_id"),
-        food_name=(food.get("food_name") or "Unknown")[:FOOD_NAME_MAX],
-        brand_name=food.get("brand_name"),
-        serving_size=serving_size,
-        serving_unit=serving_unit,
-        **{key: food.get(key) or 0 for key in NUTRIENT_KEYS},
-    )
-
-
 def _valid_quantity(value: object) -> float:
     try:
         quantity = float(value)
@@ -57,16 +45,16 @@ def _valid_quantity(value: object) -> float:
     return quantity if 0 < quantity <= QUANTITY_MAX else DEFAULT_SERVING_G
 
 
-async def _from_usda(call):
-    """
-    Await a USDA call; outages (network, 5xx, exhausted retries) become a 503. Other errors
-    are bugs and propagate as a 500 with a traceback.
-    """
+async def _from_external(call):
+    """Await an external barcode call; network/5xx/retry failures become a clean 503."""
     try:
         return await call
     except (httpx.HTTPError, RetryError) as exc:
-        logger.warning("USDA lookup failed: %s", type(exc).__name__)
-        raise HTTPException(status_code=status.HTTP_503_SERVICE_UNAVAILABLE, detail=USDA_UNAVAILABLE) from exc
+        logger.warning("External barcode lookup failed: %s", type(exc).__name__)
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail=EXTERNAL_DB_UNAVAILABLE,
+        ) from exc
 
 
 def _parsed_foods(raw_items: object, quantity_key: str) -> list[ParsedFood]:
@@ -85,28 +73,50 @@ def _parsed_foods(raw_items: object, quantity_key: str) -> list[ParsedFood]:
     return foods
 
 
-async def _match_in_usda(foods: list[ParsedFood]) -> list[FoodItemResult]:
-    """Look every AI-named food up in USDA (in parallel); unknown foods keep 0 nutrients."""
-    matches = await _from_usda(
-        asyncio.gather(*(usda_client.search_foods(food.name, page_size=AI_MATCH_PAGE_SIZE) for food in foods))
-    )
-    return [
-        _usda_result(found[0], food.quantity, food.unit)
-        if found
-        else FoodItemResult(food_name=food.name, serving_size=food.quantity, serving_unit=food.unit)
-        for food, found in zip(foods, matches)
-    ]
+def _match_in_local_catalog(db: Session, foods: list[ParsedFood]) -> list[FoodItemResult]:
+    """Match every AI-named food in the local verified catalog; unknown foods keep 0 nutrients."""
+    results: list[FoodItemResult] = []
+    for parsed in foods:
+        matches = food_catalog_service.search_local_foods(db, parsed.name, limit=1)
+        if matches:
+            results.append(
+                food_catalog_service.to_food_item_result(
+                    matches[0], serving_size=parsed.quantity, serving_unit=parsed.unit
+                )
+            )
+        else:
+            results.append(
+                FoodItemResult(
+                    food_name=parsed.name,
+                    is_verified=False,
+                    serving_size=parsed.quantity,
+                    serving_unit=parsed.unit,
+                )
+            )
+    return results
 
 
-async def lookup_barcode(barcode: str) -> FoodItemResult:
-    food = await _from_usda(usda_client.search_by_barcode(barcode))
-    if not food:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=f"No food found for barcode: {barcode}")
-    serving = _valid_quantity(food.get("serving_size"))
-    return _usda_result(food, serving, food.get("serving_unit") or "g")
+def _search_local_results(db: Session, query: str) -> list[FoodItemResult]:
+    matches = food_catalog_service.search_local_foods(db, query, limit=TEXT_SEARCH_PAGE_SIZE)
+    return [food_catalog_service.to_food_item_result(food) for food in matches]
 
 
-async def identify_image(image_base64: str) -> list[FoodItemResult]:
+async def lookup_barcode(db: Session, barcode: str) -> FoodItemResult:
+    cached = await run_in_threadpool(food_catalog_service.get_by_barcode, db, barcode)
+    if cached is not None:
+        return food_catalog_service.to_food_item_result(cached)
+
+    external = await _from_external(barcode_client.fetch_barcode_food(barcode))
+    if not external:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=f"No food found for barcode: {barcode}",
+        )
+    saved = await run_in_threadpool(food_catalog_service.cache_barcode_food, db, barcode, external)
+    return food_catalog_service.to_food_item_result(saved)
+
+
+async def identify_image(db: Session, image_base64: str) -> list[FoodItemResult]:
     image = decode_image(image_base64)
     identified = await advice_agent.identify_foods_from_image(image_base64, image.mime_type)
     foods = _parsed_foods(identified, quantity_key="estimated_quantity")
@@ -115,13 +125,13 @@ async def identify_image(image_base64: str) -> list[FoodItemResult]:
             status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
             detail="Could not identify food items in the image.",
         )
-    return await _match_in_usda(foods)
+    return await run_in_threadpool(_match_in_local_catalog, db, foods)
 
 
-async def search_text(query: str, use_ai_parse: bool) -> list[FoodItemResult]:
+async def search_text(db: Session, query: str, use_ai_parse: bool) -> list[FoodItemResult]:
     if not use_ai_parse:
-        foods = await _from_usda(usda_client.search_foods(query, page_size=TEXT_SEARCH_PAGE_SIZE))
-        return [_usda_result(food, DEFAULT_SERVING_G, "g") for food in foods]
+        return await run_in_threadpool(_search_local_results, db, query)
 
     parsed = _parsed_foods(await advice_agent.parse_food_text(query), quantity_key="quantity")
-    return await _match_in_usda(parsed or [ParsedFood(query[:FOOD_NAME_MAX], DEFAULT_SERVING_G, "g")])
+    items = parsed or [ParsedFood(query[:FOOD_NAME_MAX], DEFAULT_SERVING_G, "g")]
+    return await run_in_threadpool(_match_in_local_catalog, db, items)

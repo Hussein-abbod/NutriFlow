@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { isIsoDay } from '../model/dates';
-import { quantityInGrams } from '../model/foodItem';
+import { quantityInGrams, type FoodPortion } from '../model/foodItem';
 import { MEAL_TYPES } from '../model/meals';
 import { FOOD_LIMITS, IMAGE_LIMITS } from './limits';
 
@@ -28,7 +28,7 @@ export type BarcodeForm = z.input<typeof barcodeSchema>;
 const QUANTITY_MESSAGE = `Enter an amount from ${FOOD_LIMITS.quantityMin} to ${FOOD_LIMITS.quantityMax}.`;
 
 /** Edit sheet: quantity + unit (one of the units offered for the food). */
-export function portionSchema(units: readonly string[]) {
+export function portionSchema(units: readonly string[], portions?: readonly FoodPortion[]) {
   return z
     .object({
       quantity: z
@@ -45,7 +45,8 @@ export function portionSchema(units: readonly string[]) {
       unit: z.string().refine((unit) => units.includes(unit), 'Choose a unit from the list.'),
     })
     .refine(
-      ({ quantity, unit }) => quantityInGrams(quantity, unit) <= FOOD_LIMITS.portionGramsMax,
+      ({ quantity, unit }) =>
+        quantityInGrams(quantity, unit, portions) <= FOOD_LIMITS.portionGramsMax,
       {
         message: `That portion is too large (max ${FOOD_LIMITS.portionGramsMax / 1000} kg).`,
         path: ['quantity'],
@@ -75,6 +76,11 @@ export const addFoodParamsSchema = z.object({
 
 const nutrient = z.number().finite().min(0);
 
+const foodPortionSchema = z.object({
+  unit: z.string().min(1).max(50),
+  gramWeight: z.number().finite().gt(0),
+});
+
 const foodItemSchema = z.object({
   key: z.string().min(1),
   fdcId: z.number().int().nullable(),
@@ -82,6 +88,9 @@ const foodItemSchema = z.object({
   brandName: z.string().max(255).nullable(),
   quantity: z.number().min(FOOD_LIMITS.quantityMin).max(FOOD_LIMITS.quantityMax),
   unit: z.string().min(1).max(50),
+  isVerified: z.boolean().optional(),
+  isLiquid: z.boolean().optional(),
+  portions: z.array(foodPortionSchema).readonly().optional(),
   per100g: z.object({
     calories: nutrient,
     protein: nutrient,

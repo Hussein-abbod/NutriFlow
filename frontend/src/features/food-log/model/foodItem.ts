@@ -11,7 +11,13 @@ export interface Nutrients {
   sodium: number;
 }
 
-/** A food being logged (models/food_item_model.dart): per-100 g values + the chosen portion. */
+/** One verified portion conversion (exact grams per 1 unit) from the food catalog. */
+export interface FoodPortion {
+  unit: string;
+  gramWeight: number;
+}
+
+/** A food being logged: per-100 g values + chosen portion + optional verified portions. */
 export interface FoodItem {
   /** Client-only key; the same food can be added twice. */
   key: string;
@@ -20,6 +26,9 @@ export interface FoodItem {
   brandName: string | null;
   quantity: number;
   unit: string;
+  isVerified?: boolean;
+  isLiquid?: boolean;
+  portions?: readonly FoodPortion[];
   per100g: Nutrients;
 }
 
@@ -34,13 +43,22 @@ let nextKey = 0;
 const newKey = () => `food-${Date.now().toString(36)}-${(nextKey++).toString(36)}`;
 
 export function fromFoodResult(result: FoodItemResultDto): FoodItem {
+  const defaultUnit = result.serving_unit ?? (result.is_liquid ? 'ml' : 'g');
+  const defaultQty = result.serving_size ?? (result.is_liquid ? 240 : 100);
+  const portions = (result.portions ?? []).map((p) => ({
+    unit: p.unit,
+    gramWeight: p.gram_weight,
+  }));
   return {
     key: newKey(),
     fdcId: result.fdc_id,
     foodName: result.food_name || 'Unknown',
     brandName: result.brand_name,
-    quantity: result.serving_size ?? 100,
-    unit: result.serving_unit ?? 'g',
+    quantity: defaultQty,
+    unit: defaultUnit,
+    ...(result.is_verified !== undefined && { isVerified: result.is_verified }),
+    ...(result.is_liquid !== undefined && { isLiquid: result.is_liquid }),
+    ...(portions.length > 0 && { portions }),
     per100g: {
       calories: result.calories,
       protein: result.protein,
@@ -70,8 +88,13 @@ const GRAMS_PER_UNIT: Readonly<Record<string, number>> = {
   pound: 453.592,
   pounds: 453.592,
   kg: 1000,
-  ml: 1, // rough estimate for liquids
+  ml: 1,
   mlt: 1,
+  l: 1000,
+  liter: 1000,
+  liters: 1000,
+  litre: 1000,
+  litres: 1000,
   'fl oz': 29.5735,
   'small egg': 40,
   'medium egg': 50,
@@ -88,9 +111,25 @@ const GRAMS_PER_UNIT: Readonly<Record<string, number>> = {
   large: 200,
 };
 
-/** FoodItemModel._quantityInGrams: unknown units count as grams (safest assumption). */
-export function quantityInGrams(quantity: number, unit: string): number {
+/**
+ * Convert a chosen portion into grams.
+ * Uses the food's verified `portions` from the catalog first (including liquid density for
+ * `ml` / `L`), then falls back to standard unit weights.
+ */
+export function quantityInGrams(
+  quantity: number,
+  unit: string,
+  portions?: readonly FoodPortion[],
+): number {
   const normalized = unit.toLowerCase().trim();
+  if (portions && portions.length > 0) {
+    const matched = portions.find((p) => p.unit.toLowerCase().trim() === normalized);
+    if (matched !== undefined) return quantity * matched.gramWeight;
+    if (normalized === 'l' || normalized === 'liter' || normalized === 'litre') {
+      const mlPortion = portions.find((p) => p.unit.toLowerCase().trim() === 'ml');
+      if (mlPortion !== undefined) return quantity * 1000 * mlPortion.gramWeight;
+    }
+  }
   const exact = GRAMS_PER_UNIT[normalized];
   if (exact !== undefined) return quantity * exact;
   if (normalized.includes('cup')) return quantity * 240;
@@ -99,11 +138,12 @@ export function quantityInGrams(quantity: number, unit: string): number {
   return quantity;
 }
 
-/** Flutter `_r`: one decimal. */
 const roundOne = (value: number) => Math.round(value * 10) / 10;
 
 function scaled(item: FoodItem, nutrient: keyof Nutrients): number {
-  return roundOne((item.per100g[nutrient] * quantityInGrams(item.quantity, item.unit)) / 100);
+  return roundOne(
+    (item.per100g[nutrient] * quantityInGrams(item.quantity, item.unit, item.portions)) / 100,
+  );
 }
 
 export function portionNutrition(item: FoodItem): PortionNutrition {
@@ -130,40 +170,59 @@ export function totalNutrition(items: readonly FoodItem[]): PortionNutrition {
 const includesAny = (text: string, words: readonly string[]) =>
   words.some((word) => text.includes(word));
 
-/** FoodItemModel.availableUnits, plus the item's current unit if it is not listed. */
-export function availableUnits(item: Pick<FoodItem, 'foodName' | 'unit'>): string[] {
-  const name = item.foodName.toLowerCase();
+/**
+ * Units offered in the portion editor.
+ * Every food always includes `g`; liquids default to `ml` / `L` / `cup` + `g`;
+ * verified DB portions (`large egg`, `slice`, `cup`, `serving`, etc.) appear first.
+ */
+export function availableUnits(
+  item: Pick<FoodItem, 'foodName' | 'unit'> & Partial<Pick<FoodItem, 'isLiquid' | 'portions'>>,
+): string[] {
+  const verifiedUnits = (item.portions ?? []).map((p) => p.unit);
   let units: string[];
-  if (name.includes('egg')) units = ['large egg', 'medium egg', 'small egg', 'g', 'oz'];
-  else if (includesAny(name, ['milk', 'juice', 'water', 'oil', 'sauce']))
-    units = ['cup', 'fl oz', 'ml', 'tbsp', 'tsp'];
-  else if (includesAny(name, ['rice', 'oat', 'cereal', 'pasta']))
-    units = ['cup', 'bowl', 'g', 'oz'];
-  else if (includesAny(name, ['bread', 'toast', 'cake', 'pizza'])) units = ['slice', 'g', 'oz'];
-  else if (includesAny(name, ['meat', 'chicken', 'beef', 'fish', 'steak']))
-    units = ['g', 'oz', 'lb', 'piece'];
-  else
-    units = [
-      'g',
-      'oz',
-      'lb',
-      'ml',
-      'cup',
-      'tbsp',
-      'tsp',
-      'piece',
-      'small',
-      'medium',
-      'large',
-      'slice',
-    ];
-  return units.includes(item.unit) ? units : [...units, item.unit];
+
+  if (verifiedUnits.length > 0) {
+    units = item.isLiquid
+      ? ['ml', 'L', ...verifiedUnits, 'g', 'fl oz']
+      : ['g', ...verifiedUnits, 'oz'];
+  } else {
+    const name = item.foodName.toLowerCase();
+    if (name.includes('egg')) units = ['large egg', 'medium egg', 'small egg', 'g', 'oz'];
+    else if (item.isLiquid || includesAny(name, ['milk', 'juice', 'water', 'oil', 'sauce']))
+      units = ['cup', 'fl oz', 'ml', 'L', 'tbsp', 'tsp', 'g'];
+    else if (includesAny(name, ['rice', 'oat', 'cereal', 'pasta']))
+      units = ['cup', 'bowl', 'g', 'oz'];
+    else if (includesAny(name, ['bread', 'toast', 'cake', 'pizza'])) units = ['slice', 'g', 'oz'];
+    else if (includesAny(name, ['meat', 'chicken', 'beef', 'fish', 'steak']))
+      units = ['g', 'oz', 'lb', 'piece'];
+    else
+      units = [
+        'g',
+        'oz',
+        'lb',
+        'ml',
+        'L',
+        'cup',
+        'tbsp',
+        'tsp',
+        'piece',
+        'small',
+        'medium',
+        'large',
+        'slice',
+      ];
+  }
+
+  const unique = Array.from(new Set(units));
+  return unique.includes(item.unit) ? unique : [...unique, item.unit];
 }
 
-/** Stepper step: 10 for grams / millilitres, 1 for every other unit. */
+/** Stepper step: 10 for g / ml, 0.5 for L, 1 for every other unit. */
 export function quantityStep(unit: string): number {
   const normalized = unit.toLowerCase();
-  return normalized === 'g' || normalized === 'ml' ? 10 : 1;
+  if (normalized === 'g' || normalized === 'ml') return 10;
+  if (normalized === 'l' || normalized === 'liter' || normalized === 'litre') return 0.5;
+  return 1;
 }
 
 export const withPortion = (item: FoodItem, quantity: number, unit = item.unit): FoodItem => ({

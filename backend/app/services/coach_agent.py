@@ -17,6 +17,7 @@ from app.models.coach_message import CoachMessage, MessageRole
 from app.models.food_log import FoodLog
 from app.models.goal import Goal
 from app.models.user import User
+from app.services import food_catalog_service
 from app.services.llm_config import get_groq_llm
 
 logger = logging.getLogger(__name__)
@@ -53,7 +54,54 @@ def _allergy_list(stored: object) -> list[str]:
     return [str(item) for item in stored]
 
 
-def build_user_context(db: Session, user: User, today: date | None = None) -> str:
+_HINT_STOP = frozenset(
+    {
+        "what", "when", "where", "which", "should", "could", "would", "have", "about",
+        "eat", "eating", "meal", "meals", "food", "foods", "good", "best", "today",
+        "calories", "protein", "carbs", "diet", "weight", "lose", "gain", "much", "many",
+        "with", "from", "that", "this", "discuss", "advice", "want", "wants", "user",
+    }
+)
+
+
+def _catalog_context(db: Session, query_hint: str | None, allergies: list[str]) -> str:
+    if not query_hint:
+        return ""
+    allergy_low = [a.lower() for a in allergies if a]
+    words = [
+        w.strip(".,!?;:\"'()").lower()
+        for w in query_hint.split()
+        if len(w.strip(".,!?;:\"'()")) >= 3
+    ]
+    keywords = [w for w in words if w.isalpha() and w not in _HINT_STOP][:3]
+    if not keywords:
+        return ""
+
+    seen_ids: set[int] = set()
+    lines: list[str] = []
+    for kw in keywords:
+        for food in food_catalog_service.search_local_foods(db, kw, limit=2):
+            if food.id in seen_ids or not food.is_verified:
+                continue
+            if any(al in food.search_text for al in allergy_low):
+                continue
+            seen_ids.add(food.id)
+            basis = "100ml" if food.is_liquid else "100g"
+            lines.append(
+                f"- {food.name}: {food.calories_per_100g:.0f} kcal, "
+                f"{food.protein_per_100g:.1f}g protein, {food.carbs_per_100g:.1f}g carbs, "
+                f"{food.fat_per_100g:.1f}g fat per {basis}"
+            )
+            if len(lines) >= 5:
+                break
+        if len(lines) >= 5:
+            break
+    return ("\nVERIFIED CATALOG REFERENCE:\n" + "\n".join(lines) + "\n") if lines else ""
+
+
+def build_user_context(
+    db: Session, user: User, today: date | None = None, query_hint: str | None = None
+) -> str:
     """The user's profile, goal and recent intake as plain text for the system prompt."""
     day = today or date.today()
     goal = db.query(Goal).filter(Goal.user_id == user.id, Goal.is_active.is_(True)).first()
@@ -84,7 +132,9 @@ def build_user_context(db: Session, user: User, today: date | None = None) -> st
         else "No log data for the past 7 days."
     )
 
-    allergies = ", ".join(_allergy_list(user.food_allergies)) or "None"
+    allergy_items = _allergy_list(user.food_allergies)
+    allergies = ", ".join(allergy_items) or "None"
+    catalog_text = _catalog_context(db, query_hint, allergy_items)
     return (
         "USER PROFILE:\n"
         f"Age: {user.age or 'Unknown'}, Gender: {user.gender or 'Unknown'}, "
@@ -92,6 +142,7 @@ def build_user_context(db: Session, user: User, today: date | None = None) -> st
         f"Allergies: {allergies}\n\n"
         f"GOAL STATUS:\n{goal_text}\n\n"
         f"DIETARY LOG:\n{today_text}\n{weekly_text}\n"
+        f"{catalog_text}"
     )
 
 
