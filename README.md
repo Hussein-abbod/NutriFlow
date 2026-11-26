@@ -26,7 +26,6 @@ Tracking daily nutrition is often tedious, requiring users to manually search fo
 - **Backend** — `backend/`: Python, FastAPI, SQLAlchemy, Alembic, MySQL, LangChain, slowapi (rate limits). Tests: pytest.
 - **AI providers**: Groq (Llama 3.3 70B) for text parsing, advice and the coach; Google Gemini for photos.
 - **Food data**: USDA FoodData Central (free public API).
-- **Legacy client** — the original Flutter app lives on the [`flutter`](https://github.com/Hussein-abbod/NutriFlow/tree/flutter) branch (`mobile/`). It is frozen and no longer part of `master`; the React app replaces it.
 
 ## 🏗️ Architecture Flow
 ```mermaid
@@ -43,7 +42,6 @@ graph TD
 **Auth:** the access token lives in memory only; the refresh token is an httpOnly, Secure, SameSite cookie (native apps can ask for it in the response body with the header `X-Client-Platform: native`). Changing the password signs out every other device.
 
 ## 📸 Screenshots & Demo
-Screenshots of the original Flutter app; the React web app reproduces the same screens.
 
 | Dashboard | AI Food Logging | Coach AI Chat |
 | :---: | :---: | :---: |
