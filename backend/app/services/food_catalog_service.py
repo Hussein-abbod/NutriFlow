@@ -55,6 +55,7 @@ def _score_food(food: Food, raw_query: str, tokens: list[str]) -> int:
     name_low = food.name.lower()
     q_low = raw_query.lower().strip()
     q_stem = _stem(q_low)
+    q_first_stem = _stem(q_low.split(",")[0].strip())
     first_seg = name_low.split(",")[0].strip()
     first_seg_stem = _stem(first_seg)
 
@@ -65,12 +66,16 @@ def _score_food(food: Food, raw_query: str, tokens: list[str]) -> int:
         score += 850
     elif name_low.startswith(q_low + ",") or name_low.startswith(q_low + " ") or name_low.startswith(q_stem + ","):
         score += 750
+    elif first_seg_stem == q_first_stem:
+        # "banana, raw" -> "Bananas, raw": the same food, described the USDA way.
+        score += 700
     elif first_seg.startswith(q_stem):
         score += 550
-    elif q_stem and q_stem in name_low:
-        score += max(150, 400 - name_low.index(q_stem) * 4)
+    elif q_stem and (inside := re.search(r"\b" + re.escape(q_stem), name_low)):
+        score += max(150, 400 - inside.start() * 4)
 
-    matched = sum(1 for tok in tokens if tok in food.search_text)
+    # Whole words only: "apple" must not count as a match inside "pineapple".
+    matched = sum(1 for tok in tokens if re.search(r"\b" + re.escape(tok), food.search_text))
     score += matched * 140
 
     if food.is_primary:

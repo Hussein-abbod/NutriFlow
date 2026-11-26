@@ -158,6 +158,41 @@ def test_ranking_prefers_verified_primary_staples_and_cooked_grains(db_session):
     assert rice_results[0].name == "Rice, white, long-grain, cooked"
 
 
+def _fruit(name: str, fdc_id: int, is_primary: bool = False) -> Food:
+    return Food(
+        fdc_id=fdc_id,
+        name=name,
+        search_text=name.lower().replace(",", ""),
+        source="usda_sr_legacy",
+        is_verified=True,
+        is_primary=is_primary,
+        calories_per_100g=50,
+    )
+
+
+def test_ranking_matches_whole_words_and_the_food_before_the_comma(db_session):
+    """"banana, raw" is not "Pepper, banana, raw"; "apple" is not inside "pineapple"."""
+    db_session.add_all(
+        [
+            _fruit("Pepper, banana, raw", 900001),
+            _fruit("Bananas, raw", 900002, is_primary=True),
+            _fruit("Pineapple, raw", 900003),
+            _fruit("Apples, raw, with skin", 900004, is_primary=True),
+        ]
+    )
+    db_session.commit()
+
+    def best(query: str) -> str:
+        return food_catalog_service.search_local_foods(db_session, query, limit=1)[0].name
+
+    assert best("banana, raw") == "Bananas, raw"
+    assert best("banana") == "Bananas, raw"
+    assert best("apple, raw") == "Apples, raw, with skin"
+    assert best("apple") == "Apples, raw, with skin"
+    assert best("pineapple") == "Pineapple, raw"
+    assert best("banana pepper") == "Pepper, banana, raw"
+
+
 def test_verified_items_always_appear_above_unverified_items(db_session):
     db_session.add(
         Food(
