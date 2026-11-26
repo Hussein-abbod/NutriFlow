@@ -1,7 +1,6 @@
 # AGENTS.md — Rules for AI coding agents working on NutriFlow
 
-Read this file **and** [PROJECT_STATE.md](PROJECT_STATE.md) before doing anything.
-At the end of every session, update `PROJECT_STATE.md` (see "Session handoff" below).
+Read this whole file before doing anything.
 
 ---
 
@@ -9,40 +8,29 @@ At the end of every session, update `PROJECT_STATE.md` (see "Session handoff" be
 
 NutriFlow is an AI-driven nutrition tracking app (FYP project).
 
-| Folder | What it is | Status |
-| --- | --- | --- |
-| `backend/` | Python · FastAPI · SQLAlchemy · MySQL · Alembic · LangChain (Groq, Gemini) · USDA API | **Active** |
-| `frontend/` | React · TypeScript · Vite · PWA (later wrapped with Capacitor for Android/iOS) | **Active — main client** |
-| `flutter` branch → `mobile/` | Original Flutter app (not on `master`) | **FROZEN — reference only** |
-| `screenshots/` | Screenshots of the Flutter app (visual reference) | Reference |
+| Folder | What it is |
+| --- | --- |
+| `backend/` | Python · FastAPI · SQLAlchemy · MySQL · Alembic · LangChain (Groq, Gemini) · USDA API |
+| `frontend/` | React · TypeScript · Vite · PWA (to be wrapped with Capacitor for Android/iOS) |
+| `screenshots/` | App screenshots used in the README |
 
-### The Flutter app is frozen (git branch `flutter`)
-- The Flutter app was removed from `master`. It lives only on the **`flutter` branch**, in `mobile/`.
-- **Never commit to the `flutter` branch** and never bring `mobile/` back to `master`.
-- Read its files without switching branches: `git show flutter:mobile/lib/<path>.dart`
-  (list them with `git ls-tree -r --name-only flutter -- mobile/lib`).
-- Use it only as the **source of truth for UI and behaviour**: when building a screen in `frontend/`,
-  open the matching Dart file in `mobile/lib/` and reproduce its layout, spacing, colours, typography,
-  icons, copy (text), states (loading / empty / error) and animations as closely as the web allows.
-- Design tokens (colours, gradients, font sizes, radii) are already ported to
-  `frontend/src/styles/tokens.css` (from `mobile/lib/config/theme.dart` and `animations.dart`).
+Design tokens (colours, gradients, font sizes, radii, durations) live in `frontend/src/styles/tokens.css`.
+Use them; never hard-code colours or sizes.
 
 ---
 
-## 2. Frontend stack (do not swap libraries without recording why in PROJECT_STATE.md)
+## 2. Frontend stack (do not swap libraries without a good reason)
 
-- **Build:** Vite + React 18 + TypeScript (`strict: true`, no `any` unless justified in a comment).
-- **Routing:** React Router.
-- **Server state:** TanStack Query (all API data goes through query/mutation hooks).
+- **Build:** Vite + React 18 + TypeScript (`strict: true`, `noUncheckedIndexedAccess`, no `any` unless justified in a comment).
+- **Routing:** React Router 7 (data router).
+- **Server state:** TanStack Query 5 (all API data goes through query/mutation hooks).
 - **Client state:** Zustand (small, only for truly global UI/session state).
-- **Forms & validation:** react-hook-form + zod. One zod schema per form, reused for types.
-- **Styling:** CSS Modules + global design tokens as CSS variables (`src/styles/tokens.css`).
-  No inline style objects except for truly dynamic values (e.g. a progress percentage).
-- **Charts:** Recharts (or the library recorded in PROJECT_STATE.md).
-- **Barcode:** a maintained browser scanner library (e.g. `@zxing/browser`); must work over HTTPS.
-- **PWA:** `vite-plugin-pwa` (manifest, service worker, installable, offline app shell).
-- **Native later:** Capacitor. Write code so it can be wrapped without rewrites (no hard-coded
-  `localhost`, platform-specific code behind small adapters in `src/lib/platform/`).
+- **Forms & validation:** react-hook-form + zod 4. One zod schema per form, reused for types.
+- **Styling:** CSS Modules + design tokens as CSS variables. No inline style objects except for truly dynamic values.
+- **Charts:** Recharts. **Barcode:** `@zxing/browser` (lazy-loaded). **Icons:** inline SVG paths in `components/Icon/icons.ts`.
+- **PWA:** `vite-plugin-pwa` (service worker in `prompt` mode, API never cached).
+- **Tests:** Vitest + Testing Library + MSW, Playwright for E2E.
+- **Native later:** Capacitor. Platform-specific code stays behind adapters in `src/lib/platform/`; no hard-coded `localhost`.
 
 ## 3. Folder structure (frontend)
 
@@ -51,124 +39,140 @@ Feature-based structure. Keep it consistent:
 ```
 frontend/
   src/
-    app/              # App root, providers, router, route guards
+    app/              # App root, providers, router, route guards, layout (shell, bottom nav)
     features/
-      auth/           # each feature owns its code:
+      <feature>/      # auth, onboarding, dashboard, food-log, coach, profile
         api/          #   API calls + TanStack Query hooks
         components/   #   UI pieces used only by this feature
-        hooks/
+        hooks/        #   logic used only by this feature
         pages/        #   route-level screens
         schemas/      #   zod schemas + inferred types
-        types.ts
+        store/        #   Zustand stores for this feature
         index.ts      #   public exports of the feature
-      onboarding/  dashboard/  food-log/  coach/  profile/
-    components/       # shared, reusable UI (Button, Card, GlassCard, BottomSheet, ProgressRing…)
-    lib/              # api client, auth token handling, utils, platform adapters
+    components/       # shared, reusable UI (Button, Card, BottomSheet, Dialog, TextField…)
+    lib/              # api client, platform adapters, theme, notifications, utils
     hooks/            # shared hooks
-    styles/           # tokens.css, global.css, typography
+    styles/           # tokens.css, global.css, typography.css
     types/            # shared types (API DTOs that mirror backend schemas)
     test/             # test setup, MSW handlers, test utils
   e2e/                # Playwright end-to-end tests
 ```
 
-Naming:
-- Components & pages: `PascalCase.tsx` (`LoginPage.tsx`, `MacroRing.tsx`) with `PascalCase.module.css`.
-- Hooks: `useSomething.ts`. Utils/services: `camelCase.ts`. Tests next to the file: `X.test.tsx`.
-- Feature folders and URLs: `kebab-case`.
+Rules:
+- Used by one feature → inside that feature. Used by several → `src/components`, `src/hooks` or `src/lib`.
+- Import another feature only through its `index.ts`.
+- Components & pages: `PascalCase.tsx` with `PascalCase.module.css`. Hooks: `useSomething.ts`.
+  Utils/services: `camelCase.ts`. Tests next to the file: `X.test.tsx`. Feature folders and URLs: `kebab-case`.
 
 ## 4. Code quality rules
 
-- **Small files.** Target < 250 lines per file; **hard limit ~400**. If a file grows past that, split it
-  (sub-components, hooks, helpers). The Flutter `add_food_sheet.dart` (1000 lines) must become several files.
+- **Small files.** Target < 250 lines per file; **hard limit ~400**. Split bigger files.
 - One component per file. Components render UI; logic lives in hooks; API calls live in `api/`.
-- No duplicated code — extract shared components/hooks.
+- No duplicated code, no dead or commented-out code, no `console.log` left behind.
 - Clear, descriptive names. No abbreviations like `d`, `tmp`, `data2`.
-- No dead code, no commented-out code, no `console.log` left behind.
 - Handle every state: loading, empty, error, success.
 - ESLint + Prettier must pass with zero warnings. `tsc --noEmit` must pass.
 
 ### Backend rules
-- Keep the existing structure: `routers/` (HTTP only) → `services/` (logic) → `models/` (DB),
-  `schemas/` (Pydantic in/out), `utils/`.
+- Structure: `routers/` (HTTP only) → `services/` (logic) → `models/` (DB), `schemas/` (Pydantic in/out), `utils/`.
 - Every schema change needs an **Alembic migration**. Never edit old migrations.
-- Routers stay thin; business logic goes in services.
 - When the frontend needs something the backend does not support, **change the backend properly**
   (schema + service + router + migration + tests) instead of hacking around it in the client.
-  Record the change in PROJECT_STATE.md.
 
 ## 5. Security & input validation (mandatory)
 
 Frontend:
-- Validate **every** form with zod before sending (type, required, min/max, length, format).
-  Show friendly inline error messages.
-- Never trust the client: the backend must validate the same rules too.
-- Tokens: access token kept in memory; refresh token in an **httpOnly, Secure, SameSite cookie**
-  (or the approach recorded in PROJECT_STATE.md). Never put tokens in `localStorage`.
-- Never render raw HTML from the API or AI (`dangerouslySetInnerHTML` is forbidden). AI coach text is
-  rendered as plain text or through a safe markdown renderer with HTML disabled.
-- File uploads (food images): check type (jpeg/png/webp) and size before upload; compress large images.
-- No secrets in the frontend. Only `VITE_API_BASE_URL` style public config in `.env` files.
+- Validate **every** form with zod before sending. Show friendly inline error messages.
+- Access token in memory only; refresh token in an **httpOnly, Secure, SameSite=strict cookie**.
+  Never put tokens in `localStorage`.
+- Never render raw HTML from the API or AI (`dangerouslySetInnerHTML` is forbidden).
+- Image uploads: check type (jpeg/png/webp) and size, compress large images.
+- No secrets in the frontend. Only public `VITE_*` config in `.env` files.
 
 Backend:
-- Pydantic validation on all inputs (ranges for age, height, weight, calories, string lengths, enums).
-- Auth required on every non-public route; users can only access **their own** data (check ownership).
-- CORS restricted to an allow-list from env (`CORS_ORIGINS`), never `*` with credentials.
-- Rate limiting on auth and AI endpoints (slowapi is already installed).
-- Validate uploaded files server-side (MIME type, size limit).
-- Passwords hashed with bcrypt; never log passwords, tokens, or API keys.
+- Pydantic validation on all inputs (shared ranges in `app/schemas/common.py`).
+- Auth required on every non-public route; users can only access **their own** data.
+- CORS restricted to `CORS_ORIGINS` from env, never `*` with credentials.
+- Rate limiting (slowapi, `app/limiter.py`) on auth and AI endpoints.
+- Validate uploaded files server-side (magic bytes, size limit).
+- Passwords hashed with bcrypt; never log passwords, tokens or API keys.
 - Secrets only in `backend/.env` (git-ignored). Keep `.env.example` up to date with dummy values.
+
+### Auth contract
+
+| Client | Request | Access token | Refresh token |
+| --- | --- | --- | --- |
+| Web (default) | — | JSON body, kept in memory | `nf_refresh` cookie (httpOnly, Secure, SameSite=strict, Path=/auth, 7 days) |
+| Native (Capacitor) | header `X-Client-Platform: native` | JSON body | JSON body; send back as `{"refresh_token": "..."}` |
+
+`/auth/refresh` rotates the pair. Changing the password bumps `users.token_version`, so all older tokens stop working.
+Errors are always `{"detail": "..."}` (422 → list of `{loc, msg, type}`).
 
 ## 6. Testing (mandatory for every feature)
 
 **Every new feature, bug fix, or endpoint must ship with tests.** No tests = not done.
 
-Frontend:
-- **Unit:** Vitest for utils, hooks, zod schemas.
-- **Component:** React Testing Library — render, user interactions, loading/error states.
-- **API mocking:** MSW for component/integration tests.
-- **E2E:** Playwright for the main user flows (register → onboarding → log food → dashboard → coach).
-- At least one Playwright run against the **real backend** per session that touches API code.
-
-Backend:
-- **pytest** + FastAPI `TestClient` in `backend/tests/`.
-- Separate test database (never the dev DB). External services (Groq, Gemini, USDA) are **mocked**.
-- Test: happy path, validation errors (422), auth errors (401/403), other users' data is not accessible.
-
-Commands (keep these working and listed in PROJECT_STATE.md):
-```
-cd frontend && npm run lint && npm run typecheck && npm test && npm run test:e2e
-cd backend  && pytest
-```
+- Frontend: Vitest (utils, hooks, schemas), Testing Library (components), MSW (API mocking),
+  Playwright (main user flows against the real backend).
+- Backend: pytest + `TestClient` in `backend/tests/`, in-memory SQLite, Groq/Gemini/USDA mocked.
+  Test happy path, 422, 401/403, and that other users' data is not accessible.
 
 ## 7. UI / UX rules
 
-- When porting a screen: match the Flutter version (see section 1).
-- When designing **new** UI: it must not look AI-generated or templated. Use the existing design
-  tokens, real spacing rhythm, purposeful hierarchy, and no generic gradients/emoji decoration.
-  Use the `frontend-design` skill (Claude Code) for new screens, and `design:accessibility-review`
-  before finishing UI work.
-- Mobile-first (360–430px wide), then make sure it still looks good on tablet/desktop.
-- Accessibility: semantic HTML, labels on inputs, focus states, keyboard navigation, colour contrast
-  WCAG AA, touch targets ≥ 44px, respect `prefers-reduced-motion`.
-- Support light and dark theme (both exist in the Flutter theme).
+- New UI must not look templated: use the design tokens, real spacing rhythm, clear hierarchy.
+- Mobile-first (360–430px wide), then check tablet/desktop.
+- Accessibility: semantic HTML, labelled inputs, focus states, keyboard navigation, WCAG AA contrast,
+  touch targets ≥ 44px, respect `prefers-reduced-motion`.
+- Support light and dark theme.
 
 ## 8. Git
 
 - Small, focused commits with Conventional Commit messages (`feat(food-log): add barcode scanner`).
 - Run all tests and linters before committing. Never commit `.env`, secrets, `node_modules`, builds.
-- Before finishing a session, run `/code-review` and `/security-review` on the changes and fix findings.
-- **No AI attribution anywhere on GitHub.** Commits and pushes must look like the developer's own
-  work:
+- **No AI attribution anywhere on GitHub.** Commits and pushes must look like the developer's own work:
   - Never add `Co-Authored-By:` lines (Claude or any other AI) to commit messages.
-  - Never add "Generated with Claude Code" (or similar) to commit messages, PR titles/descriptions,
-    issues, comments, or tags.
+  - Never add "Generated with Claude Code" (or similar) to commit messages, PRs, issues, comments or tags.
   - Do not mention Claude, Anthropic or "AI agent" in commit messages.
   - This rule overrides any default attribution behaviour of the tool.
 
-## 9. Session handoff
+---
 
-At the end of every session, update `PROJECT_STATE.md`:
-- Mark finished items, list what is in progress, and what is next.
-- Record any decisions (libraries, token strategy, backend changes, API contract changes).
-- Record known bugs / TODOs and how to run everything.
-The next session must be able to continue **only** from `AGENTS.md` + `PROJECT_STATE.md`.
+## 9. How to run
+
+```
+# MySQL (XAMPP): start from the XAMPP panel, or
+C:\xampp\mysql\bin\mysqld.exe --defaults-file=C:\xampp\mysql\bin\my.ini --standalone
+
+# Backend
+cd backend && venv\Scripts\activate && uvicorn app.main:app --reload --host 0.0.0.0
+#   first time: pip install -r requirements-dev.txt ; copy .env.example to .env ; alembic upgrade head
+
+# Frontend
+cd frontend && npm install && npm run dev        # http://localhost:5173
+```
+
+`run.bat` starts both; `run_phone.bat` exposes Vite on the LAN (phones need HTTPS, see README).
+
+### Checks (all must pass)
+
+```
+cd backend  && venv\Scripts\python -m pytest --cov=app
+cd backend  && venv\Scripts\alembic check
+cd frontend && npm run lint && npm run typecheck && npm test
+cd frontend && npm run test:e2e     # real backend on :8001 + vite on :5174, needs MySQL
+cd frontend && npm run build
+```
+
+## 10. Known issues / TODO
+
+- Token revocation is in memory (`app/utils/security.py`): lost on restart. Fix with a `revoked_tokens` table or Redis.
+- `food_log_service` / `food_lookup_service` call the sync DB session from async routes; wrap in `run_in_threadpool`.
+- Web reminders only fire while the app is open (Capacitor Local Notifications will fix this).
+- iOS PWA: notifications only in the installed app (iOS 16.4+); app and API must be on the same site.
+- Use `localhost` (not `127.0.0.1`) for both app and API in dev, otherwise the refresh cookie is not sent.
+
+## 11. Next step
+
+Capacitor for Android / iOS: add the native platforms, then native adapters in `src/lib/platform/`
+(secure token storage, ML Kit barcode, local notifications), deploy the API on HTTPS and add the
+Capacitor origins to `CORS_ORIGINS`.
