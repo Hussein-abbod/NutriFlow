@@ -31,7 +31,14 @@ from app.database import Base, SessionLocal, engine  # noqa: E402
 from app.limiter import limiter  # noqa: E402
 from app.main import app  # noqa: E402
 from app.models.food import Food, FoodPortion  # noqa: E402
-from app.services import advice_agent, barcode_client, coach_agent, llm_config, usda_client  # noqa: E402
+from app.services import (  # noqa: E402
+    advice_agent,
+    barcode_client,
+    coach_agent,
+    food_report_parser,
+    llm_config,
+    usda_client,
+)
 from app.utils import security  # noqa: E402
 from app.utils.food_cleaner import build_search_text  # noqa: E402
 
@@ -225,6 +232,7 @@ def mock_external_services(monkeypatch):
     monkeypatch.setattr(llm_config, "get_gemini_llm", lambda: None)
     monkeypatch.setattr(advice_agent, "get_groq_llm", lambda: None)
     monkeypatch.setattr(coach_agent, "get_groq_llm", lambda: None)
+    monkeypatch.setattr(food_report_parser, "get_groq_llm", lambda: None)
 
     async def fake_search_foods(query, page_size=10):
         return [dict(FAKE_USDA_FOOD, food_name=f"{query} (USDA)")]

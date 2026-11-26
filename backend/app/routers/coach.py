@@ -1,13 +1,14 @@
 """Coach AI router for NutriFlow (HTTP only; logic in services/coach_service.py)."""
 
-from fastapi import APIRouter, Depends, Query, Request, status
+from fastapi import APIRouter, Depends, Path, Query, Request, status
 from sqlalchemy.orm import Session
 
 from app.database import get_db
 from app.limiter import AI_RATE_LIMIT, limiter
 from app.models.user import User
 from app.schemas.coach import HISTORY_DEFAULT_LIMIT, HISTORY_MAX_LIMIT, CoachMessageOut, CoachMessageRequest
-from app.services import coach_service
+from app.schemas.food_log import FoodSubmitRequest
+from app.services import coach_food_service, coach_service
 from app.utils.security import get_current_user
 
 router = APIRouter(prefix="/coach", tags=["Coach AI"])
@@ -41,3 +42,20 @@ def clear_history(
     db: Session = Depends(get_db),
 ):
     coach_service.clear_history(db, current_user)
+
+
+@router.post(
+    "/messages/{message_id}/log",
+    response_model=CoachMessageOut,
+    summary="Log the food the coach found in a message",
+)
+@limiter.limit(AI_RATE_LIMIT)
+def log_food_draft(
+    request: Request,
+    data: FoodSubmitRequest,
+    message_id: int = Path(..., ge=1),
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    """Save the confirmed (possibly edited) food draft as a meal; it comes back linked to it."""
+    return coach_food_service.log_draft(db, current_user, message_id, data)

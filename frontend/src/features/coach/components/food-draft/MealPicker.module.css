@@ -1,0 +1,61 @@
+.picker {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  padding: 0 var(--space-1);
+}
+
+.label {
+  color: var(--color-text-secondary);
+  font: var(--font-body-md);
+}
+
+/* Pill-shaped native select with its own chevron (the select keeps the native picker). */
+.field {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  color: var(--color-on-draft-meal);
+}
+
+.select {
+  min-height: 44px;
+  padding: 0 34px 0 var(--space-4);
+  border: 2px solid transparent;
+  border-radius: var(--radius-full);
+  background: var(--color-draft-meal);
+  color: inherit;
+  font: var(--font-label-lg);
+  cursor: pointer;
+  appearance: none;
+}
+
+.select:focus-visible {
+  border-color: var(--color-primary);
+  outline: none;
+}
+
+/* No meal yet: the coach is asking, so the picker stands out. */
+.missing .select {
+  border-color: var(--color-on-draft-meal);
+}
+
+.chevron {
+  position: absolute;
+  right: var(--space-3);
+  pointer-events: none;
+}
+
+.time {
+  margin-left: auto;
+  color: var(--color-text-secondary);
+  font: var(--font-body-sm);
+  white-space: nowrap;
+}
+
+@media (forced-colors: active) {
+  .select {
+    border-color: ButtonText;
+  }
+}

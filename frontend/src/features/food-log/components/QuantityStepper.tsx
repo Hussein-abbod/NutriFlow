@@ -12,6 +12,8 @@ export interface QuantityStepperProps {
   onChange: (quantity: number) => void;
   /** `large`: the barcode result card (filled 32px icons, 20px value). */
   size?: 'compact' | 'large';
+  /** `false` when the unit is shown next to the stepper (it is still read out). */
+  showUnit?: boolean;
 }
 
 function canIncrease(quantity: number, unit: string, portions?: readonly FoodPortion[]): boolean {
@@ -29,6 +31,7 @@ export function QuantityStepper({
   portions,
   onChange,
   size = 'compact',
+  showUnit = true,
 }: QuantityStepperProps) {
   const step = quantityStep(unit);
   const large = size === 'large';
@@ -48,7 +51,13 @@ export function QuantityStepper({
         <Icon name={large ? 'removeCircle' : 'removeCircleOutline'} size={large ? 32 : 24} />
       </button>
       <output className={styles.value} aria-live="polite">
-        {formatQuantity(quantity)} {unit}
+        {showUnit ? (
+          `${formatQuantity(quantity)} ${unit}`
+        ) : (
+          <>
+            {formatQuantity(quantity)} <span className="visually-hidden">{unit}</span>
+          </>
+        )}
       </output>
       <button
         type="button"

@@ -1,6 +1,8 @@
+import { Fragment } from 'react';
 import type { CoachMessageDto } from '@/types/api';
 import { useScrollToEnd } from '../hooks/useScrollToEnd';
 import { ChatBubble } from './ChatBubble';
+import { MessageFoodDraft } from './food-draft/MessageFoodDraft';
 import { TypingIndicator } from './TypingIndicator';
 import styles from './MessageList.module.css';
 
@@ -19,13 +21,16 @@ export function MessageList({ messages, typing }: MessageListProps) {
       aria-label="Conversation with Coach AI"
       aria-live="polite"
       aria-relevant="additions"
-      // A scrollable region must be reachable by keyboard (WCAG 2.1.1); the bubbles have no
+      // A scrollable region must be reachable by keyboard (WCAG 2.1.1); most bubbles have no
       // focusable content of their own.
       // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex
       tabIndex={0}
     >
       {messages.map((message) => (
-        <ChatBubble key={message.id} message={message} />
+        <Fragment key={message.id}>
+          <ChatBubble message={message} />
+          <MessageFoodDraft message={message} />
+        </Fragment>
       ))}
       {typing && <TypingIndicator />}
     </ol>

@@ -136,6 +136,11 @@
   --color-quick-chip: #ffffff;
   --color-composer-field: #f5f7fa;
   --shadow-composer: 0 -4px 16px rgb(0 0 0 / 0.04);
+  /* Food draft card ("I ate …" in the chat) */
+  --color-draft-bar: #b3d6b8;
+  --color-on-draft-bar: #121c2a;
+  --color-draft-meal: #e6eefb;
+  --color-on-draft-meal: #004da8;
 
   /* ── Profile (profile_tab.dart) ── */
   --color-profile-field: #f5f7fa;
@@ -308,6 +313,10 @@
   --color-quick-chip: rgb(255 255 255 / 0.06);
   --color-composer-field: rgb(255 255 255 / 0.06);
   --shadow-composer: 0 -4px 16px rgb(0 0 0 / 0.2);
+  --color-draft-bar: rgb(77 224 130 / 0.14);
+  --color-on-draft-bar: #e8e8f0;
+  --color-draft-meal: rgb(173 198 255 / 0.14);
+  --color-on-draft-meal: #adc6ff;
   --color-profile-field: rgb(255 255 255 / 0.04);
   /* #BA1A1A on the dark card fails contrast; the dark error red keeps the meaning */
   --color-allergy-chip: rgb(255 82 82 / 0.12);
