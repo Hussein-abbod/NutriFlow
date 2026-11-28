@@ -1,10 +1,13 @@
 import { Icon } from '@/components';
+import { cn } from '@/lib/utils/cn';
 import { formatQuantity, portionNutrition, type FoodItem } from '../../model/foodItem';
 import styles from './SearchResultsList.module.css';
 
 export interface SearchResultsListProps {
   results: readonly FoodItem[];
-  onAdd: (item: FoodItem) => void;
+  isSelected: (item: FoodItem) => boolean;
+  /** Pick the food, or put it back when it is already picked. */
+  onToggle: (item: FoodItem) => void;
 }
 
 function describe(item: FoodItem): string {
@@ -12,34 +15,46 @@ function describe(item: FoodItem): string {
   return item.brandName ? `${item.brandName} · ${calories}` : calories;
 }
 
-/** Result cards of TextFoodScreen: icon, name (+ Verified badge), "brand · kcal / portion" and add button. */
-export function SearchResultsList({ results, onAdd }: SearchResultsListProps) {
+/**
+ * Result cards of TextFoodScreen: icon, name (+ Verified badge), "brand · kcal / portion" and a
+ * pick button. A picked card is outlined and its button shows a check; pressing it again un-picks.
+ */
+export function SearchResultsList({ results, isSelected, onToggle }: SearchResultsListProps) {
   return (
     <ul className={styles.list} aria-label="Search results">
-      {results.map((item) => (
-        <li key={item.key} className={styles.card}>
-          <span className={styles.badge} aria-hidden="true">
-            <Icon name="restaurant" />
-          </span>
-          <div className={styles.text}>
-            <div className={styles.nameRow}>
-              {item.isVerified && (
-                <Icon name="verified" size={16} label="Verified" className={styles.verifiedIcon} />
-              )}
-              <p className={styles.name}>{item.foodName}</p>
+      {results.map((item) => {
+        const selected = isSelected(item);
+        return (
+          <li key={item.key} className={cn(styles.card, selected && styles.selected)}>
+            <span className={styles.badge} aria-hidden="true">
+              <Icon name="restaurant" />
+            </span>
+            <div className={styles.text}>
+              <div className={styles.nameRow}>
+                {item.isVerified && (
+                  <Icon
+                    name="verified"
+                    size={16}
+                    label="Verified"
+                    className={styles.verifiedIcon}
+                  />
+                )}
+                <p className={styles.name}>{item.foodName}</p>
+              </div>
+              <p className={styles.detail}>{describe(item)}</p>
             </div>
-            <p className={styles.detail}>{describe(item)}</p>
-          </div>
-          <button
-            type="button"
-            className={styles.add}
-            aria-label={`Add ${item.foodName}`}
-            onClick={() => onAdd(item)}
-          >
-            <Icon name="add" size={20} />
-          </button>
-        </li>
-      ))}
+            <button
+              type="button"
+              className={styles.add}
+              aria-label={`Add ${item.foodName}`}
+              aria-pressed={selected}
+              onClick={() => onToggle(item)}
+            >
+              <Icon name={selected ? 'check' : 'add'} size={20} />
+            </button>
+          </li>
+        );
+      })}
     </ul>
   );
 }

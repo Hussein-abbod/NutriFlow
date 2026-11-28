@@ -325,7 +325,50 @@ describe('logging a meal end to end', () => {
     expect(router.state.historyAction).toBe('POP');
     expect(screen.getByRole('region', { name: 'Lunch' })).toHaveTextContent('130 / 700 kcal');
     expect(screen.getByRole('region', { name: 'Calories remaining' })).toHaveTextContent(
-      '1870 / 2000',
+      '130 of 2000 kcal eaten',
     );
+  });
+
+  it('Back from review returns to the same search with the picks as edited there', async () => {
+    let searches = 0;
+    server.use(
+      ...sessionHandlers(user),
+      ...foodLogHandlers(),
+      http.post(`${TEST_API}/food-log/text`, () => {
+        searches += 1;
+        return HttpResponse.json([
+          buildFoodResult(),
+          buildFoodResult({ fdc_id: 2, food_name: 'Chicken breast', calories: 165 }),
+        ]);
+      }),
+    );
+    const userEvents = userEvent.setup();
+    renderApp('/food-log');
+
+    await userEvents.click(await screen.findByRole('button', { name: 'Log your lunch' }));
+    await userEvents.click(screen.getByRole('link', { name: /Search by Name/ }));
+    await userEvents.type(
+      await screen.findByRole('textbox', { name: 'Search food' }),
+      'rice{Enter}',
+    );
+    await userEvents.click(
+      await screen.findByRole('button', { name: 'Add Rice, white, long-grain, cooked' }),
+    );
+    await userEvents.click(screen.getByRole('button', { name: 'Add Chicken breast' }));
+    await userEvents.click(screen.getByRole('button', { name: 'Review & Confirm' }));
+
+    await userEvents.click(await screen.findByRole('button', { name: 'Remove Chicken breast' }));
+    await userEvents.click(screen.getByRole('button', { name: 'Back' }));
+
+    expect(await screen.findByRole('textbox', { name: 'Search food' })).toHaveValue('rice');
+    expect(
+      screen.getByRole('button', { name: 'Add Rice, white, long-grain, cooked' }),
+    ).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByRole('button', { name: 'Add Chicken breast' })).toHaveAttribute(
+      'aria-pressed',
+      'false',
+    );
+    expect(screen.getByText('1 item(s) selected')).toBeInTheDocument();
+    expect(searches).toBe(1);
   });
 });

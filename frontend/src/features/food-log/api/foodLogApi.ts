@@ -3,7 +3,9 @@ import type {
   BarcodeRequestDto,
   DayLogsDto,
   FoodItemResultDto,
+  FoodItemUpdateDto,
   FoodLogDto,
+  FoodLogItemDto,
   FoodSubmitRequestDto,
   ImageRequestDto,
   TextSearchRequestDto,
@@ -20,9 +22,10 @@ export const foodLogApi = {
       signal,
     }),
 
-  searchText: (body: TextSearchRequestDto) =>
+  searchText: (body: TextSearchRequestDto, signal?: AbortSignal) =>
     apiClient.post<FoodItemResultDto[]>('/food-log/text', body, {
       timeoutMs: body.use_ai_parse ? AI_REQUEST_TIMEOUT_MS : undefined,
+      signal,
     }),
 
   lookupBarcode: (body: BarcodeRequestDto) =>
@@ -35,6 +38,9 @@ export const foodLogApi = {
 
   submit: (body: FoodSubmitRequestDto) =>
     apiClient.post<FoodLogDto>('/food-log/submit', body, { timeoutMs: AI_REQUEST_TIMEOUT_MS }),
+
+  updateItem: (itemId: number, body: FoodItemUpdateDto) =>
+    apiClient.put<FoodLogItemDto>(`/food-log/item/${itemId}`, body),
 
   deleteItem: (itemId: number) => apiClient.delete<undefined>(`/food-log/item/${itemId}`),
 };

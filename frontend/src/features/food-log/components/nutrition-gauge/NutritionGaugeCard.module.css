@@ -1,0 +1,107 @@
+.card {
+  margin: var(--space-1) var(--page-gutter) var(--space-3);
+  padding: var(--space-3);
+  border: 1px solid var(--color-card-border);
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-card-summary);
+  container: nutrition-gauge / inline-size;
+}
+
+/* Each nutrient's colour, picked up by every gauge part inside it. */
+.card [data-nutrient='calories'] {
+  --gauge-color: var(--color-gauge-calories);
+  --gauge-text: var(--color-gauge-calories-text);
+}
+
+.card [data-nutrient='protein'] {
+  --gauge-color: var(--color-gauge-protein);
+  --gauge-text: var(--color-gauge-protein-text);
+}
+
+.card [data-nutrient='carbs'] {
+  --gauge-color: var(--color-gauge-carbs);
+  --gauge-text: var(--color-gauge-carbs-text);
+}
+
+.card [data-nutrient='fat'] {
+  --gauge-color: var(--color-gauge-fat);
+  --gauge-text: var(--color-gauge-fat-text);
+}
+
+.card [data-over] {
+  --gauge-color: var(--color-over-target);
+  --gauge-text: var(--color-over-target);
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  min-height: 28px;
+  margin-bottom: var(--space-2);
+  padding: 0 var(--space-1);
+}
+
+.title {
+  color: var(--color-text-secondary);
+  font: 600 11px/1.4 var(--font-family);
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+}
+
+/* Looks 28px tall; the ::after keeps a 44px touch area. */
+.back {
+  position: relative;
+  min-height: 28px;
+  padding: 0 var(--space-3);
+  border: 0;
+  border-radius: var(--radius-full);
+  background: color-mix(in srgb, var(--color-on-surface) 7%, transparent);
+  color: var(--color-on-surface);
+  font: 600 12px/1 var(--font-family);
+  cursor: pointer;
+}
+
+.back::after {
+  content: '';
+  position: absolute;
+  inset: -8px 0;
+}
+
+.back:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+/* Macros on the left, the ring on the right; the ring takes ~45% of the width. */
+.body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(116px, 45%, 200px);
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.macros {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.ring {
+  min-width: 0;
+}
+
+/* Only on very narrow screens (below 250px) the ring goes on top of the macros. */
+@container nutrition-gauge (max-width: 249px) {
+  .body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .ring {
+    order: -1;
+    width: min(100%, 190px);
+    margin: 0 auto;
+  }
+}

@@ -1,0 +1,197 @@
+.frame {
+  overflow: hidden;
+  container: meal-table / inline-size;
+  border-radius: 14px;
+  background: var(--color-food-tile);
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+  color: var(--color-on-surface);
+  font-variant-numeric: tabular-nums;
+}
+
+.colGrams {
+  width: 36px;
+}
+
+.colKcal {
+  width: 44px;
+}
+
+.colAction {
+  width: 44px;
+}
+
+.table th,
+.table td {
+  padding: 6px var(--space-1);
+  vertical-align: middle;
+}
+
+.table thead th {
+  padding-top: var(--space-2);
+  color: var(--color-text-secondary);
+  font: 700 11px/1.3 var(--font-family);
+  letter-spacing: 0.4px;
+  text-transform: uppercase;
+}
+
+.table tbody tr,
+.table tfoot tr {
+  border-top: 1px solid var(--color-food-divider);
+}
+
+.table tfoot tr {
+  border-top-width: 1.5px;
+  border-top-color: var(--color-divider);
+}
+
+.table .food {
+  padding-left: var(--space-3);
+  text-align: left;
+}
+
+.table tbody .food {
+  font-weight: 400;
+}
+
+.table tfoot .food {
+  font: 700 13px/1.3 var(--font-family);
+}
+
+/* Long names wrap to two lines on narrow phones instead of disappearing. */
+.name {
+  display: -webkit-box;
+  overflow: hidden;
+  font: 600 14px/1.3 var(--font-family);
+  overflow-wrap: break-word;
+  hyphens: auto;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.portion {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  color: var(--color-text-secondary);
+  font: 400 12px/1.4 var(--font-family);
+}
+
+/* The food's name and amount: a full-cell button that opens the amount editor. */
+.edit {
+  display: block;
+  width: 100%;
+  min-height: 44px;
+  margin: -6px 0;
+  padding: 6px 0;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.edit:hover .name {
+  color: var(--color-primary);
+}
+
+.edit:hover .editIcon {
+  opacity: 1;
+}
+
+.edit:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+.editIcon {
+  flex-shrink: 0;
+  color: var(--color-primary);
+  opacity: 0.75;
+}
+
+.number {
+  font: 600 13px/1.3 var(--font-family);
+  text-align: right;
+}
+
+.kcal {
+  font-weight: 700;
+}
+
+.table tfoot .number {
+  font-weight: 800;
+}
+
+.table .protein {
+  color: var(--color-gauge-protein-text);
+}
+
+.table .carbs {
+  color: var(--color-gauge-carbs-text);
+}
+
+.table .fat {
+  color: var(--color-gauge-fat-text);
+}
+
+.table .action {
+  padding: 0;
+  text-align: center;
+}
+
+.remove {
+  display: inline-grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: var(--radius-full);
+  background: none;
+  color: var(--color-text-secondary);
+  cursor: pointer;
+}
+
+.remove:hover {
+  background: color-mix(in srgb, var(--color-text-secondary) 12%, transparent);
+  color: var(--color-on-surface);
+}
+
+.remove:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: -4px;
+}
+
+/* Narrow phones: slimmer number columns so food names keep whole words. */
+@container meal-table (max-width: 280px) {
+  .colGrams {
+    width: 30px;
+  }
+
+  .colKcal {
+    width: 36px;
+  }
+
+  .colAction {
+    width: 36px;
+  }
+
+  .name {
+    font-size: 13px;
+  }
+
+  .number {
+    font-size: 12px;
+  }
+
+  /* 36px wide, but the row keeps the touch area at least 44px tall. */
+  .remove {
+    width: 36px;
+  }
+}

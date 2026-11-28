@@ -5,7 +5,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { SnackbarHost } from '@/components';
 import type { TextSearchRequestDto } from '@/types/api';
 import { buildFoodResult, TEST_API } from '@/test/fixtures';
-import { renderWithQuery } from '@/test/renderWithProviders';
+import { createTestQueryClient, renderWithQuery } from '@/test/renderWithProviders';
 import { server } from '@/test/server';
 import { TextSearchPanel } from './TextSearchPanel';
 
@@ -29,15 +29,16 @@ function searchReturns(results = [rice, chicken], requests: TextSearchRequestDto
   return requests;
 }
 
-function renderPanel() {
+function renderPanel(sessionKey = 'visit-1', queryClient = createTestQueryClient()) {
   const onReview = vi.fn();
-  renderWithQuery(
+  const view = renderWithQuery(
     <>
-      <TextSearchPanel meal="lunch" onReview={onReview} />
+      <TextSearchPanel meal="lunch" sessionKey={sessionKey} onReview={onReview} />
       <SnackbarHost />
     </>,
+    queryClient,
   );
-  return { onReview, user: userEvent.setup() };
+  return { onReview, user: userEvent.setup(), view };
 }
 
 const searchBox = () => screen.getByRole('textbox', { name: 'Search food' });
@@ -133,27 +134,66 @@ describe('TextSearchPanel', () => {
     expect(calls).toBe(2);
   });
 
-  it('collects foods and sends them to review', async () => {
+  it('marks picked foods, un-picks them on a second press and sends the picks to review', async () => {
     searchReturns();
     const { user, onReview } = renderPanel();
     await user.type(searchBox(), 'rice{Enter}');
 
-    await user.click(
-      await screen.findByRole('button', { name: 'Add Rice, white, long-grain, cooked' }),
-    );
-    expect(await screen.findByText('Rice, white, long-grain, cooked added')).toBeInTheDocument();
-    await user.click(screen.getByRole('button', { name: 'Add Chicken Strips' }));
-    await user.click(screen.getByRole('button', { name: 'Add Chicken Strips' }));
-    expect(screen.getByText('3 item(s) selected')).toBeInTheDocument();
+    const riceButton = await screen.findByRole('button', {
+      name: 'Add Rice, white, long-grain, cooked',
+    });
+    expect(riceButton).toHaveAttribute('aria-pressed', 'false');
+    await user.click(riceButton);
+    expect(riceButton).toHaveAttribute('aria-pressed', 'true');
+    expect(riceButton.closest('li')).toHaveClass('selected');
 
+    const chickenButton = screen.getByRole('button', { name: 'Add Chicken Strips' });
+    await user.click(chickenButton);
+    expect(screen.getByText('2 item(s) selected')).toBeInTheDocument();
+    await user.click(chickenButton);
+    expect(chickenButton).toHaveAttribute('aria-pressed', 'false');
+    expect(screen.getByText('1 item(s) selected')).toBeInTheDocument();
+    await user.click(chickenButton);
+
+    expect(screen.queryByText(/ added$/)).not.toBeInTheDocument(); // the card shows it, no toast
     await user.click(screen.getByRole('button', { name: 'Review & Confirm' }));
     const [items] = onReview.mock.calls[0] as [{ foodName: string; key: string }[]];
     expect(items.map((item) => item.foodName)).toEqual([
       'Rice, white, long-grain, cooked',
       'Chicken Strips',
-      'Chicken Strips',
     ]);
-    expect(new Set(items.map((item) => item.key)).size).toBe(3);
+  });
+
+  it('restores the query, results and picks when the same visit comes back', async () => {
+    const requests = searchReturns();
+    const queryClient = createTestQueryClient();
+    const first = renderPanel('visit-1', queryClient);
+    await first.user.type(searchBox(), 'rice{Enter}');
+    await first.user.click(await screen.findByRole('button', { name: 'Add Chicken Strips' }));
+    first.view.unmount(); // off to Review & Confirm
+
+    renderPanel('visit-1', queryClient); // Back
+    expect(searchBox()).toHaveValue('rice');
+    expect(screen.getByRole('list', { name: 'Search results' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Add Chicken Strips' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+    expect(screen.getByText('1 item(s) selected')).toBeInTheDocument();
+    expect(requests).toHaveLength(1); // the results came from the cache
+  });
+
+  it('starts empty on a new visit of the screen', async () => {
+    searchReturns();
+    const first = renderPanel('visit-1');
+    await first.user.type(searchBox(), 'rice{Enter}');
+    await first.user.click(await screen.findByRole('button', { name: 'Add Chicken Strips' }));
+    first.view.unmount();
+
+    renderPanel('visit-2');
+    expect(searchBox()).toHaveValue('');
+    expect(screen.getByText('Search for food above')).toBeInTheDocument();
+    expect(screen.queryByText(/item\(s\) selected/)).not.toBeInTheDocument();
   });
 
   it('clears the query and the results', async () => {

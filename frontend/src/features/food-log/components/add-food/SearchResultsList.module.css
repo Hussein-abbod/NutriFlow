@@ -17,6 +17,17 @@
   border: 1px solid var(--color-option-tile-border);
   border-radius: 16px;
   background: var(--color-card);
+  transition:
+    border-color var(--duration-fast) var(--ease-out),
+    background var(--duration-fast) var(--ease-out),
+    box-shadow var(--duration-fast) var(--ease-out);
+}
+
+/* Picked: outlined and tinted in the primary colour, like a selected chip. */
+.selected {
+  border-color: var(--color-primary);
+  background: color-mix(in srgb, var(--color-primary) 7%, var(--color-card));
+  box-shadow: 0 0 0 1px var(--color-primary);
 }
 
 .badge {
@@ -73,16 +84,38 @@
   cursor: pointer;
 }
 
+/* Not picked: a soft "+" tile. Picked: the solid green tile with a check. */
 .add svg {
   box-sizing: content-box;
   padding: 6px;
   border-radius: var(--radius-sm);
+  background: color-mix(in srgb, var(--color-primary) 12%, transparent);
+  color: var(--color-primary);
+  transition:
+    background var(--duration-fast) var(--ease-out),
+    color var(--duration-fast) var(--ease-out),
+    transform var(--duration-fast) var(--ease-subtle-bounce);
+}
+
+.add:hover svg {
+  background: color-mix(in srgb, var(--color-primary) 20%, transparent);
+}
+
+.add[aria-pressed='true'] svg {
   background: var(--gradient-primary);
   color: var(--color-white);
+  transform: scale(1.06);
 }
 
 .add:focus-visible {
   outline: 2px solid var(--color-primary);
   outline-offset: -2px;
   border-radius: var(--radius-chip);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card,
+  .add svg {
+    transition: none;
+  }
 }

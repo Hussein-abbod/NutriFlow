@@ -5,13 +5,6 @@
   padding-bottom: var(--space-4);
 }
 
-.meals {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-3);
-  padding: var(--space-1) var(--space-5) var(--space-4);
-}
-
 .status {
   display: grid;
   place-items: center;
