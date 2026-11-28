@@ -117,6 +117,19 @@ Errors are always `{"detail": "..."}` (422 → list of `{loc, msg, type}`).
 - Backend: pytest + `TestClient` in `backend/tests/`, in-memory SQLite, Groq/Gemini/USDA mocked.
   Test happy path, 422, 401/403, and that other users' data is not accessible.
 
+### Run only the tests the change needs
+
+Do not run the whole suite after every change. Run only the tests that cover what you changed:
+
+- Frontend: the test files next to the changed files, or `npx vitest related --run <changed files>`.
+  `npm run lint` and `npm run typecheck` are fast; run them once when the change is done.
+- Backend: only the matching file, e.g. `venv\Scripts\python -m pytest tests/test_food_log.py`.
+- E2E (Playwright): only when a main user flow changed, and only if the backend and MySQL are running.
+- Changed nothing that tests cover (docs, comments, styles only)? Run no tests.
+
+Run the full suite only when the change touches shared code used everywhere (`src/test/`,
+`src/lib/api`, the router, providers, `conftest.py`, DB models or migrations), or before committing.
+
 ## 7. UI / UX rules
 
 - New UI must not look templated: use the design tokens, real spacing rhythm, clear hierarchy.
@@ -153,7 +166,7 @@ cd frontend && npm install && npm run dev        # http://localhost:5173
 
 `run.bat` starts both; `run_phone.bat` exposes Vite on the LAN (phones need HTTPS, see README).
 
-### Checks (all must pass)
+### Full checks (before committing; while working, see "Run only the tests the change needs")
 
 ```
 cd backend  && venv\Scripts\python -m pytest --cov=app
