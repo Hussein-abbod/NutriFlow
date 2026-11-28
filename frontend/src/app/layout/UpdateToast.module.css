@@ -19,10 +19,11 @@
   width: 100%;
   max-width: 560px;
   padding: var(--space-2) var(--space-2) var(--space-2) var(--space-4);
+  border: 1px solid var(--color-card-border);
   border-radius: var(--radius-snackbar);
-  background: var(--color-snackbar);
-  color: var(--color-on-snackbar);
-  box-shadow: 0 3px 8px rgb(0 0 0 / 0.2);
+  background: var(--color-toast);
+  color: var(--color-on-toast);
+  box-shadow: var(--shadow-toast);
   pointer-events: auto;
   animation: toast-in var(--duration-normal) var(--ease-smooth-decelerate) both;
 }
@@ -33,20 +34,20 @@
   font: 400 14px/1.43 var(--font-family);
 }
 
-/* SnackBarAction: inverse primary on the dark snackbar */
+/* SnackBarAction: the theme's primary on the light toast */
 .action {
   min-height: 44px;
   padding: 0 var(--space-3);
   border: 0;
   border-radius: var(--radius-sm);
   background: none;
-  color: var(--color-snackbar-action);
+  color: var(--color-primary);
   font: var(--font-label-lg);
   cursor: pointer;
 }
 
 .action:hover {
-  background: color-mix(in srgb, var(--color-snackbar-action) 12%, transparent);
+  background: color-mix(in srgb, var(--color-primary) 10%, transparent);
 }
 
 @keyframes toast-in {

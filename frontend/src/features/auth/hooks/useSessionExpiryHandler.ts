@@ -15,7 +15,7 @@ export function useSessionExpiryHandler() {
         const wasSignedIn = useSessionStore.getState().status === 'authenticated';
         queryClient.clear();
         setAnonymous();
-        if (wasSignedIn) showSnackbar('Your session has expired. Please log in again.');
+        if (wasSignedIn) showSnackbar('Your session has expired. Please log in again.', 'info');
       }),
     [queryClient, setAnonymous],
   );

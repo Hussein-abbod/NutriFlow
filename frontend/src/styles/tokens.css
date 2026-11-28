@@ -59,9 +59,15 @@
   --color-input-focus: #006d36;
   --color-chip: #f0f2f5;
   --color-divider: #d9e3f6;
-  --color-snackbar: #121c2a;
+  --color-snackbar: #121c2a; /* offline banner */
   --color-on-snackbar: #ffffff;
-  --color-snackbar-action: #4ade80; /* inversePrimary on the dark snackbar */
+  /* Toasts: a light card in light theme, a raised card in dark theme. */
+  --color-toast: var(--color-surface);
+  --color-on-toast: var(--color-on-surface);
+  --color-toast-success: var(--color-primary);
+  --color-toast-info: var(--color-tertiary);
+  --color-toast-error: var(--color-error);
+  --shadow-toast: 0 10px 28px rgb(18 28 42 / 0.12), 0 2px 6px rgb(18 28 42 / 0.06);
   --color-nav: #ffffff;
   --color-nav-selected: #006d36;
   --color-nav-unselected: #6b7280;
@@ -102,6 +108,17 @@
   --color-macro-protein-light: #64b5f6; /* onboarding summary (on gradient) */
   --color-macro-carbs: #ffb74d;
   --color-macro-fat: #ce93d8;
+  /* Food log nutrition gauge: deeper macro shades so rings and labels read on white. */
+  --color-gauge-track: #eef2ef;
+  --color-gauge-tick: #d5ddd8;
+  --color-gauge-calories: var(--color-primary);
+  --color-gauge-calories-text: var(--color-on-primary-container);
+  --color-gauge-protein: #2f6fe4;
+  --color-gauge-protein-text: #2459c4;
+  --color-gauge-carbs: #d97706;
+  --color-gauge-carbs-text: #a35a00;
+  --color-gauge-fat: #9b51e0;
+  --color-gauge-fat-text: #7c3aed;
   --brand-coral-strong: #e53935; /* over-target bar gradient end */
   --color-over-target: #ba1a1a; /* NutriFlowTheme.coral */
   --color-progress-track: #f5f5f5; /* Colors.grey.shade100 */
@@ -111,10 +128,6 @@
   --shadow-card-soft: 0 2px 8px rgb(0 0 0 / 0.02);
 
   /* ── Food log (food_log_tab.dart, add_food_sheet.dart, food_confirm_screen.dart) ── */
-  --color-meal-breakfast: var(--color-tertiary);
-  --color-meal-lunch: #004da8;
-  --color-meal-snack: var(--color-primary);
-  --color-meal-dinner: var(--color-on-secondary-container);
   --color-food-tile: #f8f9ff; /* empty meal button, calorie pill */
   --color-food-divider: rgb(217 227 246 / 0.5);
   --color-food-chip: #f5f7fa; /* confirm qty pill, edit inputs, advice stats */
@@ -238,6 +251,8 @@
   /* ── Layout ── */
   --tap-target: 48px;
   --content-max-width: 480px;
+  /* Space between the screen edge and full-width cards: ~10px on small phones, up to 16px. */
+  --page-gutter: clamp(var(--space-2), 3vw, var(--space-4));
   --safe-top: env(safe-area-inset-top, 0px);
   --safe-bottom: env(safe-area-inset-bottom, 0px);
   --safe-left: env(safe-area-inset-left, 0px);
@@ -280,7 +295,8 @@
   --color-divider: rgb(255 255 255 / 0.08);
   --color-snackbar: #2a2a3c;
   --color-on-snackbar: #e8e8f0;
-  --color-snackbar-action: #4de082;
+  --color-toast: #2a2a3c;
+  --shadow-toast: 0 10px 28px rgb(0 0 0 / 0.45), 0 2px 6px rgb(0 0 0 / 0.3);
   --color-nav: #1e1e2e;
   --color-nav-selected: #4de082;
   --color-nav-unselected: #9ca3af;
@@ -292,9 +308,16 @@
   --shadow-glass: 0 8px 24px rgb(0 0 0 / 0.3);
   --color-progress-track: rgb(255 255 255 / 0.08);
   --color-ring-track-soft: rgb(255 255 255 / 0.06);
+  --color-gauge-track: rgb(255 255 255 / 0.08);
+  --color-gauge-tick: rgb(255 255 255 / 0.16);
+  --color-gauge-protein: #64b5f6;
+  --color-gauge-protein-text: #64b5f6;
+  --color-gauge-carbs: #ffb74d;
+  --color-gauge-carbs-text: #ffb74d;
+  --color-gauge-fat: #ce93d8;
+  --color-gauge-fat-text: #ce93d8;
   /* #BA1A1A is unreadable on the dark card; the dark error red keeps the meaning */
   --color-over-target: #ff5252;
-  --color-meal-lunch: #adc6ff;
   --color-food-tile: rgb(255 255 255 / 0.02);
   --color-food-divider: rgb(255 255 255 / 0.06);
   --color-food-chip: rgb(255 255 255 / 0.06);

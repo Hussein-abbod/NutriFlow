@@ -1,38 +1,150 @@
+/* Pinned to the top, under the status bar / notch, above every screen. */
 .region {
   position: fixed;
+  top: calc(var(--space-3) + var(--safe-top));
   right: 0;
-  bottom: calc(var(--space-3) + var(--safe-bottom));
   left: 0;
   z-index: 200;
   display: flex;
   justify-content: center;
-  padding: 0 var(--space-4);
+  padding: 0 calc(var(--space-4) + var(--safe-right)) 0 calc(var(--space-4) + var(--safe-left));
   pointer-events: none;
 }
 
-/* SnackBarBehavior.floating, radius 12, Inter 14 */
-.snackbar {
+.toast {
+  --toast-accent: var(--color-toast-success);
+
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
   width: 100%;
-  max-width: 560px;
-  padding: 14px var(--space-4);
+  max-width: 480px;
+  min-height: 56px;
+  padding: var(--space-2) var(--space-1) var(--space-2) var(--space-3);
+  overflow: hidden;
+  border: 1px solid color-mix(in srgb, var(--toast-accent) 30%, transparent);
   border-radius: var(--radius-snackbar);
-  background: var(--color-snackbar);
-  color: var(--color-on-snackbar);
-  font: 400 14px/1.43 var(--font-family);
-  box-shadow: 0 3px 8px rgb(0 0 0 / 0.2);
+  background: color-mix(in srgb, var(--toast-accent) 6%, var(--color-toast));
+  color: var(--color-on-toast);
+  box-shadow: var(--shadow-toast);
   pointer-events: auto;
-  animation: snackbar-in var(--duration-normal) var(--ease-smooth-decelerate) both;
+  animation: toast-in var(--duration-normal) var(--ease-subtle-bounce) both;
 }
 
-/* backgroundColor: colorScheme.error / NutriFlowTheme.coral (white text keeps AA contrast) */
+/* Accent stripe on the leading edge, in the tone's colour. */
+.toast::before {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 4px;
+  background: var(--toast-accent);
+}
+
+/* Each theme's own primary / tertiary / error colour: readable on its toast background. */
+.success {
+  --toast-accent: var(--color-toast-success);
+}
+
+.info {
+  --toast-accent: var(--color-toast-info);
+}
+
 .error {
-  background: var(--brand-coral);
-  color: var(--color-white);
+  --toast-accent: var(--color-toast-error);
 }
 
-@keyframes snackbar-in {
+.leaving {
+  animation: toast-out var(--duration-fast) var(--ease-in) both;
+}
+
+.badge {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: var(--radius-full);
+  background: color-mix(in srgb, var(--toast-accent) 18%, transparent);
+  color: var(--toast-accent);
+}
+
+.message {
+  flex: 1;
+  margin: 0;
+  padding: var(--space-1) 0;
+  font: 500 14px/1.43 var(--font-family);
+}
+
+.close {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: var(--radius-full);
+  background: transparent;
+  color: var(--color-text-secondary);
+  cursor: pointer;
+  transition:
+    background var(--duration-fast) var(--ease-out),
+    color var(--duration-fast) var(--ease-out);
+}
+
+.close:hover {
+  background: color-mix(in srgb, var(--color-on-toast) 8%, transparent);
+  color: var(--color-on-toast);
+}
+
+.close:focus-visible {
+  outline: 2px solid var(--toast-accent);
+  outline-offset: -2px;
+}
+
+/* Time left: shrinks from full width to nothing, stops while the toast is paused. */
+.progress {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 3px;
+  background: var(--toast-accent);
+  opacity: 0.55;
+  transform-origin: left;
+  animation: toast-countdown var(--toast-duration) linear both;
+}
+
+.paused .progress {
+  animation-play-state: paused;
+}
+
+.leaving .progress {
+  visibility: hidden;
+}
+
+@keyframes toast-in {
   from {
     opacity: 0;
-    transform: translateY(16px);
+    transform: translateX(calc(-100% - var(--space-6)));
+  }
+}
+
+@keyframes toast-out {
+  to {
+    opacity: 0;
+    transform: translateX(calc(-100% - var(--space-6)));
+  }
+}
+
+@keyframes toast-countdown {
+  to {
+    transform: scaleX(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .progress {
+    display: none;
   }
 }
