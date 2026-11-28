@@ -3,13 +3,12 @@ Local food catalog service: fast search over verified MySQL/SQLite `foods` + `fo
 local-first barcode lookup (including UPC-E and GTIN zero-padding), and barcode auto-caching.
 """
 
-import re
-from sqlalchemy import or_
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session, joinedload
 
 from app.models.food import Food, FoodPortion
 from app.schemas.food_log import QUANTITY_MAX, FoodItemResult, FoodPortionOut
+from app.services import food_search
 from app.services.usda_client import expand_upce
 from app.utils.food_cleaner import (
     MAX_CALORIES_PER_100G,
@@ -18,137 +17,10 @@ from app.utils.food_cleaner import (
     extract_clean_portions,
 )
 
-_STOP_WORDS = frozenset({"and", "with", "the", "for", "from", "prepared", "commercially", "only"})
-_COOKED_DEFAULT_GRAINS = ("rice", "pasta", "spaghetti", "noodle", "macaroni", "lentil", "quinoa")
-
-_QUERY_ALIASES: dict[str, str] = {
-    "toast": "bread white toasted",
-    "eggs": "egg",
-    "whites": "egg white",
-    "egg whites": "egg white",
-    "white rice": "rice white cooked",
-    "brown rice": "rice brown cooked",
-    "oatmeal": "oats",
-    "skim milk": "milk nonfat",
-}
-
-
-def _stem(word: str) -> str:
-    if len(word) > 4 and word.endswith("ies"):
-        return word[:-3] + "y"
-    if len(word) > 4 and word.endswith("es") and not word.endswith(("ches", "shes", "sses")):
-        return word[:-1]
-    if len(word) > 3 and word.endswith("s") and not word.endswith("ss"):
-        return word[:-1]
-    return word
-
-
-def _tokenize(query: str) -> list[str]:
-    low = query.lower().strip()
-    mapped = _QUERY_ALIASES.get(low, low)
-    words = re.findall(r"[a-z0-9%]+", mapped)
-    tokens = [_stem(w) for w in words if w not in _STOP_WORDS and len(w) >= 2]
-    return tokens or [_stem(w) for w in words if w]
-
-
-def _score_food(food: Food, raw_query: str, tokens: list[str]) -> int:
-    name_low = food.name.lower()
-    q_low = raw_query.lower().strip()
-    q_stem = _stem(q_low)
-    q_first_stem = _stem(q_low.split(",")[0].strip())
-    first_seg = name_low.split(",")[0].strip()
-    first_seg_stem = _stem(first_seg)
-
-    score = 0
-    if name_low == q_low or name_low == q_stem:
-        score += 1200
-    elif first_seg == q_low or first_seg_stem == q_stem:
-        score += 850
-    elif name_low.startswith(q_low + ",") or name_low.startswith(q_low + " ") or name_low.startswith(q_stem + ","):
-        score += 750
-    elif first_seg_stem == q_first_stem:
-        # "banana, raw" -> "Bananas, raw": the same food, described the USDA way.
-        score += 700
-    elif first_seg.startswith(q_stem):
-        score += 550
-    elif q_stem and (inside := re.search(r"\b" + re.escape(q_stem), name_low)):
-        score += max(150, 400 - inside.start() * 4)
-
-    # Whole words only: "apple" must not count as a match inside "pineapple".
-    matched = sum(1 for tok in tokens if re.search(r"\b" + re.escape(tok), food.search_text))
-    score += matched * 140
-
-    if food.is_primary:
-        score += 350
-    if food.is_verified:
-        score += 120
-
-    wants_raw_or_dry = any(w in q_low for w in ("raw", "dry", "uncooked", "dried", "powder"))
-    if not wants_raw_or_dry:
-        if "egg" in q_low or any(grain in q_low for grain in _COOKED_DEFAULT_GRAINS):
-            if "cooked" in name_low:
-                score += 260
-            elif "raw" in name_low or "dry" in name_low or "uncooked" in name_low:
-                score -= 220
-        for bad in ("dried", "powder", "dehydrated", "imitation", "substitute", "pickled", "canned"):
-            if bad in name_low:
-                score -= 260
-                break
-        for good in ("cooked", "boiled", "roasted", "toasted", "raw", "whole", "fresh"):
-            if good in name_low:
-                score += 60
-                break
-
-    score -= min(len(food.name), 120)
-    return score
-
 
 def search_local_foods(db: Session, query: str, limit: int = 10) -> list[Food]:
-    """Search `foods` by normalized tokens and rank verified everyday staples first."""
-    tokens = _tokenize(query)
-    if not tokens:
-        return []
-
-    base = (
-        db.query(Food)
-        .options(joinedload(Food.portions))
-        .order_by(Food.is_primary.desc(), Food.is_verified.desc(), Food.id.asc())
-    )
-    strict_q = base
-    for tok in tokens[:5]:
-        strict_q = strict_q.filter(Food.search_text.contains(tok))
-    candidates = strict_q.limit(250).all()
-
-    if len(candidates) < limit and len(tokens) > 1:
-        seen_ids = {f.id for f in candidates}
-        primary_tok = tokens[0]
-        broader = (
-            base.filter(
-                or_(Food.search_text.contains(primary_tok), Food.search_text.contains(tokens[-1]))
-            )
-            .limit(250)
-            .all()
-        )
-        for item in broader:
-            if item.id not in seen_ids:
-                candidates.append(item)
-                seen_ids.add(item.id)
-
-    candidates.sort(
-        key=lambda f: (1 if f.is_verified else 0, _score_food(f, query, tokens)),
-        reverse=True,
-    )
-    deduped: list[Food] = []
-    seen_labels: set[tuple[str, str]] = set()
-    for item in candidates:
-        label_key = (item.name.lower(), (item.brand_name or "").lower())
-        if label_key in seen_labels:
-            continue
-        seen_labels.add(label_key)
-        deduped.append(item)
-        if len(deduped) >= limit:
-            break
-    return deduped
+    """Search the catalog; see `food_search` for how a query is read and ranked."""
+    return food_search.search_foods(db, query, limit)
 
 
 def _barcode_variants(barcode: str) -> list[str]:
