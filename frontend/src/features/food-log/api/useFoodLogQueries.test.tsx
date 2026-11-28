@@ -3,7 +3,7 @@ import { act, renderHook, waitFor } from '@testing-library/react';
 import { http, HttpResponse } from 'msw';
 import type { ReactNode } from 'react';
 import { describe, expect, it } from 'vitest';
-import { dashboardKeys } from '@/features/dashboard/api/queryKeys';
+import { dashboardKeys } from '@/features/dashboard';
 import {
   buildDayLogs,
   buildFoodLog,
@@ -20,7 +20,7 @@ import {
   useDeleteFoodItem,
   useIdentifyImage,
   useLookupBarcode,
-  useSearchFoods,
+  useFoodSearch,
   useSubmitFoodLog,
 } from './useFoodLogQueries';
 
@@ -94,19 +94,47 @@ describe('food-log query hooks', () => {
       http.post(`${TEST_API}/food-log/image`, () => HttpResponse.json([buildFoodResult()])),
     );
     const { wrapper } = setup();
-    const search = renderHook(() => useSearchFoods(), { wrapper }).result;
+    const search = renderHook(
+      () => useFoodSearch({ query: 'rice', meal: 'lunch', useAiParse: false }),
+      { wrapper },
+    ).result;
     const barcode = renderHook(() => useLookupBarcode(), { wrapper }).result;
     const image = renderHook(() => useIdentifyImage(), { wrapper }).result;
 
-    const [foods, product, identified] = await act(() =>
+    const [product, identified] = await act(() =>
       Promise.all([
-        search.current.mutateAsync({ query: 'rice', meal: 'lunch', useAiParse: false }),
         barcode.current.mutateAsync('012345678905'),
         image.current.mutateAsync({ imageBase64: 'abc', meal: 'lunch' }),
       ]),
     );
-    expect(foods[0]).toMatchObject({ foodName: 'Rice, white, long-grain, cooked', quantity: 100 });
+    await waitFor(() => expect(search.current.isSuccess).toBe(true));
+    expect(search.current.data?.[0]).toMatchObject({
+      foodName: 'Rice, white, long-grain, cooked',
+      quantity: 100,
+    });
     expect(product).toMatchObject({ quantity: 85, per100g: { calories: 130 } });
     expect(identified).toHaveLength(1);
+  });
+
+  it('searches nothing until there is a query, and caches each search', async () => {
+    let calls = 0;
+    server.use(
+      http.post(`${TEST_API}/food-log/text`, () => {
+        calls += 1;
+        return HttpResponse.json([buildFoodResult()]);
+      }),
+    );
+    const { wrapper } = setup();
+    const idle = renderHook(() => useFoodSearch(null), { wrapper }).result;
+    expect(idle.current.fetchStatus).toBe('idle');
+
+    const input = { query: 'rice', meal: 'lunch' as const, useAiParse: false };
+    const first = renderHook(() => useFoodSearch(input), { wrapper });
+    await waitFor(() => expect(first.result.current.isSuccess).toBe(true));
+    first.unmount();
+
+    const again = renderHook(() => useFoodSearch(input), { wrapper }).result;
+    expect(again.current.data).toHaveLength(1);
+    expect(calls).toBe(1);
   });
 });

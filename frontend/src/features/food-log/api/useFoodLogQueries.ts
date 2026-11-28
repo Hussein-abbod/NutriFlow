@@ -1,10 +1,9 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-// Only the query keys: the dashboard feature's index would pull its lazy chart bundle in.
-import { dashboardKeys } from '@/features/dashboard/api/queryKeys';
-import type { FoodSubmitRequestDto, MealType } from '@/types/api';
+import { dashboardKeys } from '@/features/dashboard';
+import type { FoodItemUpdateDto, FoodSubmitRequestDto, MealType } from '@/types/api';
 import { fromFoodResult } from '../model/foodItem';
 import { foodLogApi } from './foodLogApi';
-import { foodLogKeys } from './queryKeys';
+import { foodLogKeys, foodSearchKeys } from './queryKeys';
 
 /** One day's logs grouped by meal (FoodLogProvider.loadDate). */
 export function useDayLogs(isoDay: string) {
@@ -36,6 +35,16 @@ export function useSubmitFoodLog() {
   });
 }
 
+/** PUT /food-log/item/{id}: a new amount for a logged food; the day and dashboard refresh. */
+export function useUpdateFoodItem() {
+  const refresh = useRefreshAfterLogChange();
+  return useMutation({
+    mutationFn: ({ itemId, amount }: { itemId: number; amount: FoodItemUpdateDto }) =>
+      foodLogApi.updateItem(itemId, amount),
+    onSuccess: refresh,
+  });
+}
+
 /** DELETE /food-log/item/{id} */
 export function useDeleteFoodItem() {
   const refresh = useRefreshAfterLogChange();
@@ -45,17 +54,36 @@ export function useDeleteFoodItem() {
   });
 }
 
-/** POST /food-log/text: USDA search, or AI parsing of a meal description. */
-export function useSearchFoods() {
-  return useMutation({
-    mutationFn: async (input: { query: string; meal: MealType; useAiParse: boolean }) => {
-      const results = await foodLogApi.searchText({
-        query: input.query,
-        meal_type: input.meal,
-        use_ai_parse: input.useAiParse,
-      });
+export interface FoodSearchInput {
+  query: string;
+  meal: MealType;
+  useAiParse: boolean;
+}
+
+const SEARCH_CACHE_MS = 10 * 60_000;
+
+/**
+ * POST /food-log/text: catalog search, or AI parsing of a meal description. Cached per
+ * search, so going back from Review & Confirm shows the same results without a new request.
+ * `null` searches nothing. No automatic retry: the screen has a Retry button.
+ */
+export function useFoodSearch(input: FoodSearchInput | null) {
+  return useQuery({
+    queryKey: input
+      ? foodSearchKeys.search(input.meal, input.query, input.useAiParse)
+      : foodSearchKeys.all,
+    queryFn: async ({ signal }) => {
+      if (!input) return [];
+      const results = await foodLogApi.searchText(
+        { query: input.query, meal_type: input.meal, use_ai_parse: input.useAiParse },
+        signal,
+      );
       return results.map(fromFoodResult);
     },
+    enabled: input !== null,
+    staleTime: SEARCH_CACHE_MS,
+    gcTime: SEARCH_CACHE_MS,
+    retry: false,
   });
 }
 

@@ -4,6 +4,7 @@ import { afterAll, afterEach, beforeAll } from 'vitest';
 import { useSnackbarStore } from '@/components/Snackbar/snackbarStore';
 import { useSessionStore } from '@/features/auth/store/sessionStore';
 import { useAdviceStore } from '@/features/food-log/store/adviceStore';
+import { useTextSearchSession } from '@/features/food-log/store/textSearchSession';
 import { useOnboardingStore } from '@/features/onboarding/store/onboardingStore';
 import { tokenStore } from '@/lib/api';
 import { useNotificationSettings } from '@/lib/notifications/notificationSettings';
@@ -38,6 +39,7 @@ afterEach(() => {
   useSnackbarStore.setState({ current: null });
   useOnboardingStore.setState({ userId: null, drafts: null, completed: false });
   useAdviceStore.setState({ lastSubmittedLog: null });
+  useTextSearchSession.getState().clear();
   useNotificationSettings.setState({ remindersEnabled: false, promptDismissed: false });
   useThemeStore.setState({ preference: 'system' });
   window.localStorage.clear();

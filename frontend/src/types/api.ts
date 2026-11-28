@@ -203,11 +203,12 @@ export interface FoodItemResultDto {
 }
 
 /** backend: schemas.food_log.FoodItemSubmit — nutrients for the whole portion. */
-export interface FoodItemSubmitDto {
-  food_name: string;
-  brand_name: string | null;
+/** backend: schemas.food_log.ItemAmount — an amount and the nutrients it gives. */
+export interface FoodItemAmountDto {
   quantity: number;
   unit: string;
+  /** Weight of the amount in grams (kept so the item can be edited later). */
+  grams: number;
   calories: number;
   protein: number;
   carbs: number;
@@ -215,6 +216,16 @@ export interface FoodItemSubmitDto {
   fiber: number;
   sodium: number;
   sugar: number;
+}
+
+/** backend: schemas.food_log.FoodItemUpdate (PUT /food-log/item/{id}) */
+export type FoodItemUpdateDto = FoodItemAmountDto;
+
+export interface FoodItemSubmitDto extends FoodItemAmountDto {
+  food_name: string;
+  brand_name: string | null;
+  portions?: FoodPortionDto[];
+  is_liquid?: boolean;
   nutritionix_food_id?: string;
 }
 
@@ -233,10 +244,17 @@ export interface FoodLogItemDto {
   brand_name: string | null;
   quantity: number | null;
   unit: string | null;
+  /** Null on items logged before amounts could be edited. */
+  grams?: number | null;
+  portions?: FoodPortionDto[] | null;
+  is_liquid?: boolean | null;
   calories: number | null;
   protein: number | null;
   carbs: number | null;
   fat: number | null;
+  fiber?: number | null;
+  sodium?: number | null;
+  sugar?: number | null;
 }
 
 /** backend: schemas.food_log.FoodLogOut */

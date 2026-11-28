@@ -1,0 +1,14 @@
+.card {
+  margin: var(--space-1) var(--page-gutter) var(--space-4);
+  overflow: hidden;
+  border: 1px solid var(--color-card-border);
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-card-summary);
+  container: meal-list / inline-size;
+}
+
+/* A hairline between meals (each meal sits in its own entrance wrapper). */
+.card > * + * {
+  border-top: 1px solid var(--color-food-divider);
+}

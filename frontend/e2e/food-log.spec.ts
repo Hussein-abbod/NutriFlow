@@ -49,9 +49,9 @@ test('log a food by text → confirm → it shows in the log and the dashboard t
   await expect(lunch).toContainText(RICE);
   await expect(lunch).toContainText('200 g');
   await expect(lunch).toContainText('260 / 578 kcal');
-  await expect(page.getByRole('region', { name: 'Calories remaining' })).toContainText(
-    `${DAILY - 260} / ${DAILY}`,
-  );
+  const calories = page.getByRole('region', { name: 'Calories remaining' });
+  await expect(calories).toContainText(`${DAILY - 260}kcal left`);
+  await expect(calories).toContainText(`260 of ${DAILY} kcal eaten`);
 
   // The dashboard has the new totals
   await page.getByRole('link', { name: 'Dashboard' }).click();

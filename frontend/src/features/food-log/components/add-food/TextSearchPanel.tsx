@@ -12,12 +12,15 @@ import styles from './TextSearchPanel.module.css';
 
 export interface TextSearchPanelProps {
   meal: MealType;
+  /** This visit of the screen: Back from Review & Confirm returns to the same session. */
+  sessionKey: string;
   onReview: (items: FoodItem[]) => void;
 }
 
 /** add_food_sheet.dart `TextFoodScreen`: search USDA by name or let the AI parse a meal. */
-export function TextSearchPanel({ meal, onReview }: TextSearchPanelProps) {
-  const { form, search, submitSearch, retry, clear, selected, add } = useTextSearch(meal);
+export function TextSearchPanel({ meal, sessionKey, onReview }: TextSearchPanelProps) {
+  const { form, search, hasSearched, lastQuery, submitSearch, retry, clear, ...picks } =
+    useTextSearch(meal, sessionKey);
   const query = form.watch('query');
   const queryError = form.formState.errors.query?.message;
 
@@ -56,7 +59,7 @@ export function TextSearchPanel({ meal, onReview }: TextSearchPanelProps) {
           className={cn(styles.action, styles.search)}
           aria-label="Search"
           title="Search"
-          disabled={search.isPending}
+          disabled={search.isFetching}
         >
           <Icon name="search" />
         </button>
@@ -65,7 +68,7 @@ export function TextSearchPanel({ meal, onReview }: TextSearchPanelProps) {
           className={cn(styles.action, styles.ai)}
           aria-label="AI Parse"
           title="AI Parse: describe your whole meal"
-          disabled={search.isPending}
+          disabled={search.isFetching}
           onClick={(event) => void submitSearch(true)(event)}
         >
           <Icon name="autoAwesome" />
@@ -73,32 +76,36 @@ export function TextSearchPanel({ meal, onReview }: TextSearchPanelProps) {
       </form>
 
       <div className={styles.results}>
-        {search.isPending && (
+        {search.isFetching && (
           <div className={styles.status}>
             <Spinner size={32} label="Searching" />
           </div>
         )}
-        {search.isError && (
+        {!search.isFetching && search.isError && (
           <ErrorBanner
             className={styles.error}
             message={getErrorMessage(search.error)}
             onRetry={retry}
           />
         )}
-        {search.isSuccess && search.data.length > 0 && (
-          <SearchResultsList results={search.data} onAdd={add} />
+        {!search.isFetching && search.isSuccess && search.data.length > 0 && (
+          <SearchResultsList
+            results={search.data}
+            isSelected={picks.isSelected}
+            onToggle={picks.toggle}
+          />
         )}
-        {search.isSuccess && search.data.length === 0 && (
+        {!search.isFetching && search.isSuccess && search.data.length === 0 && (
           <p className={styles.status}>
-            No foods found for “{search.variables.query}”. Try another name, or describe your meal
-            and tap AI Parse.
+            No foods found for “{lastQuery}”. Try another name, or describe your meal and tap AI
+            Parse.
           </p>
         )}
-        {search.isIdle && <p className={styles.status}>Search for food above</p>}
+        {!hasSearched && <p className={styles.status}>Search for food above</p>}
       </div>
 
-      {selected.length > 0 && (
-        <SelectionBar count={selected.length} onReview={() => onReview(selected)} />
+      {picks.selected.length > 0 && (
+        <SelectionBar count={picks.selected.length} onReview={() => onReview(picks.selected)} />
       )}
     </div>
   );

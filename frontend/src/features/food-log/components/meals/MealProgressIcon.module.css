@@ -1,0 +1,44 @@
+.badge {
+  position: relative;
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+}
+
+.ring {
+  position: absolute;
+  inset: 0;
+  transform: rotate(-90deg);
+}
+
+.track,
+.fill {
+  fill: none;
+  stroke-width: 3.5;
+}
+
+.track {
+  stroke: var(--color-gauge-track);
+}
+
+.fill {
+  stroke: var(--color-primary);
+  stroke-linecap: round;
+  transition: stroke-dasharray var(--duration-slow) var(--ease-smooth-decelerate);
+}
+
+[data-over] .fill {
+  stroke: var(--color-over-target);
+}
+
+.icon {
+  color: color-mix(in srgb, var(--color-on-surface) 80%, transparent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fill {
+    transition: none;
+  }
+}

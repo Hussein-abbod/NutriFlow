@@ -1,4 +1,4 @@
-import type { FoodItemResultDto, FoodItemSubmitDto } from '@/types/api';
+import type { FoodItemAmountDto, FoodItemResultDto, FoodItemSubmitDto } from '@/types/api';
 
 /** Nutrients per 100 g, as returned by the backend lookups. */
 export interface Nutrients {
@@ -73,6 +73,10 @@ export function fromFoodResult(result: FoodItemResultDto): FoodItem {
 
 /** A second copy of a food (e.g. added twice from the search results). */
 export const duplicateItem = (item: FoodItem): FoodItem => ({ ...item, key: newKey() });
+
+/** Which food this is, whatever the amount: a picked food stays "the same" after edits. */
+export const foodIdentity = (item: Pick<FoodItem, 'fdcId' | 'foodName' | 'brandName'>): string =>
+  [item.fdcId ?? '', item.foodName.toLowerCase(), (item.brandName ?? '').toLowerCase()].join('|');
 
 const GRAMS_PER_UNIT: Readonly<Record<string, number>> = {
   g: 1,
@@ -236,17 +240,29 @@ export function formatQuantity(quantity: number): string {
   return String(Math.round(quantity * 100) / 100);
 }
 
-export function toSubmitItem(item: FoodItem): FoodItemSubmitDto {
-  const portion = portionNutrition(item);
+/** The chosen amount, its weight and the nutrients it gives (what the server stores). */
+export function itemAmount(item: FoodItem): FoodItemAmountDto {
+  const grams = quantityInGrams(item.quantity, item.unit, item.portions);
   return {
-    food_name: item.foodName,
-    brand_name: item.brandName,
     quantity: item.quantity,
     unit: item.unit,
-    ...portion,
+    grams: Math.round(grams * 100) / 100,
+    ...portionNutrition(item),
     fiber: scaled(item, 'fiber'),
     sodium: scaled(item, 'sodium'),
     sugar: scaled(item, 'sugar'),
+  };
+}
+
+export function toSubmitItem(item: FoodItem): FoodItemSubmitDto {
+  return {
+    food_name: item.foodName,
+    brand_name: item.brandName,
+    ...itemAmount(item),
+    ...(item.portions && {
+      portions: item.portions.map((p) => ({ unit: p.unit, gram_weight: p.gramWeight })),
+    }),
+    ...(item.isLiquid !== undefined && { is_liquid: item.isLiquid }),
     ...(item.fdcId !== null && { nutritionix_food_id: String(item.fdcId) }),
   };
 }

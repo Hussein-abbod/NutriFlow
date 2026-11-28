@@ -9,6 +9,7 @@ import { toSubmitItem, totalNutrition, type FoodItem } from '../model/foodItem';
 import { foodLogUrl, type AddFoodTarget } from '../paths';
 import type { ConfirmState } from '../schemas/foodLogSchemas';
 import { useAdviceStore } from '../store/adviceStore';
+import { useTextSearchSession } from '../store/textSearchSession';
 
 /**
  * FoodConfirmScreen: edit / remove the chosen foods, then log them. On success the advice
@@ -36,6 +37,11 @@ export function useFoodConfirm(target: AddFoodTarget, initial: ConfirmState) {
     if (blocker.state === 'blocked') blocker.reset();
   }, [blocker]);
 
+  // Back to Search Food shows the picks as they are now (edited amounts, removed foods).
+  useEffect(() => {
+    if (initial.method === 'text') useTextSearchSession.getState().syncSelected(items);
+  }, [initial.method, items]);
+
   const submit = () => {
     if (items.length === 0 || submittingRef.current) return;
     submittingRef.current = true;
@@ -52,6 +58,7 @@ export function useFoodConfirm(target: AddFoodTarget, initial: ConfirmState) {
         },
         onSuccess: (log) => {
           submittingRef.current = false;
+          useTextSearchSession.getState().clear();
           setLastSubmittedLog(log);
           if (initial.returnSteps > 0) void navigate(-initial.returnSteps);
           else void navigate(foodLogUrl(target.date, toIsoDay(new Date())), { replace: true });

@@ -1,0 +1,129 @@
+import { Icon } from '@/components';
+import { cn } from '@/lib/utils/cn';
+import type { FoodLogItemDto } from '@/types/api';
+import { formatQuantity } from '../../model/foodItem';
+import { formatGrams, type MealTotals } from '../../model/mealTotals';
+import styles from './MealItemsTable.module.css';
+
+const MACROS = [
+  { key: 'protein', letter: 'P', name: 'Protein', className: styles.protein },
+  { key: 'carbs', letter: 'C', name: 'Carbs', className: styles.carbs },
+  { key: 'fat', letter: 'F', name: 'Fat', className: styles.fat },
+] as const;
+
+export interface MealItemsTableProps {
+  mealLabel: string;
+  items: readonly FoodLogItemDto[];
+  totals: MealTotals;
+  /** Change the amount of a food (pressing its name). */
+  onEdit: (item: FoodLogItemDto) => void;
+  onRemove: (item: FoodLogItemDto) => void;
+}
+
+/** "0.3 large", "1.5 cup", "200 g" (never rounded to "0 large"). */
+function portionOf(item: FoodLogItemDto): string {
+  const amount = item.quantity === null ? '' : formatQuantity(item.quantity);
+  return `${amount} ${item.unit ?? ''}`.trim();
+}
+
+/**
+ * The foods of one meal with grams of protein, carbs and fat, and a total row. A food's name
+ * opens the editor for its amount.
+ */
+export function MealItemsTable({
+  mealLabel,
+  items,
+  totals,
+  onEdit,
+  onRemove,
+}: MealItemsTableProps) {
+  return (
+    <div className={styles.frame}>
+      <table className={styles.table}>
+        <caption className="visually-hidden">{mealLabel} foods</caption>
+        <colgroup>
+          <col />
+          {MACROS.map((macro) => (
+            <col key={macro.key} className={styles.colGrams} />
+          ))}
+          <col className={styles.colKcal} />
+          <col className={styles.colAction} />
+        </colgroup>
+        <thead>
+          <tr>
+            <th scope="col" className={styles.food}>
+              Food
+            </th>
+            {MACROS.map((macro) => (
+              <th key={macro.key} scope="col" className={cn(styles.number, macro.className)}>
+                <span aria-hidden="true">{macro.letter}</span>
+                <span className="visually-hidden">{macro.name} (g)</span>
+              </th>
+            ))}
+            <th scope="col" className={styles.number}>
+              kcal
+            </th>
+            <th scope="col">
+              <span className="visually-hidden">Remove</span>
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          {items.map((item) => {
+            const portion = portionOf(item);
+            return (
+              <tr key={item.id}>
+                <th scope="row" className={styles.food}>
+                  <button
+                    type="button"
+                    className={styles.edit}
+                    aria-label={`Edit ${item.food_name}${portion ? `: ${portion}` : ''}`}
+                    onClick={() => onEdit(item)}
+                  >
+                    <span className={styles.name} title={item.food_name}>
+                      {item.food_name}
+                    </span>
+                    <span className={styles.portion}>
+                      {portion}
+                      <Icon name="edit" size={13} className={styles.editIcon} />
+                    </span>
+                  </button>
+                </th>
+                {MACROS.map((macro) => (
+                  <td key={macro.key} className={styles.number}>
+                    {formatGrams(item[macro.key])}
+                  </td>
+                ))}
+                <td className={cn(styles.number, styles.kcal)}>{Math.round(item.calories ?? 0)}</td>
+                <td className={styles.action}>
+                  <button
+                    type="button"
+                    className={styles.remove}
+                    aria-label={`Remove ${item.food_name}`}
+                    onClick={() => onRemove(item)}
+                  >
+                    <Icon name="close" size={16} />
+                  </button>
+                </td>
+              </tr>
+            );
+          })}
+        </tbody>
+        <tfoot>
+          <tr>
+            <th scope="row" className={styles.food}>
+              Total
+            </th>
+            {MACROS.map((macro) => (
+              <td key={macro.key} className={cn(styles.number, macro.className)}>
+                {formatGrams(totals[macro.key])}
+              </td>
+            ))}
+            <td className={styles.number}>{Math.round(totals.calories)}</td>
+            <td />
+          </tr>
+        </tfoot>
+      </table>
+    </div>
+  );
+}

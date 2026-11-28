@@ -11,8 +11,8 @@ import { server } from '@/test/server';
 import { addDays, toIsoDay } from '../model/dates';
 import { useAdviceStore } from '../store/adviceStore';
 
-// The add-food screens and the coach tab are lazy routes; load them once up front.
-beforeAll(() => Promise.all([import('../addFoodScreens'), import('@/features/coach')]));
+// The add-food screens are lazy routes; load them once up front.
+beforeAll(() => import('../addFoodScreens'));
 
 const user = buildUser({
   full_name: 'Dana Flow',
@@ -58,7 +58,8 @@ describe('FoodLogPage', () => {
     expect(days[3]).toHaveAccessibleName(/^\w{3} \d{1,2} \w+, today$/);
 
     const remaining = await screen.findByRole('region', { name: 'Calories remaining' });
-    await waitFor(() => expect(remaining).toHaveTextContent('1568 / 2000'));
+    await waitFor(() => expect(remaining).toHaveTextContent('1568kcal left'));
+    expect(remaining).toHaveTextContent('432 of 2000 kcal eaten');
     expect(within(remaining).getByRole('progressbar', { name: 'Calories eaten' })).toHaveAttribute(
       'aria-valuenow',
       '22',
@@ -70,7 +71,7 @@ describe('FoodLogPage', () => {
     expect(within(breakfastSection).getByText('200 g')).toBeInTheDocument();
     expect(within(breakfastSection).getByText('2 large egg')).toBeInTheDocument();
     expect(
-      within(breakfastSection).getByRole('button', { name: 'Add Food to breakfast' }),
+      within(breakfastSection).getByRole('button', { name: 'Add food to breakfast' }),
     ).toBeInTheDocument();
 
     expect(section('Lunch')).toHaveTextContent('0 / 700 kcal');
@@ -83,7 +84,7 @@ describe('FoodLogPage', () => {
     server.use(...sessionHandlers({ ...user, daily_calories_target: null }), ...foodLogHandlers());
     renderApp('/food-log');
     expect(await screen.findByRole('region', { name: 'Calories remaining' })).toHaveTextContent(
-      '2000 / 2000',
+      '0 of 2000 kcal eaten',
     );
   });
 
@@ -130,6 +131,45 @@ describe('FoodLogPage', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent('Logs unavailable');
     await userEvents.click(screen.getByRole('button', { name: 'Retry' }));
     expect(await screen.findByText('Rice, white, cooked')).toBeInTheDocument();
+  });
+
+  it('changes the amount of a logged food and reloads the day', async () => {
+    let current = todayLogs;
+    const updates: { id: string; body: unknown }[] = [];
+    server.use(
+      ...sessionHandlers(user),
+      http.get(`${TEST_API}/food-log/history`, () => HttpResponse.json(current)),
+      http.put(`${TEST_API}/food-log/item/:itemId`, async ({ params, request }) => {
+        updates.push({ id: String(params.itemId), body: await request.json() });
+        const halved = { ...riceItem, quantity: 100, calories: 130 };
+        current = buildDayLogs(today, {
+          breakfast: [buildFoodLog({ id: 1, items: [halved, eggItem], total_calories: 302 })],
+        });
+        return HttpResponse.json(halved);
+      }),
+    );
+    const userEvents = userEvent.setup();
+    renderApp('/food-log');
+
+    await userEvents.click(
+      await screen.findByRole('button', { name: 'Edit Rice, white, cooked: 200 g' }),
+    );
+    const sheet = await screen.findByRole('dialog', { name: 'Edit Rice, white, cooked' });
+    const quantity = within(sheet).getByRole('textbox', { name: 'Quantity' });
+    await userEvents.clear(quantity);
+    await userEvents.type(quantity, '100');
+    await userEvents.click(within(sheet).getByRole('button', { name: 'Update' }));
+
+    await waitFor(() => expect(updates).toHaveLength(1));
+    expect(updates[0]).toEqual({
+      id: '11',
+      body: expect.objectContaining({ quantity: 100, unit: 'g', grams: 100, calories: 130 }),
+    });
+    expect(await screen.findByText('Rice, white, cooked updated')).toBeInTheDocument();
+    expect(
+      await screen.findByRole('button', { name: 'Edit Rice, white, cooked: 100 g' }),
+    ).toBeInTheDocument();
+    expect(section('Breakfast')).toHaveTextContent('302 / 500 kcal');
   });
 
   it('removes an item after confirmation and reloads the day', async () => {

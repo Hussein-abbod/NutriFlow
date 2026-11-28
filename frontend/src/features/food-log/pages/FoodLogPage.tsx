@@ -1,28 +1,26 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router';
 import { tabPaths } from '@/app/router/tabs';
-import { ErrorState, Spinner, StaggeredEntrance } from '@/components';
+import { ErrorState, Spinner } from '@/components';
 import { useCurrentUser } from '@/features/auth';
 import type { CoachContextState } from '@/features/coach';
 import { getErrorMessage } from '@/lib/api';
 import { notifyTargetReached } from '@/lib/notifications';
-import type { DayLogsDto, FoodLogDto, FoodLogItemDto, MealType } from '@/types/api';
+import type { FoodLogDto, FoodLogItemDto, MealType } from '@/types/api';
 import { useDayLogs } from '../api/useFoodLogQueries';
 import { AddFoodSheet } from '../components/add-food/AddFoodSheet';
 import { AiAdviceSheet } from '../components/AiAdviceSheet';
-import { CaloriesRemainingCard } from '../components/CaloriesRemainingCard';
 import { DayStrip } from '../components/DayStrip';
 import { FoodLogHeader } from '../components/FoodLogHeader';
-import { MealSection } from '../components/MealSection';
+import { EditLoggedItemSheet } from '../components/meals/EditLoggedItemSheet';
+import { MealList } from '../components/meals/MealList';
+import { NutritionGaugeCard } from '../components/nutrition-gauge/NutritionGaugeCard';
 import { ReminderPrompt } from '../components/ReminderPrompt';
 import { RemoveItemDialog } from '../components/RemoveItemDialog';
 import { useSelectedDay } from '../hooks/useSelectedDay';
-import { DEFAULT_DAILY_CALORIES, MEALS } from '../model/meals';
+import { summarizeNutrition } from '../model/nutrients';
 import { useAdviceStore } from '../store/adviceStore';
 import styles from './FoodLogPage.module.css';
-
-/** Interval(i * 0.12, i * 0.12 + 0.5) over a 1000 ms controller, slide Offset(0, 0.15). */
-const ENTRANCE = { step: 0.12, span: 0.5, controllerMs: 1000, slidePercent: 15 } as const;
 
 /** screens/tabs/food_log_tab.dart */
 export function FoodLogPage() {
@@ -30,9 +28,11 @@ export function FoodLogPage() {
   const user = useCurrentUser().data;
   const dayLogs = useDayLogs(selectedDay);
   const [addingTo, setAddingTo] = useState<MealType | null>(null);
+  const [editing, setEditing] = useState<FoodLogItemDto | null>(null);
   const [removing, setRemoving] = useState<FoodLogItemDto | null>(null);
-  const dailyCalories = user?.daily_calories_target ?? DEFAULT_DAILY_CALORIES;
-  const consumed = dayLogs.data?.total_calories ?? 0;
+  const nutrition = summarizeNutrition(user ?? null, dayLogs.data ?? null);
+  const dailyCalories = nutrition.calories.target;
+  const consumed = nutrition.calories.eaten;
   const loadedToday = selectedDay === today && dayLogs.isSuccess;
 
   useEffect(() => {
@@ -43,7 +43,7 @@ export function FoodLogPage() {
     <main className={styles.page}>
       <FoodLogHeader fullName={user?.full_name} />
       <DayStrip today={today} selectedDay={selectedDay} onSelect={selectDay} />
-      <CaloriesRemainingCard consumed={consumed} target={dailyCalories} />
+      <NutritionGaugeCard summary={nutrition} />
       {loadedToday && consumed > 0 && <ReminderPrompt />}
 
       {dayLogs.isPending ? (
@@ -59,42 +59,20 @@ export function FoodLogPage() {
         </div>
       ) : (
         <MealList
+          key={dayLogs.data.date}
           day={dayLogs.data}
           dailyCalories={dailyCalories}
           onAdd={setAddingTo}
+          onEdit={setEditing}
           onRemove={setRemoving}
         />
       )}
 
       <AddFoodSheet meal={addingTo} date={selectedDay} onClose={() => setAddingTo(null)} />
+      <EditLoggedItemSheet item={editing} onClose={() => setEditing(null)} />
       <RemoveItemDialog item={removing} onClose={() => setRemoving(null)} />
       <MealAdvice remainingCalories={dailyCalories - consumed} />
     </main>
-  );
-}
-
-interface MealListProps {
-  day: DayLogsDto;
-  dailyCalories: number;
-  onAdd: (meal: MealType) => void;
-  onRemove: (item: FoodLogItemDto) => void;
-}
-
-function MealList({ day, dailyCalories, onAdd, onRemove }: MealListProps) {
-  return (
-    <div className={styles.meals}>
-      {MEALS.map((meal, index) => (
-        <StaggeredEntrance key={meal.type} index={index} {...ENTRANCE}>
-          <MealSection
-            meal={meal}
-            calorieTarget={dailyCalories * meal.share}
-            logs={day[meal.type]}
-            onAdd={() => onAdd(meal.type)}
-            onRemove={onRemove}
-          />
-        </StaggeredEntrance>
-      ))}
-    </div>
   );
 }
 

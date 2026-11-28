@@ -115,12 +115,13 @@ describe('portions', () => {
     expect(totals.calories).toBe(195);
   });
 
-  it('builds the submit payload with scaled nutrients and the USDA id', () => {
+  it('builds the submit payload with scaled nutrients, the weight and the USDA id', () => {
     expect(toSubmitItem(withPortion(rice(), 150))).toEqual({
       food_name: 'Rice, white, long-grain, cooked',
       brand_name: null,
       quantity: 150,
       unit: 'g',
+      grams: 150,
       calories: 195,
       protein: 4.1,
       carbs: 42.3,
@@ -132,6 +133,21 @@ describe('portions', () => {
     });
     const unknown = fromFoodResult(buildFoodResult({ fdc_id: null }));
     expect(toSubmitItem(unknown)).not.toHaveProperty('nutritionix_food_id');
+  });
+
+  it('keeps the portions and liquid flag so the logged item can be edited later', () => {
+    const egg = fromFoodResult(
+      buildFoodResult({
+        food_name: 'Egg, whole, raw',
+        is_liquid: false,
+        portions: [{ unit: 'large egg', gram_weight: 50 }],
+      }),
+    );
+    expect(toSubmitItem(withPortion(egg, 2, 'large egg'))).toMatchObject({
+      grams: 100,
+      portions: [{ unit: 'large egg', gram_weight: 50 }],
+      is_liquid: false,
+    });
   });
 });
 
