@@ -165,7 +165,8 @@ async def generate_reply(user_context: str, history: Sequence[CoachMessage], mes
     try:
         response = await llm.ainvoke(prompt)
     except Exception as exc:  # provider/network errors vary by LangChain integration
-        logger.warning("Coach LLM call failed: %s", type(exc).__name__)
+        # The provider's message says why (e.g. model_not_found) and never holds the API key.
+        logger.warning("Coach LLM call failed: %s: %s", type(exc).__name__, exc)
         raise CoachUnavailableError("The language model call failed.") from exc
     reply = str(response.content).strip()
     if not reply:
