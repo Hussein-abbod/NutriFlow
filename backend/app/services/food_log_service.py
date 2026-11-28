@@ -1,6 +1,6 @@
 """
-Food-log service: saving meals with post-meal AI advice, reading one day's logs and deleting
-items. Every query is scoped to the authenticated user.
+Food-log service: saving meals with post-meal AI advice, reading one day's logs, changing the
+amount of a logged item and deleting items. Every query is scoped to the authenticated user.
 """
 
 import json
@@ -11,7 +11,13 @@ from sqlalchemy.orm import Session
 
 from app.models.food_log import FoodLog, FoodLogItem, LogMethod, MealType
 from app.models.user import User
-from app.schemas.food_log import FoodLogOut, FoodSubmitRequest, TodayLogsOut
+from app.schemas.food_log import (
+    FoodItemUpdate,
+    FoodLogItemOut,
+    FoodLogOut,
+    FoodSubmitRequest,
+    TodayLogsOut,
+)
 from app.services import advice_agent
 
 # Fallbacks for users without calculated targets (same values the Flutter app assumed).
@@ -107,11 +113,8 @@ def logs_for_day(db: Session, user: User, day: date) -> TodayLogsOut:
     return result
 
 
-def delete_item(db: Session, user: User, item_id: int) -> None:
-    """
-    Delete one of the user's items. Someone else's item answers 404, exactly like a missing
-    one, so ids of other users cannot be probed. A meal left without items is removed.
-    """
+def _own_item(db: Session, user: User, item_id: int) -> FoodLogItem:
+    """One of the user's items; someone else's answers 404 like a missing one (no probing)."""
     item = (
         db.query(FoodLogItem)
         .join(FoodLog)
@@ -120,7 +123,23 @@ def delete_item(db: Session, user: User, item_id: int) -> None:
     )
     if not item:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Item not found.")
+    return item
 
+
+def update_item(db: Session, user: User, item_id: int, data: FoodItemUpdate) -> FoodLogItemOut:
+    """Change the amount (and so the nutrients) of a logged item; the meal totals follow."""
+    item = _own_item(db, user, item_id)
+    for field, value in data.model_dump().items():
+        setattr(item, field, value)
+    _apply_totals(item.food_log)
+    db.commit()
+    db.refresh(item)
+    return FoodLogItemOut.model_validate(item)
+
+
+def delete_item(db: Session, user: User, item_id: int) -> None:
+    """Delete one of the user's items. A meal left without items is removed."""
+    item = _own_item(db, user, item_id)
     log = item.food_log
     log.items.remove(item)
     if log.items:

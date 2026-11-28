@@ -31,6 +31,8 @@ Quantity = Annotated[float, Field(gt=0, le=QUANTITY_MAX, allow_inf_nan=False)]
 Calories = Annotated[float, Field(ge=0, le=CALORIES_MAX, allow_inf_nan=False)]
 Grams = Annotated[float, Field(ge=0, le=GRAMS_MAX, allow_inf_nan=False)]
 SodiumMg = Annotated[float, Field(ge=0, le=SODIUM_MAX_MG, allow_inf_nan=False)]
+WeightGrams = Annotated[float, Field(gt=0, le=QUANTITY_MAX * 1000, allow_inf_nan=False)]
+MAX_PORTIONS = 30
 
 
 # ---------- Requests ----------
@@ -57,11 +59,17 @@ class TextRequest(BaseModel):
     use_ai_parse: bool = Field(False, description="Parse a meal description with AI first")
 
 
-class FoodItemSubmit(BaseModel):
-    food_name: FoodName
-    brand_name: Optional[BrandName] = None
+class PortionIn(BaseModel):
+    """Grams for 1 unit of a food, kept on the logged item so its amount can be edited."""
+    unit: UnitName
+    gram_weight: Annotated[float, Field(gt=0, le=QUANTITY_MAX, allow_inf_nan=False)]
+
+
+class ItemAmount(BaseModel):
+    """An amount and the nutrients it gives (the client converts units with the portions)."""
     quantity: Quantity = 100.0
     unit: UnitName = "g"
+    grams: Optional[WeightGrams] = None
     calories: Calories = 0
     protein: Grams = 0
     carbs: Grams = 0
@@ -69,6 +77,19 @@ class FoodItemSubmit(BaseModel):
     fiber: Grams = 0
     sodium: SodiumMg = 0
     sugar: Grams = 0
+
+
+class FoodItemUpdate(ItemAmount):
+    """PUT /food-log/item/{id}: the new amount of an already logged food."""
+    quantity: Quantity
+    unit: UnitName
+
+
+class FoodItemSubmit(ItemAmount):
+    food_name: FoodName
+    brand_name: Optional[BrandName] = None
+    portions: Optional[list[PortionIn]] = Field(None, max_length=MAX_PORTIONS)
+    is_liquid: Optional[bool] = None
     nutritionix_food_id: Optional[str] = Field(None, max_length=255)  # USDA fdc_id as text
     thumbnail_url: Optional[
         Annotated[str, StringConstraints(max_length=512, pattern=r"^https://\S+$")]
@@ -128,10 +149,16 @@ class FoodLogItemOut(BaseModel):
     brand_name: Optional[str] = None
     quantity: Optional[float] = None
     unit: Optional[str] = None
+    grams: Optional[float] = None
+    portions: Optional[list[FoodPortionOut]] = None
+    is_liquid: Optional[bool] = None
     calories: Optional[float] = None
     protein: Optional[float] = None
     carbs: Optional[float] = None
     fat: Optional[float] = None
+    fiber: Optional[float] = None
+    sodium: Optional[float] = None
+    sugar: Optional[float] = None
 
     model_config = {"from_attributes": True}
 
