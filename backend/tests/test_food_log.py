@@ -1,4 +1,4 @@
-"""Food-log meals: POST /food-log/submit, GET /today and /history, DELETE /item/{id}."""
+"""Food-log meals: POST /food-log/submit, GET /today and /history, PUT and DELETE /item/{id}."""
 
 from datetime import date, timedelta
 
@@ -33,6 +33,7 @@ def user_id(client, headers) -> int:
         ("get", "/food-log/today", None),
         ("get", "/food-log/history?log_date=2026-11-20", None),
         ("delete", "/food-log/item/1", None),
+        ("put", "/food-log/item/1", {"quantity": 1, "unit": "g"}),
     ],
 )
 def test_meal_endpoints_require_auth(client, method, path, body):

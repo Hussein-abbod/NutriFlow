@@ -8,6 +8,7 @@ services/food_log_service.py).
   POST   /food-log/submit          Save a meal and return it with AI advice
   GET    /food-log/today           Today's logs grouped by meal
   GET    /food-log/history         One day's logs grouped by meal
+  PUT    /food-log/item/{item_id}  Change the amount of one of the user's items
   DELETE /food-log/item/{item_id}  Delete one of the user's items
 """
 
@@ -22,6 +23,8 @@ from app.models.user import User
 from app.schemas.food_log import (
     BarcodeRequest,
     FoodItemResult,
+    FoodItemUpdate,
+    FoodLogItemOut,
     FoodLogOut,
     FoodSubmitRequest,
     ImageRequest,
@@ -93,6 +96,16 @@ def get_history(
     db: Session = Depends(get_db),
 ):
     return food_log_service.logs_for_day(db, current_user, log_date)
+
+
+@router.put("/item/{item_id}", response_model=FoodLogItemOut, summary="Change the amount of a food item")
+def update_food_item(
+    data: FoodItemUpdate,
+    item_id: int = Path(..., ge=1),
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    return food_log_service.update_item(db, current_user, item_id, data)
 
 
 @router.delete("/item/{item_id}", status_code=status.HTTP_204_NO_CONTENT, summary="Delete a food item")

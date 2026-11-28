@@ -1,7 +1,7 @@
 """FoodLog and FoodLogItem models for NutriFlow."""
 
 from sqlalchemy import (
-    Column, Integer, Float, String, Text, Date, Time, DateTime,
+    JSON, Boolean, Column, Integer, Float, String, Text, Date, Time, DateTime,
     ForeignKey, Enum,
 )
 from sqlalchemy.orm import relationship
@@ -85,6 +85,12 @@ class FoodLogItem(Base):
 
     quantity = Column(Float, nullable=True)
     unit = Column(String(50), nullable=True)
+
+    # What the amount can be converted with when it is edited later (NULL on older items):
+    # its weight in grams, the food's portions [{"unit", "gram_weight"}] and liquid flag.
+    grams = Column(Float, nullable=True)
+    portions = Column(JSON(none_as_null=True), nullable=True)
+    is_liquid = Column(Boolean, nullable=True)
 
     # Nutritional data
     calories = Column(Float, nullable=True, default=0)
