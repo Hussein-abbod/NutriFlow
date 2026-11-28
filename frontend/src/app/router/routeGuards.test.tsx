@@ -13,14 +13,8 @@ import { server } from '@/test/server';
 
 const onboardedUser = buildUser({ is_profile_complete: true });
 
-// Lazy routes the guards lead to; load them once up front.
-beforeAll(() =>
-  Promise.all([
-    import('@/features/coach'),
-    import('@/features/profile'),
-    import('@/features/onboarding'),
-  ]),
-);
+// The onboarding route is lazy; load it once up front.
+beforeAll(() => import('@/features/onboarding'));
 
 describe('splash + route guards', () => {
   it('shows the splash while restoring the session', async () => {

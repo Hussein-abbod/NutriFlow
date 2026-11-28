@@ -1,6 +1,11 @@
-import { useMutation, useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query';
-// Only the query keys: the dashboard feature's index would pull its lazy chart bundle in.
-import { dashboardKeys } from '@/features/dashboard/api/queryKeys';
+import {
+  queryOptions,
+  useMutation,
+  useQuery,
+  useQueryClient,
+  type QueryClient,
+} from '@tanstack/react-query';
+import { dashboardKeys } from '@/features/dashboard';
 import { foodLogKeys } from '@/features/food-log';
 import type { CoachMessageDto, CoachRole, FoodSubmitRequestDto } from '@/types/api';
 import type { CoachContext } from '../navigation';
@@ -29,12 +34,20 @@ function removeLocal(queryClient: QueryClient, localId: number | undefined) {
 }
 
 /** CoachProvider.loadHistory: the stored conversation, oldest first. */
-export function useCoachHistory() {
-  return useQuery({
+const coachHistoryQuery = () =>
+  queryOptions({
     queryKey: coachKeys.history(),
     queryFn: ({ signal }) => coachApi.history(signal),
     staleTime: 5 * 60_000,
   });
+
+export function useCoachHistory() {
+  return useQuery(coachHistoryQuery());
+}
+
+/** Loads the chat in the background so the coach tab opens with the conversation there. */
+export function prefetchCoachHistory(queryClient: QueryClient): Promise<void> {
+  return queryClient.prefetchQuery(coachHistoryQuery());
 }
 
 /**

@@ -1,6 +1,9 @@
 import { Navigate, type RouteObject } from 'react-router';
 import { LoginPage, paths, RegisterPage } from '@/features/auth';
+import { CoachPage } from '@/features/coach';
+import { DashboardPage } from '@/features/dashboard';
 import { FoodLogPage, foodLogPaths } from '@/features/food-log';
+import { ProfilePage } from '@/features/profile';
 import { AppShell } from '../layout/AppShell';
 import { RouteErrorScreen } from '../layout/RouteErrorScreen';
 import { RootLayout } from './RootLayout';
@@ -46,27 +49,15 @@ export function createAppRoutes({ splashMinDurationMs }: AppRouteOptions = {}): 
             {
               element: <AppShell />,
               children: [
+                // The tabs are bundled with the app (not lazy) so switching tabs never waits.
                 { path: tabPaths.foodLog, element: <FoodLogPage /> },
-                {
-                  path: tabPaths.dashboard,
-                  // Lazy: keeps Recharts out of the bundle for login and onboarding.
-                  lazy: async () => ({
-                    Component: (await import('@/features/dashboard')).DashboardPage,
-                  }),
-                },
-                {
-                  path: tabPaths.coach,
-                  lazy: async () => ({ Component: (await import('@/features/coach')).CoachPage }),
-                },
-                {
-                  path: tabPaths.profile,
-                  lazy: async () => ({
-                    Component: (await import('@/features/profile')).ProfilePage,
-                  }),
-                },
+                { path: tabPaths.dashboard, element: <DashboardPage /> },
+                { path: tabPaths.coach, element: <CoachPage /> },
+                { path: tabPaths.profile, element: <ProfilePage /> },
               ],
             },
-            // Screens Flutter pushes over the tabs (full screen, no bottom nav), lazy-loaded.
+            // Screens Flutter pushes over the tabs (full screen, no bottom nav): lazy, and
+            // preloaded by the shell (usePrefetchTabs) so they also open at once.
             {
               path: foodLogPaths.search,
               lazy: async () => ({ Component: (await addFoodScreens()).TextSearchPage }),

@@ -1,22 +1,14 @@
 import { screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { beforeAll, describe, expect, it } from 'vitest';
+import { http, HttpResponse } from 'msw';
+import { describe, expect, it } from 'vitest';
 import { sessionHandlers } from '@/test/authHandlers';
 import { coachServer } from '@/test/coachHandlers';
 import { dashboardHandlers } from '@/test/dashboardHandlers';
-import { buildUser } from '@/test/fixtures';
+import { buildTodaySummary, buildUser, TEST_API } from '@/test/fixtures';
 import { foodLogHandlers } from '@/test/foodLogHandlers';
 import { renderApp } from '@/test/renderApp';
 import { server } from '@/test/server';
-
-// Tabs are lazy-loaded; import them once up front so the first test is not slow.
-beforeAll(() =>
-  Promise.all([
-    import('@/features/dashboard'),
-    import('@/features/coach'),
-    import('@/features/profile'),
-  ]),
-);
 
 describe('AppShell bottom navigation', () => {
   it('has the four Flutter tabs and starts on Food Log', async () => {
@@ -58,5 +50,28 @@ describe('AppShell bottom navigation', () => {
 
     await user.click(screen.getByRole('link', { name: 'Profile' }));
     expect(await screen.findByRole('button', { name: 'Logout' })).toBeInTheDocument();
+  });
+
+  it('loads the other tabs in the background while the food log is shown', async () => {
+    const requested: string[] = [];
+    server.use(
+      ...sessionHandlers(buildUser({ is_profile_complete: true })),
+      ...foodLogHandlers(),
+      http.get(`${TEST_API}/dashboard/today`, () => {
+        requested.push('dashboard');
+        return HttpResponse.json(buildTodaySummary());
+      }),
+      http.get(`${TEST_API}/coach/history`, () => {
+        requested.push('coach');
+        return HttpResponse.json([]);
+      }),
+    );
+    const user = userEvent.setup();
+    renderApp('/food-log');
+
+    await waitFor(() => expect(requested).toEqual(expect.arrayContaining(['dashboard', 'coach'])));
+    await user.click(await screen.findByRole('link', { name: 'Dashboard' }));
+    // Already in the cache: the tab renders its data without a loading state.
+    expect(screen.getByRole('heading', { name: "Today's Overview" })).toBeInTheDocument();
   });
 });

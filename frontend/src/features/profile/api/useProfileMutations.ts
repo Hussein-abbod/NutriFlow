@@ -1,7 +1,6 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { authKeys, useSetCurrentUser } from '@/features/auth';
-// Only the query keys: the dashboard feature's index would pull its lazy chart bundle in.
-import { dashboardKeys } from '@/features/dashboard/api/queryKeys';
+import { dashboardKeys } from '@/features/dashboard';
 import { tokenStore } from '@/lib/api';
 import type { PasswordChangeRequestDto, ProfileUpdateRequestDto, UserDto } from '@/types/api';
 import { profileApi } from './profileApi';

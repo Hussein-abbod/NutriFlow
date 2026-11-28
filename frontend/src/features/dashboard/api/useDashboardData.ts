@@ -1,8 +1,7 @@
 import { useQueries } from '@tanstack/react-query';
 import { getErrorMessage } from '@/lib/api';
 import type { DailyCaloriesDto, GoalProgressDto, TodaySummaryDto } from '@/types/api';
-import { dashboardApi } from './dashboardApi';
-import { dashboardKeys } from './queryKeys';
+import { dashboardQueries } from './dashboardQueries';
 
 export type DashboardData =
   | { status: 'pending' }
@@ -20,14 +19,7 @@ export type DashboardData =
  */
 export function useDashboardData(): DashboardData {
   return useQueries({
-    queries: [
-      { queryKey: dashboardKeys.today(), queryFn: ({ signal }) => dashboardApi.today(signal) },
-      { queryKey: dashboardKeys.weekly(), queryFn: ({ signal }) => dashboardApi.weekly(signal) },
-      {
-        queryKey: dashboardKeys.goalProgress(),
-        queryFn: ({ signal }) => dashboardApi.goalProgress(signal),
-      },
-    ],
+    queries: [dashboardQueries.today(), dashboardQueries.weekly(), dashboardQueries.goalProgress()],
     combine: ([today, weekly, goal]): DashboardData => {
       if (today.data && weekly.data && goal.data) {
         return { status: 'success', today: today.data, weekly: weekly.data, goal: goal.data };
