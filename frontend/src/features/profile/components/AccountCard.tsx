@@ -1,8 +1,6 @@
 import { useState } from 'react';
-import { showSnackbar } from '@/components';
 import { useLogout } from '@/features/auth';
-import { GOAL_EXTENSION_WEEKS, ResetGoalSheet, useExtendGoal } from '@/features/dashboard';
-import { getErrorMessage } from '@/lib/api';
+import { ExtendGoalSheet, GOAL_EXTENSION_WEEKS, ResetGoalSheet } from '@/features/dashboard';
 import { ActionTile } from './ActionTile';
 import { ChangePasswordSheet } from './ChangePasswordSheet';
 import { SectionCard } from './SectionCard';
@@ -10,16 +8,9 @@ import styles from './AccountCard.module.css';
 
 /** "Account": change password, extend / reset the goal, log out. */
 export function AccountCard() {
-  const extendGoal = useExtendGoal();
   const logout = useLogout();
-  const [open, setOpen] = useState<'password' | 'reset' | null>(null);
+  const [open, setOpen] = useState<'password' | 'extend' | 'reset' | null>(null);
   const close = () => setOpen(null);
-
-  const extend = () =>
-    extendGoal.mutate(undefined, {
-      onSuccess: () => showSnackbar(`Goal extended by ${GOAL_EXTENSION_WEEKS} weeks.`),
-      onError: (error) => showSnackbar(getErrorMessage(error), 'error'),
-    });
 
   return (
     <SectionCard title="Account" icon="settingsOutlined">
@@ -33,8 +24,7 @@ export function AccountCard() {
         <ActionTile
           icon="flag"
           label={`Extend Goal (${GOAL_EXTENSION_WEEKS} Weeks)`}
-          busy={extendGoal.isPending}
-          onClick={extend}
+          onClick={() => setOpen('extend')}
         />
         <ActionTile
           icon="refresh"
@@ -51,6 +41,7 @@ export function AccountCard() {
         />
       </div>
       <ChangePasswordSheet open={open === 'password'} onClose={close} />
+      <ExtendGoalSheet open={open === 'extend'} onClose={close} />
       <ResetGoalSheet open={open === 'reset'} onClose={close} />
     </SectionCard>
   );

@@ -1,7 +1,7 @@
-import { BottomSheet, Button, showSnackbar } from '@/components';
+import { showSnackbar } from '@/components';
 import { getErrorMessage } from '@/lib/api';
 import { useResetGoal } from '../api/useGoalActions';
-import styles from './ResetGoalSheet.module.css';
+import { GoalActionSheet } from './GoalActionSheet';
 
 export interface ResetGoalSheetProps {
   open: boolean;
@@ -21,27 +21,17 @@ export function ResetGoalSheet({ open, onClose }: ResetGoalSheetProps) {
     });
 
   return (
-    <BottomSheet open={open} onClose={onClose} label="Reset goal">
-      <div className={styles.sheet}>
-        <h2 className={styles.title}>Reset your goal?</h2>
-        <p className={styles.text}>
-          You&apos;ll set up a new goal and get new daily targets. Your food log stays as it is.
-        </p>
-        <div className={styles.actions}>
-          <Button variant="text" onClick={onClose} disabled={resetGoal.isPending}>
-            Cancel
-          </Button>
-          <Button
-            variant="text"
-            className={styles.reset}
-            loading={resetGoal.isPending}
-            loadingLabel="Resetting goal"
-            onClick={reset}
-          >
-            Reset Goal
-          </Button>
-        </div>
-      </div>
-    </BottomSheet>
+    <GoalActionSheet
+      open={open}
+      onClose={onClose}
+      label="Reset goal"
+      title="Reset your goal?"
+      description="You'll set up a new goal and get new daily targets. Your food log stays as it is."
+      confirmLabel="Reset Goal"
+      loadingLabel="Resetting goal"
+      loading={resetGoal.isPending}
+      destructive
+      onConfirm={reset}
+    />
   );
 }

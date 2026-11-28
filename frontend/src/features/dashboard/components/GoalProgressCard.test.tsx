@@ -36,18 +36,39 @@ describe('GoalProgressCard', () => {
     expect(screen.getByText('No active goal found.')).toBeInTheDocument();
   });
 
-  it('extends an ended goal by two weeks', async () => {
+  it('asks before extending an ended goal by two weeks, and reports failures', async () => {
     let body: unknown;
+    let calls = 0;
     server.use(
       http.put(`${TEST_API}/dashboard/extend-goal`, async ({ request }) => {
+        calls += 1;
         body = await request.json();
+        if (calls === 1) {
+          return HttpResponse.json({ detail: 'No active goal found' }, { status: 404 });
+        }
         return HttpResponse.json({ message: 'Goal extended successfully' });
       }),
     );
+    const user = userEvent.setup();
     renderCard(buildGoalProgress({ days_remaining: 0 }));
     expect(screen.getByText(/Your goal period has ended/)).toBeInTheDocument();
-    await userEvent.click(screen.getByRole('button', { name: 'Extend 2 weeks' }));
+
+    await user.click(screen.getByRole('button', { name: 'Extend 2 weeks' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Extend goal' });
+    expect(dialog).toHaveTextContent('Extend your goal by 2 weeks?');
+    await user.click(within(dialog).getByRole('button', { name: 'Cancel' }));
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+    expect(calls).toBe(0);
+
+    await user.click(screen.getByRole('button', { name: 'Extend 2 weeks' }));
+    const failDialog = await screen.findByRole('dialog', { name: 'Extend goal' });
+    await user.click(within(failDialog).getByRole('button', { name: 'Extend Goal' }));
+    expect(await screen.findByRole('alert')).toHaveTextContent('No active goal found');
+    expect(calls).toBe(1);
+
+    await user.click(within(failDialog).getByRole('button', { name: 'Extend Goal' }));
     expect(await screen.findByRole('status')).toHaveTextContent('Goal extended by 2 weeks.');
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
     expect(body).toEqual({ extra_weeks: 2 });
   });
 
