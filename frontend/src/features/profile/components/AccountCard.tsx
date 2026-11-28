@@ -1,9 +1,7 @@
 import { useState } from 'react';
 import { showSnackbar } from '@/components';
 import { useLogout } from '@/features/auth';
-// Deep imports: the dashboard index would pull its lazy chart bundle in.
-import { GOAL_EXTENSION_WEEKS, useExtendGoal } from '@/features/dashboard/api/useGoalActions';
-import { ResetGoalSheet } from '@/features/dashboard/components/ResetGoalSheet';
+import { GOAL_EXTENSION_WEEKS, ResetGoalSheet, useExtendGoal } from '@/features/dashboard';
 import { getErrorMessage } from '@/lib/api';
 import { ActionTile } from './ActionTile';
 import { ChangePasswordSheet } from './ChangePasswordSheet';

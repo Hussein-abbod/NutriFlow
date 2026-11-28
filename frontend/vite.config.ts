@@ -68,6 +68,8 @@ export default defineConfig({
     alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) },
   },
   build: {
+    // The charts chunk is Recharts alone (~505 kB, ~150 kB gzipped); the app's own code is far below.
+    chunkSizeWarningLimit: 550,
     rollupOptions: {
       output: {
         // Libraries change less often than the app: separate chunks stay cached after updates.
@@ -75,6 +77,7 @@ export default defineConfig({
           react: ['react', 'react-dom', 'react-router'],
           data: ['@tanstack/react-query', 'zustand'],
           forms: ['react-hook-form', '@hookform/resolvers', 'zod'],
+          charts: ['recharts'],
         },
       },
     },

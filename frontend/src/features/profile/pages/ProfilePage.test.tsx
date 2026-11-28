@@ -1,7 +1,7 @@
 import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
-import { beforeAll, describe, expect, it, vi } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { buildUser, TEST_API } from '@/test/fixtures';
 import { profileServer } from '@/test/profileHandlers';
 import { renderApp } from '@/test/renderApp';
@@ -28,9 +28,6 @@ function renderProfile(user = dana) {
 
 const card = (name: string) => screen.getByRole('region', { name });
 const field = (name: string) => screen.getByRole('textbox', { name });
-
-// The tab is a lazy route; load it once up front.
-beforeAll(() => import('@/features/profile'));
 
 describe('ProfilePage', () => {
   it('shows the user, their details and allergies', async () => {
