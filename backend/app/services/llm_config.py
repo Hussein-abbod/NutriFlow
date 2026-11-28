@@ -2,13 +2,8 @@
 LLM configuration for NutriFlow.
 
 Initializes:
-  - Groq  (llama-3.3-70b-versatile) — text parsing & post-meal advice
-  - Gemini 1.5 Flash              — image / vision analysis
-
-To swap to paid models when ready:
-  - Groq  → change model_name to "mixtral-8x7b-32768" or keep the same key
-  - GPT-4o → replace ChatGroq with ChatOpenAI(model="gpt-4o", api_key=...)
-  - Gemini Pro → change model to "gemini-1.5-pro"
+  - Groq (GROQ_MODEL, default openai/gpt-oss-120b) — coach chat, text parsing, meal advice
+  - Gemini 2.5 Flash                               — image / vision analysis
 """
 
 from app.config import get_settings
@@ -17,23 +12,24 @@ settings = get_settings()
 
 
 def get_groq_llm():
-    """Return a ChatGroq instance (llama-3.3-70b-versatile)."""
+    """Return a ChatGroq instance for the configured GROQ_MODEL."""
     if not settings.GROQ_API_KEY:
         return None
     try:
         from langchain_groq import ChatGroq
         return ChatGroq(
-            model="llama-3.3-70b-versatile",
+            model=settings.GROQ_MODEL,
             api_key=settings.GROQ_API_KEY,
             temperature=0.3,
-            max_tokens=512,
+            # Reasoning models spend part of this on thinking; too low leaves an empty reply.
+            max_tokens=1024,
         )
     except Exception:
         return None
 
 
 def get_gemini_llm():
-    """Return a ChatGoogleGenerativeAI instance (gemini-1.5-flash)."""
+    """Return a ChatGoogleGenerativeAI instance (gemini-2.5-flash)."""
     if not settings.GEMINI_API_KEY:
         return None
     try:

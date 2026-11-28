@@ -118,6 +118,6 @@ async def parse_food_report(message: str, max_items: int) -> FoodReport | None:
             [SystemMessage(content=SYSTEM_PROMPT), HumanMessage(content=message)]
         )
     except Exception as exc:  # provider/network errors vary by LangChain integration
-        logger.warning("Food report parsing failed: %s", type(exc).__name__)
+        logger.warning("Food report parsing failed: %s: %s", type(exc).__name__, exc)
         return None
     return to_report(_json_object(str(response.content)), max_items)

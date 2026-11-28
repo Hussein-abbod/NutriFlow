@@ -1,6 +1,6 @@
 """
 Post-meal AI advice agent for NutriFlow.
-Uses LangChain + Groq (llama-3.3-70b-versatile) to generate
+Uses LangChain + Groq (GROQ_MODEL) to generate
 personalised 3-4 sentence feedback about a logged meal.
 """
 

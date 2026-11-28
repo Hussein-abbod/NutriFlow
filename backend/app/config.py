@@ -38,6 +38,8 @@ class Settings(BaseSettings):
     # External API keys
     USDA_API_KEY: str = "DEMO_KEY"  # Free at: https://api.data.gov/signup
     GROQ_API_KEY: str = ""
+    # Groq retires models; when calls fail with model_not_found, set a current one in .env.
+    GROQ_MODEL: str = "openai/gpt-oss-120b"
     GEMINI_API_KEY: str = ""
     OPENAI_API_KEY: str = ""
 
