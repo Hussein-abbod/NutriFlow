@@ -20,10 +20,10 @@
   margin-top: var(--space-6);
 }
 
-.reset {
+.destructive {
   color: var(--color-over-target);
 }
 
-.reset:hover:not(:disabled) {
+.destructive:hover:not(:disabled) {
   background: color-mix(in srgb, var(--color-over-target) 8%, transparent);
 }

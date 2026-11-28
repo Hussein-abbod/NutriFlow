@@ -217,10 +217,22 @@ describe('ProfilePage', () => {
     expect(screen.queryByRole('button', { name: 'Install' })).not.toBeInTheDocument();
   });
 
-  it('extends the goal by two weeks', async () => {
+  it('asks before extending the goal by two weeks, and can cancel', async () => {
     const { profile, userEvents } = renderProfile();
     await userEvents.click(await screen.findByRole('button', { name: 'Extend Goal (2 Weeks)' }));
+
+    const sheet = screen.getByRole('dialog', { name: 'Extend goal' });
+    expect(within(sheet).getByText('Extend your goal by 2 weeks?')).toBeVisible();
+    await userEvents.click(within(sheet).getByRole('button', { name: 'Cancel' }));
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+    expect(profile.requests).toEqual([]);
+
+    await userEvents.click(screen.getByRole('button', { name: 'Extend Goal (2 Weeks)' }));
+    const confirmSheet = screen.getByRole('dialog', { name: 'Extend goal' });
+    await userEvents.click(within(confirmSheet).getByRole('button', { name: 'Extend Goal' }));
+
     expect(await screen.findByText('Goal extended by 2 weeks.')).toBeVisible();
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
     expect(profile.requests).toEqual([
       { path: '/dashboard/extend-goal', body: { extra_weeks: 2 } },
     ]);
