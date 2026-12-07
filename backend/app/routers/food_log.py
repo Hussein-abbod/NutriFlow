@@ -8,6 +8,7 @@ services/food_log_service.py).
   POST   /food-log/submit          Save a meal and return it with AI advice
   GET    /food-log/today           Today's logs grouped by meal
   GET    /food-log/history         One day's logs grouped by meal
+  GET    /food-log/recent          Distinct foods the user logged, newest first
   PUT    /food-log/item/{item_id}  Change the amount of one of the user's items
   DELETE /food-log/item/{item_id}  Delete one of the user's items
 """
@@ -21,6 +22,8 @@ from app.database import get_db
 from app.limiter import AI_RATE_LIMIT, limiter
 from app.models.user import User
 from app.schemas.food_log import (
+    RECENT_FOODS_DEFAULT,
+    RECENT_FOODS_MAX,
     BarcodeRequest,
     FoodItemResult,
     FoodItemUpdate,
@@ -96,6 +99,17 @@ def get_history(
     db: Session = Depends(get_db),
 ):
     return food_log_service.logs_for_day(db, current_user, log_date)
+
+
+@router.get(
+    "/recent", response_model=list[FoodLogItemOut], summary="Foods the user logged recently"
+)
+def get_recent_foods(
+    limit: int = Query(RECENT_FOODS_DEFAULT, ge=1, le=RECENT_FOODS_MAX),
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    return food_log_service.recent_foods(db, current_user, limit)
 
 
 @router.put("/item/{item_id}", response_model=FoodLogItemOut, summary="Change the amount of a food item")

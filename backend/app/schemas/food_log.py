@@ -33,6 +33,8 @@ Grams = Annotated[float, Field(ge=0, le=GRAMS_MAX, allow_inf_nan=False)]
 SodiumMg = Annotated[float, Field(ge=0, le=SODIUM_MAX_MG, allow_inf_nan=False)]
 WeightGrams = Annotated[float, Field(gt=0, le=QUANTITY_MAX * 1000, allow_inf_nan=False)]
 MAX_PORTIONS = 30
+RECENT_FOODS_DEFAULT = 30
+RECENT_FOODS_MAX = 50
 
 
 # ---------- Requests ----------

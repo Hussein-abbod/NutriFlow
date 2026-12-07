@@ -1,6 +1,7 @@
 """
-Food-log service: saving meals with post-meal AI advice, reading one day's logs, changing the
-amount of a logged item and deleting items. Every query is scoped to the authenticated user.
+Food-log service: saving meals with post-meal AI advice, reading one day's logs, the foods
+logged recently, changing the amount of a logged item and deleting items. Every query is
+scoped to the authenticated user.
 """
 
 import json
@@ -25,6 +26,9 @@ DEFAULT_CALORIES_TARGET = 2000
 DEFAULT_PROTEIN_TARGET = 50
 
 MEALS = ("breakfast", "lunch", "snack", "dinner")
+
+# How many of the newest logged items are scanned for distinct recent foods.
+RECENT_SCAN_LIMIT = 500
 
 
 def _apply_totals(log: FoodLog) -> None:
@@ -111,6 +115,32 @@ def logs_for_day(db: Session, user: User, day: date) -> TodayLogsOut:
     result.total_carbs = round(result.total_carbs, 2)
     result.total_fat = round(result.total_fat, 2)
     return result
+
+
+def recent_foods(db: Session, user: User, limit: int) -> list[FoodLogItem]:
+    """
+    The user's distinct foods, most recently logged first. Each food (same name and brand,
+    ignoring case) appears once, with the amount it was last logged in.
+    """
+    newest_items = (
+        db.query(FoodLogItem)
+        .join(FoodLog)
+        .filter(FoodLog.user_id == user.id)
+        .order_by(FoodLogItem.id.desc())
+        .limit(RECENT_SCAN_LIMIT)
+        .all()
+    )
+    seen: set[tuple[str, str]] = set()
+    recent: list[FoodLogItem] = []
+    for item in newest_items:
+        identity = (item.food_name.strip().lower(), (item.brand_name or "").strip().lower())
+        if identity in seen:
+            continue
+        seen.add(identity)
+        recent.append(item)
+        if len(recent) == limit:
+            break
+    return recent
 
 
 def _own_item(db: Session, user: User, item_id: int) -> FoodLogItem:

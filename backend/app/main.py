@@ -10,7 +10,7 @@ from slowapi.errors import RateLimitExceeded
 
 from app.config import get_settings
 from app.limiter import limiter, rate_limit_exceeded_handler
-from app.routers import auth, users, onboarding, food_log, dashboard, coach
+from app.routers import auth, users, onboarding, food_log, custom_foods, dashboard, coach
 from app.utils.request_size import RequestSizeLimitMiddleware
 from app.utils.token_transport import CLIENT_PLATFORM_HEADER
 
@@ -67,6 +67,7 @@ app.include_router(auth.router)
 app.include_router(users.router)
 app.include_router(onboarding.router)
 app.include_router(food_log.router)
+app.include_router(custom_foods.router)
 app.include_router(dashboard.router)
 app.include_router(coach.router)
 
