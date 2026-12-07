@@ -257,6 +257,24 @@ export interface FoodLogItemDto {
   sugar?: number | null;
 }
 
+/** backend: schemas.custom_food.CustomFoodIn — nutrients are for one serving. */
+export interface CustomFoodRequestDto {
+  name: string;
+  /** Weight of one serving in grams (millilitres when `is_liquid`). */
+  serving_grams: number;
+  is_liquid: boolean;
+  calories: number;
+  protein: number;
+  carbs: number;
+  fat: number;
+}
+
+/** backend: schemas.custom_food.CustomFoodOut */
+export interface CustomFoodDto extends CustomFoodRequestDto {
+  id: number;
+  updated_at: string;
+}
+
 /** backend: schemas.food_log.FoodLogOut */
 export interface FoodLogDto {
   id: number;

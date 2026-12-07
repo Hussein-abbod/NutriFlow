@@ -2,6 +2,8 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { dashboardKeys } from '@/features/dashboard';
 import type { FoodItemUpdateDto, FoodSubmitRequestDto, MealType } from '@/types/api';
 import { fromFoodResult } from '../model/foodItem';
+import { fromLoggedItem } from '../model/loggedItem';
+import { FOOD_LIMITS } from '../schemas/limits';
 import { foodLogApi } from './foodLogApi';
 import { foodLogKeys, foodSearchKeys } from './queryKeys';
 
@@ -10,6 +12,15 @@ export function useDayLogs(isoDay: string) {
   return useQuery({
     queryKey: foodLogKeys.day(isoDay),
     queryFn: ({ signal }) => foodLogApi.day(isoDay, signal),
+  });
+}
+
+/** GET /food-log/recent: the user's recent foods, ready to pick again. */
+export function useRecentFoods() {
+  return useQuery({
+    queryKey: foodLogKeys.recent(),
+    queryFn: ({ signal }) => foodLogApi.recent(FOOD_LIMITS.recentFoods, signal),
+    select: (items) => items.map(fromLoggedItem),
   });
 }
 

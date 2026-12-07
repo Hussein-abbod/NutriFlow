@@ -4,7 +4,7 @@ import { quantityInGrams, type FoodPortion } from '../model/foodItem';
 import { MEAL_TYPES } from '../model/meals';
 import { FOOD_LIMITS, IMAGE_LIMITS } from './limits';
 
-/** Search Food: the text box above the results. */
+/** Add Food, Search tab: the text box above the results. */
 export const textSearchSchema = z.object({
   query: z
     .string()

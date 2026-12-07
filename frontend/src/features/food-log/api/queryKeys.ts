@@ -1,6 +1,12 @@
 export const foodLogKeys = {
   all: ['food-log'] as const,
   day: (isoDay: string) => [...foodLogKeys.all, 'day', isoDay] as const,
+  /** Under `all`, so logging, editing or deleting a food refreshes the Recent tab too. */
+  recent: () => [...foodLogKeys.all, 'recent'] as const,
+};
+
+export const customFoodKeys = {
+  all: ['custom-foods'] as const,
 };
 
 /**

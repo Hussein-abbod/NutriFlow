@@ -21,7 +21,7 @@ test('log a food by text → confirm → it shows in the log and the dashboard t
   // Food log → add-food sheet → Search by Name
   await page.getByRole('button', { name: 'Log your lunch' }).click();
   await page.getByRole('link', { name: /Search by Name/ }).click();
-  await expect(page.getByRole('heading', { name: 'Search Food' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Add Food' })).toBeVisible();
   await page.getByRole('textbox', { name: 'Search food' }).fill('rice');
   await page.getByRole('button', { name: 'Search', exact: true }).click();
   await page.getByRole('button', { name: `Add ${RICE}` }).click();

@@ -1,4 +1,5 @@
 import type {
+  CustomFoodDto,
   DailyCaloriesDto,
   DayLogsDto,
   FoodItemResultDto,
@@ -110,6 +111,21 @@ export function buildLogItem(overrides: Partial<FoodLogItemDto> = {}): FoodLogIt
     protein: 5.4,
     carbs: 56.4,
     fat: 0.6,
+    ...overrides,
+  };
+}
+
+export function buildCustomFood(overrides: Partial<CustomFoodDto> = {}): CustomFoodDto {
+  return {
+    id: 5,
+    name: "Mum's lasagna",
+    serving_grams: 350,
+    is_liquid: false,
+    calories: 520,
+    protein: 28,
+    carbs: 45,
+    fat: 24,
+    updated_at: '2026-12-07T10:00:00Z',
     ...overrides,
   };
 }
