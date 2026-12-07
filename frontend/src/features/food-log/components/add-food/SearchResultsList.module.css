@@ -113,6 +113,30 @@
   border-radius: var(--radius-chip);
 }
 
+.edit {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: var(--tap-target);
+  height: var(--tap-target);
+  margin-right: -10px;
+  border: 0;
+  border-radius: var(--radius-full);
+  background: none;
+  color: var(--color-text-secondary);
+  cursor: pointer;
+}
+
+.edit:hover {
+  background: color-mix(in srgb, currentcolor 8%, transparent);
+  color: var(--color-on-surface);
+}
+
+.edit:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: -2px;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .card,
   .add svg {

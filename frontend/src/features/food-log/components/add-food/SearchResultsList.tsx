@@ -5,9 +5,13 @@ import styles from './SearchResultsList.module.css';
 
 export interface SearchResultsListProps {
   results: readonly FoodItem[];
+  /** Accessible name of the list. */
+  label?: string;
   isSelected: (item: FoodItem) => boolean;
   /** Pick the food, or put it back when it is already picked. */
   onToggle: (item: FoodItem) => void;
+  /** Shows an edit button on every card (the user's own foods). */
+  onEdit?: (item: FoodItem) => void;
 }
 
 function describe(item: FoodItem): string {
@@ -16,12 +20,18 @@ function describe(item: FoodItem): string {
 }
 
 /**
- * Result cards of TextFoodScreen: icon, name (+ Verified badge), "brand · kcal / portion" and a
+ * Food cards of the Add Food tabs: icon, name (+ Verified badge), "brand · kcal / portion" and a
  * pick button. A picked card is outlined and its button shows a check; pressing it again un-picks.
  */
-export function SearchResultsList({ results, isSelected, onToggle }: SearchResultsListProps) {
+export function SearchResultsList({
+  results,
+  label = 'Search results',
+  isSelected,
+  onToggle,
+  onEdit,
+}: SearchResultsListProps) {
   return (
-    <ul className={styles.list} aria-label="Search results">
+    <ul className={styles.list} aria-label={label}>
       {results.map((item) => {
         const selected = isSelected(item);
         return (
@@ -43,6 +53,16 @@ export function SearchResultsList({ results, isSelected, onToggle }: SearchResul
               </div>
               <p className={styles.detail}>{describe(item)}</p>
             </div>
+            {onEdit && (
+              <button
+                type="button"
+                className={styles.edit}
+                aria-label={`Edit ${item.foodName}`}
+                onClick={() => onEdit(item)}
+              >
+                <Icon name="edit" size={20} />
+              </button>
+            )}
             <button
               type="button"
               className={styles.add}

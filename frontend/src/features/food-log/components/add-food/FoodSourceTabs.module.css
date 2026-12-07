@@ -1,0 +1,52 @@
+/* Segmented control: a soft track with the open tab raised as a card. */
+.tabs {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--space-1);
+  margin: var(--space-2) var(--space-4) var(--space-2);
+  padding: var(--space-1);
+  border-radius: var(--radius-button);
+  background: var(--color-food-chip);
+}
+
+.tab {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: var(--tap-target);
+  padding: 0 var(--space-2);
+  border: 0;
+  border-radius: calc(var(--radius-button) - var(--space-1));
+  background: transparent;
+  color: var(--color-text-secondary);
+  font: 600 14px/1.2 var(--font-family);
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background var(--duration-fast) var(--ease-out),
+    color var(--duration-fast) var(--ease-out),
+    box-shadow var(--duration-fast) var(--ease-out);
+}
+
+.tab:hover:not([aria-selected='true']) {
+  color: var(--color-on-surface);
+}
+
+.tab[aria-selected='true'] {
+  background: var(--color-card);
+  color: var(--color-primary);
+  font-weight: 700;
+  box-shadow: var(--shadow-card-soft);
+}
+
+.tab:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 1px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tab {
+    transition: none;
+  }
+}

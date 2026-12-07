@@ -243,7 +243,7 @@ describe('FoodLogPage', () => {
 
     await userEvents.click(within(sheet).getByRole('link', { name: /Search by Name/ }));
     expect(router.state.location.pathname).toBe('/food-log/add/search');
-    expect(await screen.findByRole('heading', { name: 'Search Food' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Add Food' })).toBeInTheDocument();
   });
 
   it('shows the advice of the meal just logged once', async () => {

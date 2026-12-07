@@ -22,6 +22,10 @@ export const foodLogApi = {
       signal,
     }),
 
+  /** Distinct foods the user logged, newest first, each with the amount last logged. */
+  recent: (limit: number, signal?: AbortSignal) =>
+    apiClient.get<FoodLogItemDto[]>(`/food-log/recent?limit=${limit}`, { signal }),
+
   searchText: (body: TextSearchRequestDto, signal?: AbortSignal) =>
     apiClient.post<FoodItemResultDto[]>('/food-log/text', body, {
       timeoutMs: body.use_ai_parse ? AI_REQUEST_TIMEOUT_MS : undefined,

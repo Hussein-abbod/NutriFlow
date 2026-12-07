@@ -12,6 +12,16 @@ export const FOOD_LIMITS = {
   /** Largest portion in grams; keeps every scaled nutrient inside the backend ranges. */
   portionGramsMax: 10_000,
   maxItemsPerLog: 50,
+  /** How many recently logged foods the Recent tab shows (backend allows up to 50). */
+  recentFoods: 30,
+} as const;
+
+/** The user's own foods. Mirror backend/app/schemas/custom_food.py; keep both in sync. */
+export const CUSTOM_FOOD_LIMITS = {
+  nameMax: 100,
+  servingGramsMax: 5_000,
+  caloriesMax: 10_000,
+  macroGramsMax: 1_000,
 } as const;
 
 export const IMAGE_LIMITS = {

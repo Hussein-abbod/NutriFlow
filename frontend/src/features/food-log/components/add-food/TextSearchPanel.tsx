@@ -1,12 +1,17 @@
-import { Icon, Spinner, TextField } from '@/components';
-import { getErrorMessage } from '@/lib/api';
-import { cn } from '@/lib/utils/cn';
+import { useId, useState, type ReactNode } from 'react';
 import type { MealType } from '@/types/api';
-import { useTextSearch } from '../../hooks/useTextSearch';
+import { useFoodPicks } from '../../hooks/useFoodPicks';
 import type { FoodItem } from '../../model/foodItem';
-import { FOOD_LIMITS } from '../../schemas/limits';
-import { ErrorBanner } from '../ErrorBanner';
-import { SearchResultsList } from './SearchResultsList';
+import {
+  useTextSearchSession,
+  useTextSearchSessionFor,
+  type FoodSource,
+} from '../../store/textSearchSession';
+import { foodSourcePanelId, foodSourceTabId } from './foodSourceIds';
+import { FoodSourceTabs } from './FoodSourceTabs';
+import { MyFoodsTab } from './MyFoodsTab';
+import { RecentFoodsTab } from './RecentFoodsTab';
+import { SearchTab } from './SearchTab';
 import { SelectionBar } from './SelectionBar';
 import styles from './TextSearchPanel.module.css';
 
@@ -17,92 +22,46 @@ export interface TextSearchPanelProps {
   onReview: (items: FoodItem[]) => void;
 }
 
-/** add_food_sheet.dart `TextFoodScreen`: search USDA by name or let the AI parse a meal. */
+const SOURCES: readonly FoodSource[] = ['search', 'recent', 'mine'];
+
+/**
+ * The Add Food screen: find foods by Search, in the Recent log or in My Foods. Foods picked on
+ * any tab go to Review & Confirm together. A tab is mounted on its first visit and then kept,
+ * so switching back keeps what was typed and loaded.
+ */
 export function TextSearchPanel({ meal, sessionKey, onReview }: TextSearchPanelProps) {
-  const { form, search, hasSearched, lastQuery, submitSearch, retry, clear, ...picks } =
-    useTextSearch(meal, sessionKey);
-  const query = form.watch('query');
-  const queryError = form.formState.errors.query?.message;
+  const idPrefix = useId();
+  const picks = useFoodPicks(sessionKey);
+  const source = useTextSearchSessionFor(sessionKey).source;
+  const setSource = useTextSearchSession((state) => state.setSource);
+  const [visited, setVisited] = useState<ReadonlySet<FoodSource>>(() => new Set([source]));
+  if (!visited.has(source)) setVisited(new Set([...visited, source]));
+
+  const panels: Record<FoodSource, () => ReactNode> = {
+    search: () => <SearchTab meal={meal} sessionKey={sessionKey} picks={picks} />,
+    recent: () => <RecentFoodsTab picks={picks} />,
+    mine: () => <MyFoodsTab picks={picks} />,
+  };
 
   return (
     <div className={styles.panel}>
-      <form
-        className={styles.searchRow}
-        role="search"
-        noValidate
-        onSubmit={(event) => void submitSearch(false)(event)}
-      >
-        <TextField
-          label="Search food"
-          icon="search"
-          className={styles.field}
-          autoComplete="off"
-          enterKeyHint="search"
-          maxLength={FOOD_LIMITS.textQueryMax}
-          error={queryError}
-          endAdornment={
-            query ? (
-              <button
-                type="button"
-                className={styles.clear}
-                aria-label="Clear search"
-                onClick={clear}
-              >
-                <Icon name="close" size={20} />
-              </button>
-            ) : null
-          }
-          {...form.register('query')}
-        />
-        <button
-          type="submit"
-          className={cn(styles.action, styles.search)}
-          aria-label="Search"
-          title="Search"
-          disabled={search.isFetching}
+      <FoodSourceTabs
+        value={source}
+        onChange={(next) => setSource(sessionKey, next)}
+        idPrefix={idPrefix}
+      />
+      {SOURCES.map((tab) => (
+        <div
+          key={tab}
+          role="tabpanel"
+          id={foodSourcePanelId(idPrefix, tab)}
+          aria-labelledby={foodSourceTabId(idPrefix, tab)}
+          hidden={tab !== source}
+          className={styles.tabPanel}
         >
-          <Icon name="search" />
-        </button>
-        <button
-          type="button"
-          className={cn(styles.action, styles.ai)}
-          aria-label="AI Parse"
-          title="AI Parse: describe your whole meal"
-          disabled={search.isFetching}
-          onClick={(event) => void submitSearch(true)(event)}
-        >
-          <Icon name="autoAwesome" />
-        </button>
-      </form>
-
-      <div className={styles.results}>
-        {search.isFetching && (
-          <div className={styles.status}>
-            <Spinner size={32} label="Searching" />
-          </div>
-        )}
-        {!search.isFetching && search.isError && (
-          <ErrorBanner
-            className={styles.error}
-            message={getErrorMessage(search.error)}
-            onRetry={retry}
-          />
-        )}
-        {!search.isFetching && search.isSuccess && search.data.length > 0 && (
-          <SearchResultsList
-            results={search.data}
-            isSelected={picks.isSelected}
-            onToggle={picks.toggle}
-          />
-        )}
-        {!search.isFetching && search.isSuccess && search.data.length === 0 && (
-          <p className={styles.status}>
-            No foods found for “{lastQuery}”. Try another name, or describe your meal and tap AI
-            Parse.
-          </p>
-        )}
-        {!hasSearched && <p className={styles.status}>Search for food above</p>}
-      </div>
+          {visited.has(tab) && panels[tab]()}
+        </div>
+      ))}
 
       {picks.selected.length > 0 && (
         <SelectionBar count={picks.selected.length} onReview={() => onReview(picks.selected)} />

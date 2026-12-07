@@ -1,0 +1,10 @@
+.loading {
+  display: grid;
+  flex: 1;
+  place-items: center;
+  padding: var(--space-8) var(--space-6);
+}
+
+.error {
+  margin: var(--space-4);
+}

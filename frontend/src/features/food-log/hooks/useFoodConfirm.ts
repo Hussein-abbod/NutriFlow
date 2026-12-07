@@ -37,7 +37,7 @@ export function useFoodConfirm(target: AddFoodTarget, initial: ConfirmState) {
     if (blocker.state === 'blocked') blocker.reset();
   }, [blocker]);
 
-  // Back to Search Food shows the picks as they are now (edited amounts, removed foods).
+  // Back to Add Food shows the picks as they are now (edited amounts, removed foods).
   useEffect(() => {
     if (initial.method === 'text') useTextSearchSession.getState().syncSelected(items);
   }, [initial.method, items]);
