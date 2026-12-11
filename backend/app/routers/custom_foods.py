@@ -1,5 +1,5 @@
 """
-The user's own foods (HTTP only; logic lives in services/custom_food_service.py).
+The user's own foods and recipes (HTTP only; logic lives in services/custom_food_service.py).
 
   GET    /custom-foods            The user's foods, A to Z
   POST   /custom-foods            Create a food

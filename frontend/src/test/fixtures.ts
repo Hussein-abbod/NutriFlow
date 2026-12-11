@@ -125,6 +125,8 @@ export function buildCustomFood(overrides: Partial<CustomFoodDto> = {}): CustomF
     protein: 28,
     carbs: 45,
     fat: 24,
+    servings: 1,
+    ingredients: [],
     updated_at: '2026-12-07T10:00:00Z',
     ...overrides,
   };

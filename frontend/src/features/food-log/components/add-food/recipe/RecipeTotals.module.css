@@ -1,0 +1,65 @@
+.card {
+  padding: var(--space-4);
+  border-radius: var(--radius-card);
+  background: color-mix(in srgb, var(--color-primary) 6%, var(--color-card));
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-primary) 18%, transparent);
+}
+
+.header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.title {
+  color: var(--color-on-surface);
+  font: var(--font-title-sm);
+}
+
+.weight {
+  color: var(--color-text-secondary);
+  font: var(--font-label-md);
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-2);
+  margin: var(--space-3) 0 0;
+}
+
+.stat {
+  display: flex;
+  flex-direction: column-reverse;
+  gap: 2px;
+  min-width: 0;
+}
+
+.value {
+  margin: 0;
+  font: 800 18px/1.2 var(--font-family);
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.label {
+  color: var(--color-text-secondary);
+  font: var(--font-label-sm);
+}
+
+.stat[data-nutrient='calories'] .value {
+  color: var(--color-gauge-calories-text);
+}
+
+.stat[data-nutrient='protein'] .value {
+  color: var(--color-gauge-protein-text);
+}
+
+.stat[data-nutrient='carbs'] .value {
+  color: var(--color-gauge-carbs-text);
+}
+
+.stat[data-nutrient='fat'] .value {
+  color: var(--color-gauge-fat-text);
+}

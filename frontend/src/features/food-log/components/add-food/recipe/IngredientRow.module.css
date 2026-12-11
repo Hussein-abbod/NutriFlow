@@ -1,0 +1,77 @@
+/* A food card like the search results, with the amount field on the right. */
+.row {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-2) var(--space-3) var(--space-4);
+  border: 1px solid var(--color-option-tile-border);
+  border-radius: 16px;
+  background: var(--color-card);
+}
+
+.text {
+  flex: 1;
+  min-width: 0;
+  padding-top: var(--space-1);
+}
+
+.name {
+  color: var(--color-on-surface);
+  font: 700 15px/1.35 var(--font-family);
+  overflow-wrap: anywhere;
+}
+
+.brand {
+  color: var(--color-text-secondary);
+  font: var(--font-body-sm);
+}
+
+.detail {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px var(--space-2);
+  margin-top: var(--space-1);
+  color: var(--color-text-secondary);
+  font: var(--font-label-md);
+}
+
+.detail strong {
+  color: var(--color-primary);
+  font-weight: 700;
+}
+
+/* min-width: 0 lets the field shrink below the <input>'s natural width (~20 characters). */
+.amount {
+  flex: 0 0 112px;
+  min-width: 0;
+}
+
+/* The unit after the number, inside the field ("100 g") */
+.unit {
+  padding-right: var(--space-3);
+  color: var(--color-text-secondary);
+  font: 600 15px/1 var(--font-family);
+}
+
+.remove {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: var(--tap-target);
+  height: 56px;
+  border: 0;
+  border-radius: var(--radius-full);
+  background: none;
+  color: var(--color-text-secondary);
+  cursor: pointer;
+}
+
+.remove:hover {
+  background: color-mix(in srgb, var(--color-error) 8%, transparent);
+  color: var(--color-error);
+}
+
+.remove:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: -2px;
+}

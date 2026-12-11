@@ -1,34 +1,13 @@
 import { z } from 'zod';
-import type { CustomFoodDto, CustomFoodRequestDto } from '@/types/api';
+import type { CustomFoodDto, CustomFoodValuesRequestDto } from '@/types/api';
+import { amountField, foodNameField } from './foodFields';
 import { CUSTOM_FOOD_LIMITS } from './limits';
 
-const { nameMax, servingGramsMax, caloriesMax, macroGramsMax } = CUSTOM_FOOD_LIMITS;
-
-/**
- * A number typed in a text box ("12,5" is read as 12.5). Left empty it is 0, unless it is
- * `required`. `positive` rejects 0 as well.
- */
-function amountField(max: number, message: string, { required = false, positive = false } = {}) {
-  return z
-    .string()
-    .trim()
-    .refine((text) => !required || text.length > 0, message)
-    .transform((text) => (text === '' ? 0 : Number(text.replace(',', '.'))))
-    .pipe(
-      z
-        .number({ error: message })
-        .refine((value) => (positive ? value > 0 : value >= 0), message)
-        .refine((value) => value <= max, message),
-    );
-}
+const { servingGramsMax, caloriesMax, macroGramsMax } = CUSTOM_FOOD_LIMITS;
 
 /** Create / edit one of the user's foods. Nutrients are for one serving. */
 export const customFoodSchema = z.object({
-  name: z
-    .string()
-    .trim()
-    .min(1, 'Give your food a name.')
-    .max(nameMax, `Keep the name under ${nameMax} characters.`),
+  name: foodNameField,
   servingSize: amountField(
     servingGramsMax,
     `Enter a serving size above 0, up to ${servingGramsMax.toLocaleString('en')}.`,
@@ -71,7 +50,7 @@ export function customFoodFormValues(food: CustomFoodDto | null): CustomFoodForm
   };
 }
 
-export function toCustomFoodRequest(values: CustomFoodValues): CustomFoodRequestDto {
+export function toCustomFoodRequest(values: CustomFoodValues): CustomFoodValuesRequestDto {
   return {
     name: values.name,
     serving_grams: values.servingSize,

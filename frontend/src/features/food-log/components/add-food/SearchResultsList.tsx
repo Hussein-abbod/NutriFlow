@@ -12,6 +12,7 @@ export interface SearchResultsListProps {
   onToggle: (item: FoodItem) => void;
   /** Shows an edit button on every card (the user's own foods). */
   onEdit?: (item: FoodItem) => void;
+  className?: string;
 }
 
 function describe(item: FoodItem): string {
@@ -29,9 +30,10 @@ export function SearchResultsList({
   isSelected,
   onToggle,
   onEdit,
+  className,
 }: SearchResultsListProps) {
   return (
-    <ul className={styles.list} aria-label={label}>
+    <ul className={cn(styles.list, className)} aria-label={label}>
       {results.map((item) => {
         const selected = isSelected(item);
         return (
