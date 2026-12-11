@@ -32,3 +32,6 @@ out/
 
 # Logs
 *.log
+
+# Report and paper drafts (kept local, not published)
+report/
