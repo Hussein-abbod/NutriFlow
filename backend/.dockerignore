@@ -1,0 +1,17 @@
+# Keep the API image small and free of secrets: only app code, migrations and scripts go in.
+venv/
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.coverage
+htmlcov/
+.env
+.env.*
+!.env.example
+tests/
+requirements-dev.txt
+pytest.ini
+data/raw/
+Dockerfile
+.dockerignore
