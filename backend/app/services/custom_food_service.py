@@ -9,7 +9,7 @@ from fastapi import HTTPException, status
 from sqlalchemy import func
 from sqlalchemy.orm import Session
 
-from app.models.custom_food import CustomFood
+from app.models.custom_food import CustomFood, CustomFoodIngredient
 from app.models.user import User
 from app.schemas.custom_food import MAX_CUSTOM_FOODS, CustomFoodIn
 
@@ -50,6 +50,16 @@ def _ensure_unique_name(
         )
 
 
+def _apply(food: CustomFood, data: CustomFoodIn) -> None:
+    """Copy the form onto the food; a recipe's ingredients replace the old ones."""
+    for field, value in data.model_dump(exclude={"ingredients"}).items():
+        setattr(food, field, value)
+    food.ingredients = [
+        CustomFoodIngredient(position=position, **ingredient.model_dump())
+        for position, ingredient in enumerate(data.ingredients or [])
+    ]
+
+
 def create_food(db: Session, user: User, data: CustomFoodIn) -> CustomFood:
     count = db.query(func.count(CustomFood.id)).filter(CustomFood.user_id == user.id).scalar()
     if count >= MAX_CUSTOM_FOODS:
@@ -58,7 +68,8 @@ def create_food(db: Session, user: User, data: CustomFoodIn) -> CustomFood:
             detail=f"You can save up to {MAX_CUSTOM_FOODS} foods. Delete one to add another.",
         )
     _ensure_unique_name(db, user, data.name)
-    food = CustomFood(user_id=user.id, **data.model_dump())
+    food = CustomFood(user_id=user.id)
+    _apply(food, data)
     db.add(food)
     db.commit()
     db.refresh(food)
@@ -68,8 +79,7 @@ def create_food(db: Session, user: User, data: CustomFoodIn) -> CustomFood:
 def update_food(db: Session, user: User, food_id: int, data: CustomFoodIn) -> CustomFood:
     food = _own_food(db, user, food_id)
     _ensure_unique_name(db, user, data.name, except_id=food.id)
-    for field, value in data.model_dump().items():
-        setattr(food, field, value)
+    _apply(food, data)
     db.commit()
     db.refresh(food)
     return food

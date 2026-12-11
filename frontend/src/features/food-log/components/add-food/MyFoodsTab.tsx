@@ -1,20 +1,27 @@
 import { useMemo, useState, type ReactNode } from 'react';
-import { EmptyState, Icon } from '@/components';
+import { EmptyState } from '@/components';
+import type { MealType } from '@/types/api';
 import { useCustomFoods } from '../../api/useCustomFoods';
 import type { FoodPicks } from '../../hooks/useFoodPicks';
 import { fromCustomFood } from '../../model/customFood';
 import type { FoodItem } from '../../model/foodItem';
+import { AddTileButton } from './AddTileButton';
 import { CustomFoodSheet, type CustomFoodEditing } from './CustomFoodSheet';
 import { FoodSourceStatus } from './FoodSourceStatus';
 import { SearchResultsList } from './SearchResultsList';
 import styles from './MyFoodsTab.module.css';
 
 export interface MyFoodsTabProps {
+  /** Meal of the Add Food screen (the recipe ingredient search asks for it). */
+  meal: MealType;
   picks: FoodPicks;
 }
 
-/** The user's own foods and meals: create one with its own calories, then pick it to log. */
-export function MyFoodsTab({ picks }: MyFoodsTabProps) {
+/**
+ * The user's own foods and meals: create one with its own calories or from ingredients in the
+ * food database, then pick it to log.
+ */
+export function MyFoodsTab({ meal, picks }: MyFoodsTabProps) {
   const foods = useCustomFoods();
   const [editing, setEditing] = useState<CustomFoodEditing>(null);
   const entries = useMemo(
@@ -28,12 +35,7 @@ export function MyFoodsTab({ picks }: MyFoodsTabProps) {
   };
 
   const createButton = (
-    <button type="button" className={styles.create} onClick={() => setEditing({ food: null })}>
-      <span className={styles.createIcon} aria-hidden="true">
-        <Icon name="add" size={20} />
-      </span>
-      Create a food or meal
-    </button>
+    <AddTileButton onClick={() => setEditing({ food: null })}>Create a food or meal</AddTileButton>
   );
 
   let content: ReactNode;
@@ -68,6 +70,7 @@ export function MyFoodsTab({ picks }: MyFoodsTabProps) {
       {content}
       <CustomFoodSheet
         editing={editing}
+        meal={meal}
         onClose={() => setEditing(null)}
         onCreated={(food) => picks.pick(fromCustomFood(food))}
       />

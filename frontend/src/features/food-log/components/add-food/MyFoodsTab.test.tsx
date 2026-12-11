@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
 import { describe, expect, it, vi } from 'vitest';
 import { SnackbarHost } from '@/components';
-import type { CustomFoodDto, CustomFoodRequestDto } from '@/types/api';
+import type { CustomFoodDto, CustomFoodValuesRequestDto } from '@/types/api';
 import { buildCustomFood, TEST_API } from '@/test/fixtures';
 import { renderWithQuery } from '@/test/renderWithProviders';
 import { server } from '@/test/server';
@@ -15,11 +15,11 @@ const lasagna = buildCustomFood();
 /** An in-memory /custom-foods backend; returns the request bodies it received. */
 function customFoodsBackend(initial: CustomFoodDto[] = [lasagna]) {
   let foods = [...initial];
-  const received: { method: string; body?: CustomFoodRequestDto }[] = [];
+  const received: { method: string; body?: CustomFoodValuesRequestDto }[] = [];
   server.use(
     http.get(`${TEST_API}/custom-foods`, () => HttpResponse.json(foods)),
     http.post(`${TEST_API}/custom-foods`, async ({ request }) => {
-      const body = (await request.json()) as CustomFoodRequestDto;
+      const body = (await request.json()) as CustomFoodValuesRequestDto;
       received.push({ method: 'POST', body });
       if (foods.some((food) => food.name === body.name)) {
         return HttpResponse.json(
@@ -27,14 +27,26 @@ function customFoodsBackend(initial: CustomFoodDto[] = [lasagna]) {
           { status: 409 },
         );
       }
-      const created = { ...body, id: 99, updated_at: '2026-12-07T12:00:00Z' };
+      const created = {
+        ...body,
+        servings: 1,
+        ingredients: [],
+        id: 99,
+        updated_at: '2026-12-07T12:00:00Z',
+      };
       foods = [...foods, created];
       return HttpResponse.json(created, { status: 201 });
     }),
     http.put(`${TEST_API}/custom-foods/:id`, async ({ request, params }) => {
-      const body = (await request.json()) as CustomFoodRequestDto;
+      const body = (await request.json()) as CustomFoodValuesRequestDto;
       received.push({ method: 'PUT', body });
-      const updated = { ...body, id: Number(params.id), updated_at: '2026-12-07T13:00:00Z' };
+      const updated = {
+        ...body,
+        servings: 1,
+        ingredients: [],
+        id: Number(params.id),
+        updated_at: '2026-12-07T13:00:00Z',
+      };
       foods = foods.map((food) => (food.id === updated.id ? updated : food));
       return HttpResponse.json(updated);
     }),

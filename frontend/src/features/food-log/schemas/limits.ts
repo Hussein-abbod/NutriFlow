@@ -22,6 +22,9 @@ export const CUSTOM_FOOD_LIMITS = {
   servingGramsMax: 5_000,
   caloriesMax: 10_000,
   macroGramsMax: 1_000,
+  /** Recipes: catalog foods in one recipe, grams of one ingredient. */
+  ingredientsMax: 30,
+  ingredientGramsMax: 5_000,
 } as const;
 
 export const IMAGE_LIMITS = {

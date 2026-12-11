@@ -1,11 +1,14 @@
 import { useState } from 'react';
 import { BottomSheet, Button, Icon, showSnackbar } from '@/components';
 import { getErrorMessage } from '@/lib/api';
-import type { CustomFoodDto } from '@/types/api';
+import type { CustomFoodDto, CustomFoodRequestDto, MealType } from '@/types/api';
 import { useSaveCustomFood } from '../../api/useCustomFoods';
 import { toCustomFoodRequest } from '../../schemas/customFoodSchema';
+import { toRecipeRequest } from '../../schemas/recipeSchema';
 import { CustomFoodForm } from './CustomFoodForm';
+import { CustomFoodModeToggle, type CustomFoodMode } from './CustomFoodModeToggle';
 import { DeleteCustomFoodDialog } from './DeleteCustomFoodDialog';
+import { RecipeForm } from './recipe/RecipeForm';
 import styles from './CustomFoodSheet.module.css';
 
 /** What the sheet shows: a new food, one of the user's foods, or nothing (closed). */
@@ -13,24 +16,67 @@ export type CustomFoodEditing = { food: CustomFoodDto | null } | null;
 
 export interface CustomFoodSheetProps {
   editing: CustomFoodEditing;
+  /** Meal of the Add Food screen (the ingredient search asks for it). */
+  meal: MealType;
   onClose: () => void;
   /** A new food was created (it is picked to be logged). */
   onCreated: (food: CustomFoodDto) => void;
 }
 
-/** Create one of the user's own foods, or change or delete it. */
-export function CustomFoodSheet({ editing, onClose, onCreated }: CustomFoodSheetProps) {
+const isRecipe = (food: CustomFoodDto | null) => (food?.ingredients.length ?? 0) > 0;
+
+function heading(food: CustomFoodDto | null, mode: CustomFoodMode, picking: boolean) {
+  if (picking) {
+    return { title: 'Add ingredients', subtitle: 'Search the food database and tap + to add.' };
+  }
+  if (mode === 'recipe') {
+    return {
+      title: food ? 'Edit recipe' : 'New food',
+      subtitle: 'Built from ingredients, saved to My Foods.',
+    };
+  }
+  return {
+    title: food ? 'Edit food' : 'New food',
+    subtitle: 'Saved to My Foods, ready to log any time.',
+  };
+}
+
+/**
+ * Create one of the user's own foods, or change or delete it. A new food is described either
+ * with its own nutrition values or with ingredients from the food database (a recipe).
+ */
+export function CustomFoodSheet({ editing, meal, onClose, onCreated }: CustomFoodSheetProps) {
   const save = useSaveCustomFood();
   const [confirmingDelete, setConfirmingDelete] = useState(false);
+  const [mode, setMode] = useState<CustomFoodMode>('values');
+  const [picking, setPicking] = useState(false);
   // Keep the content while the sheet slides out after `editing` becomes null.
   const [shown, setShown] = useState(editing);
-  if (editing && editing !== shown) setShown(editing);
+  if (editing && editing !== shown) {
+    setShown(editing);
+    setMode(isRecipe(editing.food) ? 'recipe' : 'values');
+    setPicking(false);
+  }
   const food = shown?.food ?? null;
+  const { title, subtitle } = heading(food, mode, picking);
+  const serverError = save.isError ? getErrorMessage(save.error) : null;
 
   const close = () => {
     save.reset();
     onClose();
   };
+
+  const submit = (body: CustomFoodRequestDto) =>
+    save.mutate(
+      { foodId: food?.id ?? null, body },
+      {
+        onSuccess: (saved) => {
+          showSnackbar(food ? `${saved.name} updated` : `${saved.name} saved to My Foods`);
+          if (!food) onCreated(saved);
+          close();
+        },
+      },
+    );
 
   return (
     <BottomSheet
@@ -42,36 +88,52 @@ export function CustomFoodSheet({ editing, onClose, onCreated }: CustomFoodSheet
         <>
           <div className={styles.header}>
             <div>
-              <h2 className={styles.title}>{food ? 'Edit food' : 'New food'}</h2>
-              <p className={styles.subtitle}>Saved to My Foods, ready to log any time.</p>
+              <h2 className={styles.title}>{title}</h2>
+              <p className={styles.subtitle}>{subtitle}</p>
             </div>
             <button type="button" className={styles.close} aria-label="Close" onClick={close}>
               <Icon name="close" />
             </button>
           </div>
 
-          <CustomFoodForm
-            key={food ? `${food.id}-${food.updated_at}` : 'new'}
-            food={food}
-            saving={save.isPending}
-            serverError={save.isError ? getErrorMessage(save.error) : null}
-            onSubmit={(values) =>
-              save.mutate(
-                { foodId: food?.id ?? null, body: toCustomFoodRequest(values) },
-                {
-                  onSuccess: (saved) => {
-                    showSnackbar(
-                      food ? `${saved.name} updated` : `${saved.name} saved to My Foods`,
-                    );
-                    if (!food) onCreated(saved);
-                    close();
-                  },
-                },
-              )
-            }
-          />
+          {!food && !picking && (
+            <CustomFoodModeToggle
+              value={mode}
+              onChange={(next) => {
+                save.reset();
+                setMode(next);
+              }}
+            />
+          )}
 
-          {food && (
+          {/* Both forms stay mounted, so switching back keeps what was typed. */}
+          {(!food || !isRecipe(food)) && (
+            <div hidden={mode !== 'values'}>
+              <CustomFoodForm
+                key={food ? `${food.id}-${food.updated_at}` : 'new'}
+                food={food}
+                saving={save.isPending}
+                serverError={serverError}
+                onSubmit={(values) => submit(toCustomFoodRequest(values))}
+              />
+            </div>
+          )}
+          {(!food || isRecipe(food)) && (
+            <div hidden={mode !== 'recipe'}>
+              <RecipeForm
+                key={food ? `${food.id}-${food.updated_at}` : 'new'}
+                food={food}
+                meal={meal}
+                picking={picking}
+                onPickingChange={setPicking}
+                saving={save.isPending}
+                serverError={serverError}
+                onSubmit={(values) => submit(toRecipeRequest(values))}
+              />
+            </div>
+          )}
+
+          {food && !picking && (
             <Button
               variant="text"
               fullWidth

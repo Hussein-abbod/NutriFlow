@@ -40,7 +40,7 @@ export function TextSearchPanel({ meal, sessionKey, onReview }: TextSearchPanelP
   const panels: Record<FoodSource, () => ReactNode> = {
     search: () => <SearchTab meal={meal} sessionKey={sessionKey} picks={picks} />,
     recent: () => <RecentFoodsTab picks={picks} />,
-    mine: () => <MyFoodsTab picks={picks} />,
+    mine: () => <MyFoodsTab meal={meal} picks={picks} />,
   };
 
   return (

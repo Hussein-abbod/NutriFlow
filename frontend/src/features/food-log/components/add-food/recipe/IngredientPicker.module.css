@@ -1,0 +1,90 @@
+.picker {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin-top: var(--space-4);
+}
+
+.searchRow {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+}
+
+.field {
+  flex: 1;
+  min-width: 0;
+}
+
+.clear {
+  display: grid;
+  place-items: center;
+  width: var(--tap-target);
+  height: var(--tap-target);
+  border: 0;
+  border-radius: var(--radius-full);
+  background: none;
+  color: var(--color-text-secondary);
+  cursor: pointer;
+}
+
+.clear:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: -2px;
+}
+
+/* Gradient icon button, as tall as the text field (like the Search tab) */
+.search {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 52px;
+  height: 56px;
+  border: 0;
+  border-radius: var(--radius-button);
+  background: var(--gradient-primary);
+  box-shadow: 0 2px 4px color-mix(in srgb, var(--color-primary) 15%, transparent);
+  color: var(--color-white);
+  cursor: pointer;
+}
+
+.search:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+.search:focus-visible {
+  outline: 2px solid var(--color-on-surface);
+  outline-offset: 2px;
+}
+
+/* Room for a few result cards; the sheet itself scrolls past that. */
+.results {
+  display: grid;
+  min-height: 180px;
+  place-items: center;
+}
+
+.list,
+.error {
+  width: 100%;
+  margin: 0;
+}
+
+.list {
+  padding: 0;
+}
+
+.status {
+  padding: var(--space-6) var(--space-4);
+  color: var(--color-text-secondary);
+  font: var(--font-body-md);
+  text-align: center;
+}
+
+/* Stays reachable at the bottom of the sheet while the results scroll. */
+.done {
+  position: sticky;
+  bottom: 0;
+  min-height: 54px;
+}

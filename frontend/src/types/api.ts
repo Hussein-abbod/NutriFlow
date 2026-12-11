@@ -257,8 +257,24 @@ export interface FoodLogItemDto {
   sugar?: number | null;
 }
 
-/** backend: schemas.custom_food.CustomFoodIn — nutrients are for one serving. */
-export interface CustomFoodRequestDto {
+/** backend: schemas.custom_food.IngredientIn — a catalog food in a recipe. */
+export interface CustomFoodIngredientDto {
+  food_name: string;
+  brand_name: string | null;
+  fdc_id: number | null;
+  /** The amount as typed, in `unit`. */
+  amount: number;
+  unit: 'g' | 'ml';
+  /** Weight of the amount in grams. */
+  grams: number;
+  calories_per_100g: number;
+  protein_per_100g: number;
+  carbs_per_100g: number;
+  fat_per_100g: number;
+}
+
+/** backend: schemas.custom_food.CustomFoodIn — a food with its own values for one serving. */
+export interface CustomFoodValuesRequestDto {
   name: string;
   /** Weight of one serving in grams (millilitres when `is_liquid`). */
   serving_grams: number;
@@ -269,9 +285,21 @@ export interface CustomFoodRequestDto {
   fat: number;
 }
 
-/** backend: schemas.custom_food.CustomFoodOut */
-export interface CustomFoodDto extends CustomFoodRequestDto {
+/** backend: schemas.custom_food.CustomFoodIn — a recipe; the server works out the nutrients. */
+export interface CustomFoodRecipeRequestDto {
+  name: string;
+  ingredients: CustomFoodIngredientDto[];
+}
+
+export type CustomFoodRequestDto = CustomFoodValuesRequestDto | CustomFoodRecipeRequestDto;
+
+/** backend: schemas.custom_food.CustomFoodOut — nutrients are for one serving. */
+export interface CustomFoodDto extends CustomFoodValuesRequestDto {
   id: number;
+  /** How many servings the recipe makes (1 without ingredients). */
+  servings: number;
+  /** Empty for a food saved with its own nutrition values. */
+  ingredients: CustomFoodIngredientDto[];
   updated_at: string;
 }
 
