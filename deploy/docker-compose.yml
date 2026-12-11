@@ -1,0 +1,80 @@
+# NutriFlow production stack for a single VPS. See deploy/DEPLOYMENT.md.
+#
+#   cloudflared  Cloudflare Tunnel: outbound connection to Cloudflare, which serves HTTPS
+#   caddy        web app (static files) and proxy to the API, reached only by cloudflared
+#   backend      FastAPI on the internal network only
+#   db           MariaDB on the internal network only, data kept in the db_data volume
+#
+# No service publishes a port: the VPS only needs SSH open.
+#
+# Run from this folder:  docker compose up -d --build
+
+services:
+  db:
+    image: mariadb:10.11
+    restart: unless-stopped
+    environment:
+      MARIADB_DATABASE: nutriflow
+      MARIADB_USER: nutriflow
+      MARIADB_PASSWORD: ${DB_PASSWORD:?set DB_PASSWORD in deploy/.env}
+      MARIADB_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:?set DB_ROOT_PASSWORD in deploy/.env}
+    command: ["--character-set-server=utf8mb4", "--collation-server=utf8mb4_unicode_ci"]
+    volumes:
+      - db_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+
+  backend:
+    build: ../backend
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: mysql+pymysql://nutriflow:${DB_PASSWORD}@db:3306/nutriflow?charset=utf8mb4
+      SECRET_KEY: ${SECRET_KEY:?set SECRET_KEY in deploy/.env}
+      CORS_ORIGINS: https://${DOMAIN},https://www.${DOMAIN}
+      REFRESH_COOKIE_SECURE: "true"
+      REFRESH_COOKIE_SAMESITE: strict
+      RATE_LIMIT_ENABLED: "true"
+      USDA_API_KEY: ${USDA_API_KEY:-DEMO_KEY}
+      GROQ_API_KEY: ${GROQ_API_KEY:-}
+      GROQ_MODEL: ${GROQ_MODEL:-openai/gpt-oss-120b}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+    volumes:
+      - usda_raw:/app/data/raw
+
+  caddy:
+    build:
+      context: ../frontend
+      args:
+        VITE_API_BASE_URL: https://api.${DOMAIN:?set DOMAIN in deploy/.env}
+    restart: unless-stopped
+    depends_on:
+      - backend
+    environment:
+      DOMAIN: ${DOMAIN}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+
+  cloudflared:
+    image: cloudflare/cloudflared:latest
+    restart: unless-stopped
+    command: ["tunnel", "--no-autoupdate", "run"]
+    environment:
+      TUNNEL_TOKEN: ${CLOUDFLARE_TUNNEL_TOKEN:?set CLOUDFLARE_TUNNEL_TOKEN in deploy/.env}
+    depends_on:
+      - caddy
+
+volumes:
+  db_data:
+  usda_raw:
+  caddy_data:
+  caddy_config:
