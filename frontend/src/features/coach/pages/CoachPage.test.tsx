@@ -37,7 +37,7 @@ describe('CoachPage', () => {
         .getAllByRole('button')
         .map((chip) => chip.textContent),
     ).toEqual(['Meal ideas', 'Analyze my diet', 'Low calorie snacks']);
-    expect(screen.getByRole('button', { name: 'New Chat' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'New chat' })).toBeDisabled();
     expect(sendButton()).toBeDisabled();
   });
 
@@ -85,7 +85,7 @@ describe('CoachPage', () => {
     const list = await conversation();
     expect(list).toHaveTextContent('What about dinner?');
     expect(within(list).getByRole('status')).toHaveTextContent('Coach AI is typing…');
-    expect(screen.getByRole('button', { name: 'New Chat' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'New chat' })).toBeDisabled();
 
     expect(await within(list).findByText('Coach reply to: What about dinner?')).toBeVisible();
     expect(within(list).queryByRole('status')).not.toBeInTheDocument();
@@ -183,12 +183,12 @@ describe('CoachPage', () => {
     const { coach, userEvents } = renderCoach([buildCoachMessage('user', 'Hi', 1)]);
     await conversation();
 
-    await userEvents.click(screen.getByRole('button', { name: 'New Chat' }));
+    await userEvents.click(screen.getByRole('button', { name: 'New chat' }));
     const dialog = screen.getByRole('alertdialog', { name: 'Start a new chat?' });
     await userEvents.click(within(dialog).getByRole('button', { name: 'Cancel' }));
     expect(coach.messages).toHaveLength(1);
 
-    await userEvents.click(screen.getByRole('button', { name: 'New Chat' }));
+    await userEvents.click(screen.getByRole('button', { name: 'New chat' }));
     await userEvents.click(screen.getByRole('button', { name: 'Clear chat' }));
     expect(await screen.findByText('Say hi to your Coach AI!')).toBeInTheDocument();
     expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument();

@@ -1,8 +1,8 @@
 {
   "header": {
     "title": "Coach AI",
-    "subtitle": "Your personal nutrition advisor",
-    "newChat": "New Chat"
+    "subtitle": "Nutrition advisor",
+    "newChat": "New chat"
   },
   "loading": "Loading conversation",
   "conversation": "Conversation with Coach AI",
