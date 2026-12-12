@@ -31,6 +31,19 @@ describe('LoginPage', () => {
     );
   });
 
+  it('switches the language before signing in, and remembers it', async () => {
+    await openLogin();
+    await userEvent.click(screen.getByRole('button', { name: 'Switch to العربية' }));
+
+    expect(await screen.findByRole('heading', { name: 'مرحبًا بعودتك' })).toBeInTheDocument();
+    expect(document.documentElement).toHaveAttribute('dir', 'rtl');
+    expect(window.localStorage.getItem('nutriflow.language')).toBe('ar');
+
+    await userEvent.click(screen.getByRole('button', { name: 'التبديل إلى English' }));
+    expect(await screen.findByRole('heading', { name: 'Welcome Back' })).toBeInTheDocument();
+    expect(useLanguageStore.getState().language).toBe('en');
+  });
+
   it('validates fields inline without calling the API', async () => {
     let loginCalls = 0;
     server.use(

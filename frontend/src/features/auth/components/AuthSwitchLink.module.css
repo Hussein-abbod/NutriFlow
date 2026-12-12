@@ -6,27 +6,20 @@
   min-height: var(--tap-target);
   padding: var(--space-2) var(--space-3);
   border-radius: var(--radius-button);
-  color: rgb(255 255 255 / 0.7);
+  color: var(--color-text-secondary);
   font: 400 14px/1.43 var(--font-family);
   text-decoration: none;
 }
 
 .link:hover {
-  background: rgb(255 255 255 / 0.08);
+  background: color-mix(in srgb, var(--color-primary) 8%, transparent);
 }
 
 .link:focus-visible {
-  outline-color: var(--color-white);
+  outline-color: var(--color-primary);
 }
 
 .action {
+  color: var(--color-primary);
   font-weight: 700;
-}
-
-.accent {
-  color: var(--brand-primary-container);
-}
-
-.white {
-  color: var(--color-white);
 }

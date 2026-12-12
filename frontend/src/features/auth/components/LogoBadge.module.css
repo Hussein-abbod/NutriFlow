@@ -10,11 +10,6 @@
   background: rgb(255 255 255 / 0.15);
 }
 
-.login {
-  padding: var(--space-5);
-  background: rgb(255 255 255 / 0.12);
-}
-
 .logo {
   object-fit: contain;
 }
