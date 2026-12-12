@@ -25,7 +25,10 @@ const VIEW_BOX = '30 12 250 222';
 
 const TRACK = arcPath(CX, CY, RADIUS, GAUGE_START, GAUGE_END);
 
-/** The big 270° ring: fills to the share eaten, with the amount left in the middle. */
+/**
+ * The big 270° ring: fills to the share eaten, with the amount left in the middle. "723 of
+ * 2827 kcal eaten" is read out by screen readers only, so the card stays clean.
+ */
 export function FocusRing({ nutrient }: { nutrient: NutrientSummary }) {
   const { t } = useTranslation(['foodLog', 'common']);
   const progress = useTweenedValue(progressOf(nutrient), GAUGE_ANIMATION_MS);
@@ -75,7 +78,6 @@ export function FocusRing({ nutrient }: { nutrient: NutrientSummary }) {
         </p>
         <p className={styles.badge}>{percent}%</p>
       </div>
-      <p className={styles.detail}>{eatenOf}</p>
     </div>
   );
 }

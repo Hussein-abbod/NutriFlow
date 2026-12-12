@@ -17,11 +17,11 @@ export interface MealListProps {
 }
 
 /**
- * All four meals in one card. Meals with food start open; the user can fold any of them.
- * Mount with `key={day.date}` so a new day starts from that default again.
+ * All four meals in one card. Every meal starts folded, so the card stays short; the arrow of
+ * a meal with food opens its table. Mount with `key={day.date}` so a new day starts folded too.
  */
 export function MealList({ day, dailyCalories, onAdd, onEdit, onRemove }: MealListProps) {
-  const [folded, setFolded] = useState<Partial<Record<MealType, boolean>>>({});
+  const [open, setOpen] = useState<Partial<Record<MealType, boolean>>>({});
 
   return (
     <div className={styles.card}>
@@ -31,8 +31,8 @@ export function MealList({ day, dailyCalories, onAdd, onEdit, onRemove }: MealLi
             meal={meal}
             calorieTarget={dailyCalories * meal.share}
             logs={day[meal.type]}
-            expanded={!folded[meal.type]}
-            onToggle={() => setFolded((state) => ({ ...state, [meal.type]: !state[meal.type] }))}
+            expanded={open[meal.type] === true}
+            onToggle={() => setOpen((state) => ({ ...state, [meal.type]: !state[meal.type] }))}
             onAdd={() => onAdd(meal.type)}
             onEdit={onEdit}
             onRemove={onRemove}

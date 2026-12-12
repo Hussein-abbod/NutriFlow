@@ -1,3 +1,4 @@
+import userEvent from '@testing-library/user-event';
 import { screen, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { useLanguageStore } from '@/lib/i18n';
@@ -38,13 +39,13 @@ describe('FoodLogPage in Arabic', () => {
     expect(screen.getByRole('region', { name: 'المتبقي من السعرات' })).toBeInTheDocument();
 
     const breakfast = await screen.findByRole('region', { name: 'الفطور' });
-    expect(within(breakfast).getByText('عنصران')).toBeInTheDocument();
+    await userEvent.click(within(breakfast).getByRole('button', { name: /^الفطور/ }));
     expect(within(breakfast).getByText('200 غ')).toBeInTheDocument();
     expect(within(breakfast).getByRole('button', { name: 'أضف طعامًا إلى الفطور' })).toBeVisible();
     expect(within(breakfast).getByRole('button', { name: 'إزالة بيض، كامل' })).toBeVisible();
     expect(within(breakfast).getByText('بيض، كامل')).toBeVisible();
     expect(within(breakfast).getByText('Rice, white, cooked')).toBeVisible(); // no Arabic name
-    expect(screen.getByRole('region', { name: 'الغداء' })).toHaveTextContent(
+    expect(screen.getByRole('region', { name: 'الغداء' })).not.toHaveTextContent(
       'لم تُسجَّل أي أطعمة بعد',
     );
   });

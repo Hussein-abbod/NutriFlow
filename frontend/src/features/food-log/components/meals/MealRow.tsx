@@ -2,7 +2,7 @@ import { useId, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Icon } from '@/components';
 import type { FoodLogDto, FoodLogItemDto } from '@/types/api';
-import { formatGrams, mealTotals } from '../../model/mealTotals';
+import { mealTotals } from '../../model/mealTotals';
 import type { MealConfig } from '../../model/meals';
 import { MealItemsTable } from './MealItemsTable';
 import { MealProgressIcon } from './MealProgressIcon';
@@ -20,8 +20,8 @@ export interface MealRowProps {
 }
 
 /**
- * One meal on a single line (ring, name, macro summary, kcal / target). A meal with food
- * opens into a table of its foods; an empty meal has a "+" to log it.
+ * One meal on a single line (ring, name, kcal / target). A meal with food opens into a table
+ * of its foods; an empty meal has a "+" to log it.
  */
 export function MealRow({
   meal,
@@ -42,15 +42,6 @@ export function MealRow({
   const over = totals.calories > calorieTarget;
   const label = t(meal.labelKey);
   const lowerLabel = label.toLocaleLowerCase();
-  const macroSummary = (['protein', 'carbs', 'fat'] as const)
-    .map((key) => `${t(`macroLetters.${key}`)} ${formatGrams(totals[key])}`)
-    .join(' · ');
-  // Open: the table has the totals. Folded: the macros fit on the line.
-  const summary = !hasItems
-    ? t('meal.nothingLogged')
-    : expanded
-      ? t('meal.items', { count: items.length })
-      : macroSummary;
 
   const header: ReactNode = (
     <>
@@ -63,7 +54,6 @@ export function MealRow({
         <span id={nameId} className={styles.name}>
           {label}
         </span>
-        <span className={styles.summary}>{summary}</span>
       </span>
       <span className={styles.calories} data-over={over || undefined}>
         <span className={styles.eaten}>{Math.round(totals.calories)}</span> /{' '}

@@ -97,10 +97,3 @@
   font: 700 11px/1.5 var(--font-family);
   white-space: nowrap;
 }
-
-.detail {
-  margin: var(--space-1) 0 0;
-  color: var(--color-text-secondary);
-  font: 500 12px/1.4 var(--font-family);
-  text-align: center;
-}

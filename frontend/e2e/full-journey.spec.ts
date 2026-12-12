@@ -81,7 +81,9 @@ test('a new user goes through every part of NutriFlow', async ({ page }) => {
   await expect(page.getByText('Invalid email or password.')).toBeVisible();
   await logIn(page, email, NEW_PASSWORD);
   await expect(page).toHaveURL(/\/food-log$/);
-  await expect(page.getByRole('region', { name: 'Breakfast' })).toContainText(RICE);
+  const breakfast = page.getByRole('region', { name: 'Breakfast' });
+  await breakfast.getByRole('button', { name: /^Breakfast/ }).click(); // meals start folded
+  await expect(breakfast).toContainText(RICE);
   await page.getByRole('link', { name: 'AI Coach' }).click();
   await expect(page.getByRole('list', { name: 'Conversation with Coach AI' })).toContainText(
     'What should I eat for dinner?',

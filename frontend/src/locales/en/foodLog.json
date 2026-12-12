@@ -24,9 +24,6 @@
     "withUnit": "{{nutrient}} ({{unit}})"
   },
   "meal": {
-    "items_one": "{{count}} item",
-    "items_other": "{{count}} items",
-    "nothingLogged": "Nothing logged yet",
     "logYour": "Log your {{meal}}",
     "addFoodTo": "Add food to {{meal}}",
     "foodsCaption": "{{meal}} foods",

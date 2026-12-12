@@ -324,7 +324,9 @@ describe('logging a meal end to end', () => {
     expect(router.state.location.pathname).toBe('/food-log');
     expect(router.state.historyAction).toBe('POP');
     expect(screen.getByRole('region', { name: 'Lunch' })).toHaveTextContent('130 / 700 kcal');
-    expect(screen.getByRole('region', { name: 'Calories remaining' })).toHaveTextContent(
+    const remaining = screen.getByRole('region', { name: 'Calories remaining' });
+    expect(within(remaining).getByRole('progressbar', { name: 'Calories eaten' })).toHaveAttribute(
+      'aria-valuetext',
       '130 of 2000 kcal eaten',
     );
   });

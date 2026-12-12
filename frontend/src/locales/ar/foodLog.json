@@ -24,13 +24,6 @@
     "withUnit": "{{nutrient}} ({{unit}})"
   },
   "meal": {
-    "items_zero": "لا عناصر",
-    "items_one": "عنصر واحد",
-    "items_two": "عنصران",
-    "items_few": "{{count}} عناصر",
-    "items_many": "{{count}} عنصرًا",
-    "items_other": "{{count}} عنصر",
-    "nothingLogged": "لم تُسجَّل أي أطعمة بعد",
     "logYour": "سجّل {{meal}}",
     "addFoodTo": "أضف طعامًا إلى {{meal}}",
     "foodsCaption": "أطعمة {{meal}}",
