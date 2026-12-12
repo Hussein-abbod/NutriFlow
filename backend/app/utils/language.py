@@ -57,5 +57,8 @@ def message_language(text: str, fallback: Language) -> Language:
 # Added to every AI prompt that writes text the user reads.
 LANGUAGE_INSTRUCTIONS: dict[Language, str] = {
     "en": "Write in English.",
-    "ar": "Write in simple Modern Standard Arabic, with Western digits (1, 2, 3) for numbers.",
+    "ar": (
+        "Write in simple Modern Standard Arabic, with Western digits (1, 2, 3) for numbers. "
+        "Write units in Arabic words, never kcal or g: سعرة حرارية (or سعرة), غرام, مل."
+    ),
 }
