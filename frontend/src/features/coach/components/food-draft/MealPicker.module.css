@@ -21,7 +21,8 @@
 
 .select {
   min-height: 44px;
-  padding: 0 34px 0 var(--space-4);
+  padding-block: 0;
+  padding-inline: var(--space-4) 34px;
   border: 2px solid transparent;
   border-radius: var(--radius-full);
   background: var(--color-draft-meal);
@@ -43,12 +44,12 @@
 
 .chevron {
   position: absolute;
-  right: var(--space-3);
+  inset-inline-end: var(--space-3);
   pointer-events: none;
 }
 
 .time {
-  margin-left: auto;
+  margin-inline-start: auto;
   color: var(--color-text-secondary);
   font: var(--font-body-sm);
   white-space: nowrap;

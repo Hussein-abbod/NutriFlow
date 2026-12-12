@@ -1,5 +1,6 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
+import { useTranslation } from 'react-i18next';
 import { Button, TextField } from '@/components';
 import type { CustomFoodDto } from '@/types/api';
 import {
@@ -25,6 +26,8 @@ const NUMBER_INPUT = { inputMode: 'decimal', autoComplete: 'off' } as const;
 
 /** Name, serving size (g or ml) and the calories and macros of one serving. */
 export function CustomFoodForm({ food, saving, serverError, onSubmit }: CustomFoodFormProps) {
+  const { t } = useTranslation(['addFood', 'common']);
+  const withUnit = (label: string, unit: string) => t('customFood.fieldWithUnit', { label, unit });
   const form = useForm<CustomFoodFormInput, unknown, CustomFoodValues>({
     resolver: zodResolver(customFoodSchema),
     defaultValues: customFoodFormValues(food),
@@ -39,7 +42,7 @@ export function CustomFoodForm({ food, saving, serverError, onSubmit }: CustomFo
       onSubmit={(event) => void form.handleSubmit(onSubmit)(event)}
     >
       <TextField
-        label="Food or meal name"
+        label={t('customFood.name')}
         autoComplete="off"
         maxLength={CUSTOM_FOOD_LIMITS.nameMax}
         error={errors.name?.message}
@@ -48,15 +51,15 @@ export function CustomFoodForm({ food, saving, serverError, onSubmit }: CustomFo
 
       <div className={styles.servingRow}>
         <TextField
-          label="Serving size"
+          label={t('customFood.servingSize')}
           className={styles.servingSize}
-          helperText={unit === 'ml' ? 'Millilitres in one serving' : 'Grams in one serving'}
+          helperText={t(unit === 'ml' ? 'customFood.millilitresHelper' : 'customFood.gramsHelper')}
           error={errors.servingSize?.message}
           {...NUMBER_INPUT}
           {...form.register('servingSize')}
         />
         <fieldset className={styles.units}>
-          <legend className="visually-hidden">Serving unit</legend>
+          <legend className="visually-hidden">{t('customFood.servingUnit')}</legend>
           {(['g', 'ml'] as const).map((option) => (
             <label key={option} className={styles.unit}>
               <input
@@ -65,34 +68,34 @@ export function CustomFoodForm({ food, saving, serverError, onSubmit }: CustomFo
                 className="visually-hidden"
                 {...form.register('servingUnit')}
               />
-              {option}
+              {t(`common:units.${option}`)}
             </label>
           ))}
         </fieldset>
       </div>
 
-      <h3 className={styles.heading}>Nutrition per serving</h3>
+      <h3 className={styles.heading}>{t('customFood.perServing')}</h3>
       <div className={styles.nutrients}>
         <TextField
-          label="Calories (kcal)"
+          label={withUnit(t('common:nutrients.calories'), t('common:units.kcal'))}
           error={errors.calories?.message}
           {...NUMBER_INPUT}
           {...form.register('calories')}
         />
         <TextField
-          label="Protein (g)"
+          label={withUnit(t('common:nutrients.protein'), t('common:units.g'))}
           error={errors.protein?.message}
           {...NUMBER_INPUT}
           {...form.register('protein')}
         />
         <TextField
-          label="Carbs (g)"
+          label={withUnit(t('common:nutrients.carbs'), t('common:units.g'))}
           error={errors.carbs?.message}
           {...NUMBER_INPUT}
           {...form.register('carbs')}
         />
         <TextField
-          label="Fat (g)"
+          label={withUnit(t('common:nutrients.fat'), t('common:units.g'))}
           error={errors.fat?.message}
           {...NUMBER_INPUT}
           {...form.register('fat')}
@@ -107,9 +110,9 @@ export function CustomFoodForm({ food, saving, serverError, onSubmit }: CustomFo
         fullWidth
         className={styles.save}
         loading={saving}
-        loadingLabel="Saving"
+        loadingLabel={t('common:status.saving')}
       >
-        {food ? 'Save changes' : 'Save food'}
+        {t(food ? 'customFood.saveChanges' : 'customFood.save')}
       </Button>
     </form>
   );

@@ -1,0 +1,173 @@
+{
+  "sheet": {
+    "label": "Add food to {{meal}}",
+    "title": "Add Food to {{meal}}",
+    "subtitle": "Choose how you want to log food"
+  },
+  "methods": {
+    "barcode": {
+      "title": "Barcode Scanner",
+      "subtitle": "Scan a product barcode for instant nutrition info"
+    },
+    "photo": {
+      "title": "Log by Photo",
+      "subtitle": "Take a photo or upload from gallery"
+    },
+    "search": {
+      "title": "Search by Name",
+      "subtitle": "Type what you ate and search the USDA database"
+    }
+  },
+  "sources": {
+    "label": "Find food in",
+    "search": "Search",
+    "recent": "Recent",
+    "mine": "My Foods"
+  },
+  "search": {
+    "field": "Search food",
+    "clear": "Clear search",
+    "aiParse": "AI Parse",
+    "aiParseHint": "AI Parse: describe your whole meal",
+    "searching": "Searching",
+    "prompt": "Search for food above",
+    "noResults": "No foods found for “{{query}}”. Try another name, or describe your meal and tap AI Parse."
+  },
+  "results": {
+    "label": "Search results",
+    "verified": "Verified",
+    "add": "Add {{name}}",
+    "edit": "Edit {{name}}",
+    "remove": "Remove {{name}}"
+  },
+  "selection": {
+    "count_one": "{{count}} item(s) selected",
+    "count_other": "{{count}} item(s) selected",
+    "review": "Review & Confirm"
+  },
+  "recent": {
+    "label": "Recent foods",
+    "loading": "Loading recent foods",
+    "emptyTitle": "Nothing logged yet",
+    "emptyMessage": "Foods you log show up here, so you can add them again in one tap."
+  },
+  "mine": {
+    "label": "My foods",
+    "loading": "Loading your foods",
+    "create": "Create a food or meal",
+    "emptyTitle": "No foods of your own yet",
+    "emptyMessage": "Save a home-made dish or a meal you eat often with its calories, then log it in one tap."
+  },
+  "customFood": {
+    "newFood": "New food",
+    "editFood": "Edit food",
+    "editRecipe": "Edit recipe",
+    "editNamed": "Edit {{name}}",
+    "valuesSubtitle": "Saved to My Foods, ready to log any time.",
+    "recipeSubtitle": "Built from ingredients, saved to My Foods.",
+    "pickingTitle": "Add ingredients",
+    "pickingSubtitle": "Search the food database and tap + to add.",
+    "modeLegend": "How to add the nutrition",
+    "modes": {
+      "values": "Enter nutrition",
+      "recipe": "From ingredients"
+    },
+    "name": "Food or meal name",
+    "servingSize": "Serving size",
+    "servingUnit": "Serving unit",
+    "gramsHelper": "Grams in one serving",
+    "millilitresHelper": "Millilitres in one serving",
+    "perServing": "Nutrition per serving",
+    "fieldWithUnit": "{{label}} ({{unit}})",
+    "save": "Save food",
+    "saveChanges": "Save changes",
+    "saved": "{{name}} saved to My Foods",
+    "updated": "{{name}} updated",
+    "delete": "Delete food"
+  },
+  "deleteFood": {
+    "title": "Delete food?",
+    "message": "Delete {{name}} from My Foods? Meals you already logged keep it.",
+    "deleting": "Deleting",
+    "deleted": "{{name}} deleted"
+  },
+  "recipe": {
+    "name": "Recipe name",
+    "nameHelper": "For example: Chicken pasta",
+    "ingredients": "Ingredients",
+    "empty": "Add what goes in from the food database, like 200 g chicken breast and 100 g tomato. The nutrition is added up for you.",
+    "addFirst": "Add ingredient",
+    "addMore": "Add more ingredients",
+    "save": "Save recipe",
+    "totals": "Total nutrition",
+    "amount": "Amount",
+    "amountOf": "Amount ({{unit}}) of {{name}}",
+    "proteinShort": "P",
+    "carbsShort": "C",
+    "fatShort": "F"
+  },
+  "ingredientPicker": {
+    "field": "Search ingredient",
+    "results": "Ingredient results",
+    "prompt": "Search for each thing that goes in, like “chicken breast” or “tomato”.",
+    "noResults": "No foods found for “{{query}}”. Try another name.",
+    "backToRecipe": "Back to recipe",
+    "done_one": "Done · {{count}} ingredient",
+    "done_other": "Done · {{count}} ingredients"
+  },
+  "barcode": {
+    "preview": "Camera preview",
+    "starting": "Starting camera",
+    "hint": "Point the camera at a barcode",
+    "lookingUp": "Looking up barcode",
+    "enterManually": "Enter barcode manually",
+    "field": "Barcode number",
+    "helper": "The 8 to 14 digits printed under the barcode",
+    "lookUp": "Look up",
+    "rescan": "Rescan",
+    "retryCamera": "Try camera again"
+  },
+  "camera": {
+    "permissionDenied": {
+      "title": "Camera access is blocked",
+      "text": "Allow camera access for this site in your browser settings, or type the barcode number instead."
+    },
+    "noCamera": {
+      "title": "No camera found",
+      "text": "We couldn't start a camera on this device. Type the barcode number instead."
+    },
+    "unsupported": {
+      "title": "Camera not available",
+      "text": "Scanning needs a secure (HTTPS) page and a browser with camera support. Type the barcode number instead."
+    },
+    "unknown": {
+      "title": "Couldn't start the camera",
+      "text": "Try again, or type the barcode number instead."
+    }
+  },
+  "photo": {
+    "sourceTitle": "Select Image Source",
+    "sourceText": "The AI finds each food in your photo and estimates the portion.",
+    "takePhoto": "Take Photo",
+    "upload": "Upload Image",
+    "preview": "Your meal",
+    "retake": "Retake",
+    "analyze": "Analyze",
+    "identified": "Identified Foods",
+    "unreadable": "We couldn't read this photo. Try another one.",
+    "preparing": "Preparing image...",
+    "analyzing": "Analyzing with AI...",
+    "step": "Step {{step}} of {{total}}"
+  },
+  "errors": {
+    "nameRequired": "Give your food a name.",
+    "nameTooLong": "Keep the name under {{max}} characters.",
+    "servingSize": "Enter a serving size above 0, up to {{max}}.",
+    "calories": "Enter calories from 0 to {{max}}.",
+    "macro": "Enter 0 to {{max}} g.",
+    "ingredientAmount": "Enter 1 to {{max}}.",
+    "noIngredients": "Add at least one ingredient from the food database.",
+    "tooManyIngredients": "A recipe can have up to {{max}} ingredients.",
+    "recipeTooLarge": "The recipe is too large: keep it under {{grams}} g and {{calories}} kcal."
+  }
+}

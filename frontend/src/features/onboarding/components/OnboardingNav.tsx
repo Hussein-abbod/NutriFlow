@@ -1,4 +1,5 @@
 import type { MouseEvent } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Button, Icon } from '@/components';
 import styles from './OnboardingNav.module.css';
 
@@ -17,9 +18,10 @@ export interface OnboardingNavProps {
 
 /** Bottom row of onboarding_screen.dart: Back (text) and Next / Confirm & Finish (white). */
 export function OnboardingNav({ formId, isLastStep, busy, locked, onBack }: OnboardingNavProps) {
+  const { t } = useTranslation(['onboarding', 'common']);
   const isRepeatClick = (event: MouseEvent<HTMLButtonElement>) => locked && event.detail > 1;
   return (
-    <nav className={styles.nav} aria-label="Onboarding">
+    <nav className={styles.nav} aria-label={t('nav.label')}>
       <Button
         variant="text"
         className={styles.back}
@@ -29,7 +31,7 @@ export function OnboardingNav({ formId, isLastStep, busy, locked, onBack }: Onbo
         }}
         disabled={busy}
       >
-        Back
+        {t('common:actions.back')}
       </Button>
       <Button
         type="submit"
@@ -37,12 +39,12 @@ export function OnboardingNav({ formId, isLastStep, busy, locked, onBack }: Onbo
         variant="light"
         className={styles.next}
         loading={busy}
-        loadingLabel="Saving"
+        loadingLabel={t('common:status.saving')}
         onClick={(event) => {
           if (isRepeatClick(event)) event.preventDefault();
         }}
       >
-        {isLastStep ? 'Confirm & Finish' : 'Next'}
+        {isLastStep ? t('nav.finish') : t('common:actions.next')}
       </Button>
     </nav>
   );

@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Icon, Spinner } from '@/components';
 import { getErrorMessage } from '@/lib/api';
 import { cn } from '@/lib/utils/cn';
@@ -13,6 +14,7 @@ import styles from './BarcodeScannerPanel.module.css';
 
 /** add_food_sheet.dart `BarcodeScannerScreen`, plus web fallbacks when there is no camera. */
 export function BarcodeScannerPanel({ onConfirm }: { onConfirm: (item: FoodItem) => void }) {
+  const { t } = useTranslation('addFood');
   const videoRef = useRef<HTMLVideoElement>(null);
   const { lookup, found, lookUp, onDetected, rescan, setQuantity } = useBarcodeScan();
   const camera = useBarcodeCamera(videoRef, found === null, onDetected);
@@ -27,20 +29,20 @@ export function BarcodeScannerPanel({ onConfirm }: { onConfirm: (item: FoodItem)
         className={cn(styles.video, !showCamera && styles.hidden)}
         muted
         playsInline
-        aria-label="Camera preview"
+        aria-label={t('barcode.preview')}
       />
 
       {showCamera && camera.status === 'starting' && (
         <div className={styles.center}>
-          <Spinner color="var(--color-white)" label="Starting camera" />
+          <Spinner color="var(--color-white)" label={t('barcode.starting')} />
         </div>
       )}
       {showCamera && camera.status === 'scanning' && !lookup.isPending && (
-        <p className={styles.hint}>Point the camera at a barcode</p>
+        <p className={styles.hint}>{t('barcode.hint')}</p>
       )}
       {lookup.isPending && (
         <div className={styles.center}>
-          <Spinner color="var(--color-white)" label="Looking up barcode" />
+          <Spinner color="var(--color-white)" label={t('barcode.lookingUp')} />
         </div>
       )}
       {failure && !found && (
@@ -84,7 +86,7 @@ export function BarcodeScannerPanel({ onConfirm }: { onConfirm: (item: FoodItem)
               onClick={() => setManualOpen(true)}
             >
               <Icon name="keyboard" size={20} />
-              Enter barcode manually
+              {t('barcode.enterManually')}
             </button>
           ))
         )}

@@ -1,4 +1,5 @@
 import { useId } from 'react';
+import { useTranslation } from 'react-i18next';
 import {
   Bar,
   BarChart,
@@ -10,6 +11,7 @@ import {
   YAxis,
 } from 'recharts';
 import { usePrefersReducedMotion } from '@/hooks/usePrefersReducedMotion';
+import { directionOf, useIntlLocale, useLanguageStore } from '@/lib/i18n';
 import { cn } from '@/lib/utils/cn';
 import type { DailyCaloriesDto } from '@/types/api';
 import { weekdayLabel } from '../utils/progress';
@@ -37,18 +39,23 @@ function targetLines(interval: number, maxY: number): number[] {
 export function WeeklyProgressCard({ weekly, calorieTarget }: WeeklyProgressCardProps) {
   const gradientId = useId().replace(/:/g, '');
   const reducedMotion = usePrefersReducedMotion();
+  const { t } = useTranslation(['dashboard', 'common']);
+  const locale = useIntlLocale();
+  // Right to left, the week reads from the right: oldest day on the right edge.
+  const rtl = directionOf(useLanguageStore((state) => state.language)) === 'rtl';
+  const kcal = (calories: number) => `${Math.round(calories)} ${t('common:units.kcal')}`;
 
   if (weekly.length === 0) {
     return (
       <div className={cn(cardStyles.card, cardStyles.padded)}>
-        <p className={cardStyles.message}>Not enough data yet</p>
+        <p className={cardStyles.message}>{t('weekly.empty')}</p>
       </div>
     );
   }
 
   const days = weekly.map((entry) => ({
     key: entry.date,
-    day: weekdayLabel(entry.date),
+    day: weekdayLabel(entry.date, locale),
     calories: entry.calories,
     over: entry.calories > calorieTarget,
   }));
@@ -92,8 +99,9 @@ export function WeeklyProgressCard({ weekly, calorieTarget }: WeeklyProgressCard
               tickMargin={8}
               height={28}
               interval={0}
+              reversed={rtl}
             />
-            <YAxis hide domain={[0, maxY]} />
+            <YAxis hide domain={[0, maxY]} orientation={rtl ? 'right' : 'left'} />
             <Tooltip cursor={false} content={<WeeklyChartTooltip />} isAnimationActive={false} />
             <Bar
               dataKey="calories"
@@ -110,11 +118,11 @@ export function WeeklyProgressCard({ weekly, calorieTarget }: WeeklyProgressCard
         </ResponsiveContainer>
       </div>
       <table className="visually-hidden">
-        <caption>Calories in the last 7 days (target {Math.round(calorieTarget)} kcal)</caption>
+        <caption>{t('weekly.caption', { target: Math.round(calorieTarget) })}</caption>
         <thead>
           <tr>
-            <th scope="col">Day</th>
-            <th scope="col">Calories</th>
+            <th scope="col">{t('weekly.day')}</th>
+            <th scope="col">{t('common:nutrients.calories')}</th>
           </tr>
         </thead>
         <tbody>
@@ -122,7 +130,8 @@ export function WeeklyProgressCard({ weekly, calorieTarget }: WeeklyProgressCard
             <tr key={day.key}>
               <th scope="row">{day.day}</th>
               <td>
-                {Math.round(day.calories)} kcal{day.over ? ' (over target)' : ''}
+                {kcal(day.calories)}
+                {day.over && ` ${t('weekly.overTarget')}`}
               </td>
             </tr>
           ))}

@@ -1,5 +1,6 @@
 /* Lined up with the coach bubble: the avatar (14px icon + 2 × 7px padding) plus the gap. */
 .slot {
   max-width: 560px;
-  padding: 0 0 var(--space-3) calc(28px + var(--space-2));
+  padding: 0 0 var(--space-3);
+  padding-inline-start: calc(28px + var(--space-2));
 }

@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { Button, Dialog, showSnackbar } from '@/components';
 import { getErrorMessage } from '@/lib/api';
 import type { FoodLogItemDto } from '@/types/api';
@@ -11,6 +12,7 @@ export interface RemoveItemDialogProps {
 
 /** "Remove item?" AlertDialog of `_FoodItemTile`; stays open until the delete finishes. */
 export function RemoveItemDialog({ item, onClose }: RemoveItemDialogProps) {
+  const { t } = useTranslation(['foodLog', 'common']);
   const deleteItem = useDeleteFoodItem();
 
   const remove = () => {
@@ -28,25 +30,25 @@ export function RemoveItemDialog({ item, onClose }: RemoveItemDialogProps) {
     <Dialog
       open={item !== null}
       onClose={deleteItem.isPending ? () => undefined : onClose}
-      title="Remove item?"
+      title={t('remove.title')}
       actions={
         <>
           <Button variant="text" onClick={onClose} disabled={deleteItem.isPending}>
-            Cancel
+            {t('common:actions.cancel')}
           </Button>
           <Button
             variant="text"
             className={styles.remove}
             loading={deleteItem.isPending}
-            loadingLabel="Removing"
+            loadingLabel={t('remove.removing')}
             onClick={remove}
           >
-            Remove
+            {t('common:actions.remove')}
           </Button>
         </>
       }
     >
-      Remove {item?.food_name}?
+      {t('remove.question', { name: item?.food_name ?? '' })}
     </Dialog>
   );
 }

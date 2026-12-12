@@ -1,0 +1,124 @@
+{
+  "nav": {
+    "label": "Onboarding",
+    "finish": "Confirm & Finish"
+  },
+  "progress": {
+    "label": "Sign-up progress",
+    "step": "Step {{current}} of {{total}}"
+  },
+  "welcome": {
+    "greeting": "Welcome back,",
+    "name": "{{name}}!",
+    "fallbackName": "User",
+    "subtitle": "Let's finish setting up your profile."
+  },
+  "measure": {
+    "value": "{{value}} {{unit}}",
+    "empty": "– {{unit}}",
+    "slider": "{{label}} slider"
+  },
+  "basicInfo": {
+    "formLabel": "Basic information",
+    "title": "Basic Information",
+    "subtitle": "Tell us about yourself",
+    "gender": "Gender",
+    "genders": {
+      "male": "Male",
+      "female": "Female"
+    },
+    "age": "Age",
+    "years": "years",
+    "height": "Height",
+    "weight": "Weight"
+  },
+  "activity": {
+    "formLabel": "Activity level",
+    "title": "Activity Level",
+    "subtitle": "How active are you on an average week?",
+    "levels": {
+      "sedentary": {
+        "label": "Sedentary",
+        "description": "Desk job, little to no exercise"
+      },
+      "lightlyActive": {
+        "label": "Lightly Active",
+        "description": "Light exercise 1-3 days/week"
+      },
+      "moderatelyActive": {
+        "label": "Moderately Active",
+        "description": "Moderate exercise 3-5 days/week"
+      },
+      "veryActive": {
+        "label": "Very Active",
+        "description": "Hard exercise 6-7 days/week"
+      },
+      "extraActive": {
+        "label": "Extra Active",
+        "description": "Physical job + hard exercise"
+      }
+    }
+  },
+  "goal": {
+    "formLabel": "Your goal",
+    "title": "Your Goal",
+    "subtitle": "What would you like to achieve?",
+    "legend": "Goal",
+    "types": {
+      "loseWeight": "Lose Weight",
+      "maintainWeight": "Maintain",
+      "gainWeight": "Gain Weight"
+    },
+    "targetWeight": "Target Weight",
+    "period": "Goal Period",
+    "weeks_one": "{{count}} week",
+    "weeks_other": "{{count}} weeks"
+  },
+  "allergies": {
+    "formLabel": "Food allergies",
+    "title": "Food Allergies",
+    "subtitle": "Select any food allergies or intolerances",
+    "legend": "Common allergies",
+    "none": "None",
+    "other": "Other allergies (optional)",
+    "otherHelp": "e.g. Strawberries, kiwi (separate with commas)",
+    "options": {
+      "eggs": "Eggs",
+      "milk": "Milk/Dairy",
+      "peanuts": "Peanuts",
+      "treeNuts": "Tree Nuts",
+      "wheat": "Wheat/Gluten",
+      "soy": "Soy",
+      "fish": "Fish",
+      "shellfish": "Shellfish",
+      "sesame": "Sesame"
+    }
+  },
+  "summary": {
+    "formLabel": "Your plan",
+    "loading": "Loading your plan",
+    "title": "Your Plan is Ready!",
+    "subtitle": "Based on your profile and goals, here are your daily targets",
+    "dailyCalories": "Daily Calories",
+    "grams": "{{value}}g",
+    "macroGrams": "{{value}} grams of {{nutrient}}",
+    "timeline": "Timeline",
+    "weeksToGoal_one": "{{count}} week to reach your goal",
+    "weeksToGoal_other": "{{count}} weeks to reach your goal"
+  },
+  "errors": {
+    "genderRequired": "Please select your gender",
+    "ageRange": "Enter a valid age ({{min}}-{{max}})",
+    "heightRange": "Enter a height between {{min}} and {{max}} cm",
+    "weightRange": "Enter a weight between {{min}} and {{max}} kg",
+    "activityRequired": "Please select an activity level",
+    "goalRequired": "Please select a goal",
+    "targetRange": "Enter a target weight between {{min}} and {{max}} kg",
+    "periodRange": "Choose between {{min}} and {{max}} weeks",
+    "targetBelow": "Must be below your current weight ({{weight}} kg)",
+    "targetAbove": "Must be above your current weight ({{weight}} kg)",
+    "otherTooLong": "Max {{max}} characters",
+    "allergyTooLong": "Each allergy can be at most {{max}} characters",
+    "tooManyAllergies": "You can list up to {{max}} allergies"
+  }
+}

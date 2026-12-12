@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
 import { tabPaths } from '@/app/router/tabs';
 import { ErrorState, Spinner } from '@/components';
@@ -24,6 +25,7 @@ import styles from './FoodLogPage.module.css';
 
 /** screens/tabs/food_log_tab.dart */
 export function FoodLogPage() {
+  const { t } = useTranslation('foodLog');
   const { today, selectedDay, selectDay } = useSelectedDay();
   const user = useCurrentUser().data;
   const dayLogs = useDayLogs(selectedDay);
@@ -48,7 +50,7 @@ export function FoodLogPage() {
 
       {dayLogs.isPending ? (
         <div className={styles.status}>
-          <Spinner label="Loading meals" />
+          <Spinner label={t('pages.loadingMeals')} />
         </div>
       ) : dayLogs.isError ? (
         <div className={styles.status}>

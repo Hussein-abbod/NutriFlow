@@ -1,0 +1,75 @@
+{
+  "header": {
+    "eyebrow": "لوحة المتابعة",
+    "title": "ملخص اليوم"
+  },
+  "loading": "جارٍ تحميل لوحة المتابعة",
+  "sections": {
+    "meals": "توزيع الوجبات",
+    "weekly": "تقدّم الأسبوع",
+    "goal": "تقدّم الهدف"
+  },
+  "today": {
+    "label": "سعرات اليوم",
+    "ring": "السعرات المستهلكة",
+    "consumedOf": "{{consumed}} من {{target}} سعرة",
+    "outOf": "/ {{target}} سعرة"
+  },
+  "macro": {
+    "valueText": "{{consumed}} من {{target}} غ",
+    "amount": "{{consumed}}/{{target}} غ · {{percent}}%"
+  },
+  "meal": {
+    "target": "الهدف: {{target}}",
+    "overTarget": "(تجاوز الهدف)"
+  },
+  "weekly": {
+    "empty": "لا توجد بيانات كافية بعد",
+    "caption": "السعرات في آخر 7 أيام (الهدف {{target}} سعرة)",
+    "day": "اليوم",
+    "overTarget": "(تجاوز الهدف)",
+    "tooltipOver": "تجاوز الهدف"
+  },
+  "goal": {
+    "none": "لا يوجد هدف نشط.",
+    "types": {
+      "lose_weight": "خسارة الوزن",
+      "gain_weight": "زيادة الوزن",
+      "maintain_weight": "الحفاظ على الوزن"
+    },
+    "daysLeft_zero": "لم يتبقَّ أي يوم",
+    "daysLeft_one": "يتبقى يوم واحد",
+    "daysLeft_two": "يتبقى يومان",
+    "daysLeft_few": "يتبقى {{count}} أيام",
+    "daysLeft_many": "يتبقى {{count}} يومًا",
+    "daysLeft_other": "يتبقى {{count}} يوم",
+    "start": "البداية",
+    "current": "الحالي",
+    "target": "الهدف",
+    "weight": "{{value}} كغ",
+    "progress": "التقدّم نحو الوزن المستهدف",
+    "ended": "انتهت مدة هدفك. ما الخطوة التالية؟",
+    "weeks_one": "أسبوعًا واحدًا",
+    "weeks_two": "أسبوعين",
+    "weeks_few": "{{count}} أسابيع",
+    "weeks_many": "{{count}} أسبوعًا",
+    "weeks_other": "{{count}} أسبوع",
+    "extend": {
+      "button": "تمديد {{weeks}}",
+      "label": "تمديد الهدف",
+      "title": "هل تريد تمديد هدفك {{weeks}}؟",
+      "description": "سيتأخر موعد هدفك {{weeks}}، وستتعدّل أهدافك اليومية من السعرات والمغذيات لتناسب الوتيرة الأهدأ.",
+      "confirm": "تمديد الهدف",
+      "loading": "جارٍ تمديد الهدف",
+      "done": "تم تمديد هدفك {{weeks}}."
+    },
+    "reset": {
+      "button": "إعادة ضبط الهدف",
+      "label": "إعادة ضبط الهدف",
+      "title": "هل تريد إعادة ضبط هدفك؟",
+      "description": "ستحدد هدفًا جديدًا وتحصل على أهداف يومية جديدة. يبقى سجل طعامك كما هو.",
+      "confirm": "إعادة الضبط",
+      "loading": "جارٍ إعادة ضبط الهدف"
+    }
+  }
+}

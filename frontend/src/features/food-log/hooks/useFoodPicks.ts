@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { showSnackbar } from '@/components';
 import { duplicateItem, foodIdentity, type FoodItem } from '../model/foodItem';
 import { FOOD_LIMITS } from '../schemas/limits';
@@ -8,6 +9,7 @@ import { useTextSearchSession, useTextSearchSessionFor } from '../store/textSear
  * kept per visit (`entryKey`), so coming back from Review & Confirm restores them.
  */
 export function useFoodPicks(entryKey: string) {
+  const { t } = useTranslation('foodLog');
   const selected = useTextSearchSessionFor(entryKey).selected;
   const setSelected = useTextSearchSession((state) => state.setSelected);
   const selectedIds = new Set(selected.map(foodIdentity));
@@ -17,7 +19,7 @@ export function useFoodPicks(entryKey: string) {
   const pick = (item: FoodItem) => {
     if (isSelected(item)) return;
     if (selected.length >= FOOD_LIMITS.maxItemsPerLog) {
-      showSnackbar(`You can log up to ${FOOD_LIMITS.maxItemsPerLog} foods at once.`, 'error');
+      showSnackbar(t('tooManyFoods', { max: FOOD_LIMITS.maxItemsPerLog }), 'error');
       return;
     }
     setSelected(entryKey, [...selected, duplicateItem(item)]);

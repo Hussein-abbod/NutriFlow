@@ -26,7 +26,7 @@
   place-items: center;
   min-width: var(--tap-target);
   min-height: var(--tap-target);
-  margin-right: calc(-1 * var(--space-2));
+  margin-inline-end: calc(-1 * var(--space-2));
   padding: 0 var(--space-2);
   border: 0;
   border-radius: var(--space-5);

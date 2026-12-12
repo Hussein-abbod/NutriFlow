@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { getErrorMessage } from '@/lib/api';
+import { i18n } from '@/lib/i18n';
 import { blobToBase64, compressImage } from '@/lib/image/compressImage';
 import type { MealType } from '@/types/api';
 import { useIdentifyImage } from '../api/useFoodLogQueries';
@@ -15,7 +16,8 @@ interface Photo {
   previewUrl: string;
 }
 
-const UNREADABLE_PHOTO = "We couldn't read this photo. Try another one.";
+/** Translated when the error happens, so it is in the language of the moment. */
+const unreadablePhoto = () => i18n.t('addFood:photo.unreadable');
 
 /** CameraFoodScreen state: the chosen photo, its upload and the foods the AI found. */
 export function useImageCapture(meal: MealType) {
@@ -36,7 +38,7 @@ export function useImageCapture(meal: MealType) {
     if (!file) return;
     const checked = imageFileSchema.safeParse(file);
     if (!checked.success) {
-      setFileError(checked.error.issues[0]?.message ?? UNREADABLE_PHOTO);
+      setFileError(checked.error.issues[0]?.message ?? unreadablePhoto());
       return;
     }
     setFileError(null);
@@ -59,7 +61,7 @@ export function useImageCapture(meal: MealType) {
       if (compressed.size > IMAGE_LIMITS.maxUploadBytes) throw new Error('Image too large');
       imageBase64 = await blobToBase64(compressed);
     } catch {
-      setFileError(UNREADABLE_PHOTO);
+      setFileError(unreadablePhoto());
       return;
     } finally {
       setPreparing(false);

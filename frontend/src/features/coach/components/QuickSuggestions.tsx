@@ -1,36 +1,34 @@
+import { useTranslation } from 'react-i18next';
 import { Icon } from '@/components';
 import type { IconName } from '@/components/Icon/icons';
 import styles from './QuickSuggestions.module.css';
 
 interface Suggestion {
+  /** Key under `suggestions` in the coach namespace: its chip `label` and the `message` sent. */
+  key: 'mealIdeas' | 'analyzeDiet' | 'lowCalorieSnacks';
   icon: IconName;
-  label: string;
-  message: string;
 }
 
-/** The `_QuickChip`s shown while the chat is empty. */
+/** The `_QuickChip`s shown while the chat is empty. The question goes out in the app's language. */
 const QUICK_SUGGESTIONS: readonly Suggestion[] = [
-  {
-    icon: 'lightbulbOutline',
-    label: 'Meal ideas',
-    message: 'Give me healthy meal ideas for today',
-  },
-  {
-    icon: 'analyticsOutlined',
-    label: 'Analyze my diet',
-    message: 'Analyze my diet from this week',
-  },
-  { icon: 'eco', label: 'Low calorie snacks', message: 'Suggest some low calorie snacks' },
+  { key: 'mealIdeas', icon: 'lightbulbOutline' },
+  { key: 'analyzeDiet', icon: 'analyticsOutlined' },
+  { key: 'lowCalorieSnacks', icon: 'eco' },
 ];
 
 export function QuickSuggestions({ onPick }: { onPick: (message: string) => void }) {
+  const { t } = useTranslation('coach');
   return (
-    <ul className={styles.list} aria-label="Suggested questions">
-      {QUICK_SUGGESTIONS.map((suggestion) => (
-        <li key={suggestion.label}>
-          <button type="button" className={styles.chip} onClick={() => onPick(suggestion.message)}>
-            <Icon name={suggestion.icon} size={16} className={styles.icon} />
-            {suggestion.label}
+    <ul className={styles.list} aria-label={t('suggestions.label')}>
+      {QUICK_SUGGESTIONS.map(({ key, icon }) => (
+        <li key={key}>
+          <button
+            type="button"
+            className={styles.chip}
+            onClick={() => onPick(t(`suggestions.${key}.message`))}
+          >
+            <Icon name={icon} size={16} className={styles.icon} />
+            {t(`suggestions.${key}.label`)}
           </button>
         </li>
       ))}

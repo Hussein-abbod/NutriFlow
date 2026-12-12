@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { useLanguageStore } from '@/lib/i18n';
 import { buildCustomFood, buildFoodResult } from '@/test/fixtures';
 import { fromFoodResult } from '../model/foodItem';
 import { ingredientFromFoodItem, toIngredientRequest } from '../model/recipe';
@@ -51,6 +52,13 @@ describe('recipeSchema', () => {
     });
     expect(messages(heavy)).toEqual([
       'The recipe is too large: keep it under 5,000 g and 10,000 kcal.',
+    ]);
+  });
+
+  it('explains a missing ingredient in Arabic', () => {
+    useLanguageStore.getState().setLanguage('ar');
+    expect(messages(form({ ingredients: [] }))).toEqual([
+      'أضف مكوّنًا واحدًا على الأقل من قاعدة بيانات الأطعمة.',
     ]);
   });
 

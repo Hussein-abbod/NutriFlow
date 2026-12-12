@@ -11,7 +11,7 @@
   background: color-mix(in srgb, var(--color-primary) 5%, var(--color-card));
   color: var(--color-primary);
   font: 700 15px/1.3 var(--font-family);
-  text-align: left;
+  text-align: start;
   cursor: pointer;
   transition:
     background var(--duration-fast) var(--ease-out),

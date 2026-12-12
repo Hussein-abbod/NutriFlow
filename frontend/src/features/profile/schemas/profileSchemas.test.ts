@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { buildUser } from '@/test/fixtures';
 import { changePasswordSchema } from './changePasswordSchema';
-import { personalInfoFromUser, personalInfoSchema } from './personalInfoSchema';
+import { personalInfoSchema, personalInfoFromUser } from './personalInfoSchema';
 
 const firstError = (result: { success: boolean; error?: { issues: { message: string }[] } }) =>
   result.error?.issues[0]?.message;

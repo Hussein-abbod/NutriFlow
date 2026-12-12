@@ -1,5 +1,8 @@
 import type { UseFormRegisterReturn } from 'react-hook-form';
+import { useTranslation } from 'react-i18next';
 import { Icon, TextField } from '@/components';
+import { useIntlLocale } from '@/lib/i18n';
+import { useFormatGrams } from '../../../hooks/useFormatGrams';
 import { lineNutrition, type RecipeLine } from '../../../model/recipe';
 import styles from './IngredientRow.module.css';
 
@@ -11,28 +14,43 @@ export interface IngredientRowProps {
   onRemove: () => void;
 }
 
-const grams = (value: number) => `${Math.round(value * 10) / 10} g`;
-
 /** One ingredient of a recipe: its name, how much goes in and what that amount gives. */
 export function IngredientRow({ line, amountField, error, onRemove }: IngredientRowProps) {
+  const { t } = useTranslation(['addFood', 'common']);
+  const locale = useIntlLocale();
+  const grams = useFormatGrams();
   const { ingredient } = line;
   const nutrition = lineNutrition(line);
 
   return (
     <li className={styles.row}>
       <div className={styles.text}>
-        <p className={styles.name}>{ingredient.foodName}</p>
-        {ingredient.brandName && <p className={styles.brand}>{ingredient.brandName}</p>}
+        <p className={styles.name} dir="auto">
+          {ingredient.foodName}
+        </p>
+        {ingredient.brandName && (
+          <p className={styles.brand} dir="auto">
+            {ingredient.brandName}
+          </p>
+        )}
         <p className={styles.detail}>
-          <strong>{Math.round(nutrition.calories)} kcal</strong>
-          <span>P {grams(nutrition.protein)}</span>
-          <span>C {grams(nutrition.carbs)}</span>
-          <span>F {grams(nutrition.fat)}</span>
+          <strong>
+            {Math.round(nutrition.calories).toLocaleString(locale)} {t('common:units.kcal')}
+          </strong>
+          <span>
+            {t('recipe.proteinShort')} {grams(nutrition.protein)}
+          </span>
+          <span>
+            {t('recipe.carbsShort')} {grams(nutrition.carbs)}
+          </span>
+          <span>
+            {t('recipe.fatShort')} {grams(nutrition.fat)}
+          </span>
         </p>
       </div>
       <TextField
-        label="Amount"
-        aria-label={`Amount (${ingredient.unit}) of ${ingredient.foodName}`}
+        label={t('recipe.amount')}
+        aria-label={t('recipe.amountOf', { unit: ingredient.unit, name: ingredient.foodName })}
         endAdornment={
           <span className={styles.unit} aria-hidden="true">
             {ingredient.unit}
@@ -47,7 +65,7 @@ export function IngredientRow({ line, amountField, error, onRemove }: Ingredient
       <button
         type="button"
         className={styles.remove}
-        aria-label={`Remove ${ingredient.foodName}`}
+        aria-label={t('results.remove', { name: ingredient.foodName })}
         onClick={onRemove}
       >
         <Icon name="deleteOutline" size={20} />

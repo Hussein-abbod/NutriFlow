@@ -1,6 +1,8 @@
+import { useTranslation } from 'react-i18next';
 import { Icon } from '@/components';
 import { cn } from '@/lib/utils/cn';
 import { formatQuantity, quantityInGrams, quantityStep, type FoodPortion } from '../model/foodItem';
+import { unitLabel } from '../model/units';
 import { FOOD_LIMITS } from '../schemas/limits';
 import styles from './QuantityStepper.module.css';
 
@@ -33,18 +35,19 @@ export function QuantityStepper({
   size = 'compact',
   showUnit = true,
 }: QuantityStepperProps) {
+  const { t } = useTranslation('foodLog');
   const step = quantityStep(unit);
   const large = size === 'large';
   return (
     <div
       className={cn(styles.stepper, large && styles.large)}
       role="group"
-      aria-label={`Amount of ${foodName}`}
+      aria-label={t('stepper.amountOf', { food: foodName })}
     >
       <button
         type="button"
         className={styles.button}
-        aria-label={`Less ${foodName}`}
+        aria-label={t('stepper.less', { food: foodName })}
         disabled={quantity <= step}
         onClick={() => onChange(quantity - step)}
       >
@@ -52,17 +55,17 @@ export function QuantityStepper({
       </button>
       <output className={styles.value} aria-live="polite">
         {showUnit ? (
-          `${formatQuantity(quantity)} ${unit}`
+          `${formatQuantity(quantity)} ${unitLabel(unit)}`
         ) : (
           <>
-            {formatQuantity(quantity)} <span className="visually-hidden">{unit}</span>
+            {formatQuantity(quantity)} <span className="visually-hidden">{unitLabel(unit)}</span>
           </>
         )}
       </output>
       <button
         type="button"
         className={styles.button}
-        aria-label={`More ${foodName}`}
+        aria-label={t('stepper.more', { food: foodName })}
         disabled={!canIncrease(quantity + step, unit, portions)}
         onClick={() => onChange(quantity + step)}
       >

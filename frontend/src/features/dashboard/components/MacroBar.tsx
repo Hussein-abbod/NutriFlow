@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { Icon } from '@/components';
 import type { IconName } from '@/components/Icon/icons';
 import { cn } from '@/lib/utils/cn';
@@ -14,6 +15,7 @@ export interface MacroBarProps {
 
 /** `_MacroBar`: icon + label, 6px progress bar, "consumed/target g · pct%". */
 export function MacroBar({ label, macro, icon, tone }: MacroBarProps) {
+  const { t } = useTranslation('dashboard');
   const progress = ratio(macro.consumed, macro.target);
   const percent = Math.round(progress * 100);
   const consumed = Math.round(macro.consumed);
@@ -31,13 +33,11 @@ export function MacroBar({ label, macro, icon, tone }: MacroBarProps) {
         aria-valuemin={0}
         aria-valuemax={100}
         aria-valuenow={percent}
-        aria-valuetext={`${consumed} of ${target} g`}
+        aria-valuetext={t('macro.valueText', { consumed, target })}
       >
         <div className={styles.fill} style={{ width: `${percent}%` }} />
       </div>
-      <p className={styles.amount}>
-        {consumed}/{target}g · {percent}%
-      </p>
+      <p className={styles.amount}>{t('macro.amount', { consumed, target, percent })}</p>
     </div>
   );
 }

@@ -1,7 +1,8 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
+import { useTranslation } from 'react-i18next';
 import { BottomSheet, PasswordField, showSnackbar } from '@/components';
-import { PASSWORD_RULES_HINT } from '@/features/auth';
+import { usePasswordRulesHint } from '@/features/auth';
 import { ApiError } from '@/lib/api';
 import { reportFormError } from '@/lib/forms/reportFormError';
 import { useChangePassword } from '../api/useProfileMutations';
@@ -21,14 +22,17 @@ export interface ChangePasswordSheetProps {
 
 /** Change Password (Flutter only showed the dialog; this one calls PUT /users/password). */
 export function ChangePasswordSheet({ open, onClose }: ChangePasswordSheetProps) {
+  const { t } = useTranslation('profile');
   return (
-    <BottomSheet open={open} onClose={onClose} label="Change Password">
+    <BottomSheet open={open} onClose={onClose} label={t('password.title')}>
       {open && <ChangePasswordForm onDone={onClose} />}
     </BottomSheet>
   );
 }
 
 function ChangePasswordForm({ onDone }: { onDone: () => void }) {
+  const { t } = useTranslation('profile');
+  const passwordHint = usePasswordRulesHint();
   const changePassword = useChangePassword();
   const {
     register,
@@ -45,7 +49,7 @@ function ChangePasswordForm({ onDone }: { onDone: () => void }) {
       { current_password: currentPassword, new_password: newPassword },
       {
         onSuccess: () => {
-          showSnackbar('Password changed. Other devices have been signed out.');
+          showSnackbar(t('password.saved'));
           onDone();
         },
         onError: (error) => {
@@ -64,28 +68,31 @@ function ChangePasswordForm({ onDone }: { onDone: () => void }) {
 
   return (
     <SheetForm
-      title="Change Password"
+      title={t('password.title')}
       onSubmit={(event) => void save(event)}
       onCancel={onDone}
       saving={changePassword.isPending}
-      savingLabel="Changing password"
+      savingLabel={t('password.saving')}
     >
       <PasswordField
-        label="Current Password"
+        label={t('password.current')}
         autoComplete="current-password"
+        dir="ltr"
         error={errors.currentPassword?.message}
         {...register('currentPassword')}
       />
       <PasswordField
-        label="New Password"
+        label={t('password.new')}
         autoComplete="new-password"
-        helperText={PASSWORD_RULES_HINT}
+        dir="ltr"
+        helperText={passwordHint}
         error={errors.newPassword?.message}
         {...register('newPassword')}
       />
       <PasswordField
-        label="Confirm New Password"
+        label={t('password.confirm')}
         autoComplete="new-password"
+        dir="ltr"
         error={errors.confirmPassword?.message}
         {...register('confirmPassword')}
       />

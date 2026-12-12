@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { Button, Dialog } from '@/components';
 
 export interface ClearChatDialogProps {
@@ -9,28 +10,29 @@ export interface ClearChatDialogProps {
 
 /** Confirmation before "New Chat" deletes the conversation (Flutter cleared without asking). */
 export function ClearChatDialog({ open, clearing, onCancel, onConfirm }: ClearChatDialogProps) {
+  const { t } = useTranslation(['coach', 'common']);
   return (
     <Dialog
       open={open}
       onClose={clearing ? () => undefined : onCancel}
-      title="Start a new chat?"
+      title={t('clear.title')}
       actions={
         <>
           <Button variant="text" onClick={onCancel} disabled={clearing}>
-            Cancel
+            {t('common:actions.cancel')}
           </Button>
           <Button
             variant="text"
             loading={clearing}
-            loadingLabel="Clearing chat"
+            loadingLabel={t('clear.loading')}
             onClick={onConfirm}
           >
-            Clear chat
+            {t('clear.confirm')}
           </Button>
         </>
       }
     >
-      This deletes your conversation with Coach AI. Your food log and goals stay as they are.
+      {t('clear.message')}
     </Dialog>
   );
 }

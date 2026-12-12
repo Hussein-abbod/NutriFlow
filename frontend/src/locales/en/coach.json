@@ -1,0 +1,73 @@
+{
+  "header": {
+    "title": "Coach AI",
+    "subtitle": "Your personal nutrition advisor",
+    "newChat": "New Chat"
+  },
+  "loading": "Loading conversation",
+  "conversation": "Conversation with Coach AI",
+  "speaker": {
+    "user": "You:",
+    "coach": "Coach AI:"
+  },
+  "typing": "Coach AI is typing…",
+  "empty": {
+    "title": "Say hi to your Coach AI!",
+    "message": "Ask anything about nutrition"
+  },
+  "suggestions": {
+    "label": "Suggested questions",
+    "mealIdeas": {
+      "label": "Meal ideas",
+      "message": "Give me healthy meal ideas for today"
+    },
+    "analyzeDiet": {
+      "label": "Analyze my diet",
+      "message": "Analyze my diet from this week"
+    },
+    "lowCalorieSnacks": {
+      "label": "Low calorie snacks",
+      "message": "Suggest some low calorie snacks"
+    }
+  },
+  "composer": {
+    "label": "Message Coach AI",
+    "placeholder": "Ask about nutrition, meals, goals...",
+    "send": "Send message",
+    "counter": "{{length}} / {{max}}",
+    "errors": {
+      "empty": "Type a message first.",
+      "tooLong": "Messages can be at most {{max}} characters."
+    }
+  },
+  "clear": {
+    "title": "Start a new chat?",
+    "message": "This deletes your conversation with Coach AI. Your food log and goals stay as they are.",
+    "confirm": "Clear chat",
+    "loading": "Clearing chat"
+  },
+  "draft": {
+    "label": "Food to add",
+    "found": "Found food",
+    "addingTo": "Adding to",
+    "chooseMeal": "Choose meal",
+    "pickMeal": "Pick the meal to add this food to.",
+    "empty": "No food left to add. Tell me what you ate to start again.",
+    "remove": "Remove {{name}}",
+    "unitFor": "Unit for {{name}}",
+    "macros": "Macros",
+    "short": {
+      "protein": "P",
+      "carbs": "C",
+      "fat": "F"
+    },
+    "add_one": "Add {{count}} item",
+    "add_other": "Add {{count}} items",
+    "adding": "Adding food"
+  },
+  "logged": {
+    "addedTo": "Added to {{meal}}",
+    "addedWithCalories": "Added to {{meal}} · {{calories}} kcal",
+    "viewLog": "View log"
+  }
+}

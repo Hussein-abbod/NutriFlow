@@ -8,7 +8,7 @@
 .field {
   flex: 1;
   min-width: 0;
-  margin-right: 2px;
+  margin-inline-end: 2px;
 }
 
 .clear {

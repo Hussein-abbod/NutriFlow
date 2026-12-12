@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { useCountUp } from '@/hooks/useCountUp';
 import { useTweenedValue } from '@/hooks/useTweenedValue';
 import { percentOf, progressOf, type NutrientSummary } from '../../model/nutrients';
@@ -23,11 +24,14 @@ export interface MacroDialProps {
 
 /** A small ring for one macro; pressing it shows that macro in the big ring. */
 export function MacroDial({ nutrient, selected, onSelect }: MacroDialProps) {
+  const { t } = useTranslation(['foodLog', 'common']);
   const progress = useTweenedValue(progressOf(nutrient), GAUGE_ANIMATION_MS);
   const eaten = useCountUp(nutrient.eaten, GAUGE_ANIMATION_MS);
   const end = angleAt(progress);
   const knob = polarPoint(CENTER, CENTER, RADIUS, end);
   const target = Math.round(nutrient.target);
+  const name = t(`common:nutrients.${nutrient.key}`);
+  const unit = t(`common:units.${nutrient.unit}`);
 
   return (
     <button
@@ -36,7 +40,12 @@ export function MacroDial({ nutrient, selected, onSelect }: MacroDialProps) {
       data-nutrient={nutrient.key}
       data-over={nutrient.eaten > nutrient.target || undefined}
       aria-pressed={selected}
-      aria-label={`${nutrient.label}: ${Math.round(nutrient.eaten)} of ${target} g`}
+      aria-label={t('gauge.dialLabel', {
+        nutrient: name,
+        eaten: Math.round(nutrient.eaten),
+        target,
+        unit,
+      })}
       onClick={onSelect}
     >
       <svg className={styles.graphic} viewBox="0 0 64 64" aria-hidden="true">
@@ -46,12 +55,15 @@ export function MacroDial({ nutrient, selected, onSelect }: MacroDialProps) {
       </svg>
       <span className={styles.text}>
         <span className={styles.heading}>
-          <span className={styles.name}>{nutrient.label}</span>
+          <span className={styles.name}>{name}</span>
           <span className={styles.percent}>{percentOf(nutrient)}%</span>
         </span>
         <span className={styles.amount}>
           {eaten}
-          <span className={styles.goal}> / {target} g</span>
+          <span className={styles.goal}>
+            {' '}
+            / {target} {unit}
+          </span>
         </span>
       </span>
     </button>

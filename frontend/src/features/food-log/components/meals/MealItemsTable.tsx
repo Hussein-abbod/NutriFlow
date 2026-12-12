@@ -1,14 +1,16 @@
+import { useTranslation } from 'react-i18next';
 import { Icon } from '@/components';
 import { cn } from '@/lib/utils/cn';
 import type { FoodLogItemDto } from '@/types/api';
 import { formatQuantity } from '../../model/foodItem';
 import { formatGrams, type MealTotals } from '../../model/mealTotals';
+import { unitLabel } from '../../model/units';
 import styles from './MealItemsTable.module.css';
 
 const MACROS = [
-  { key: 'protein', letter: 'P', name: 'Protein', className: styles.protein },
-  { key: 'carbs', letter: 'C', name: 'Carbs', className: styles.carbs },
-  { key: 'fat', letter: 'F', name: 'Fat', className: styles.fat },
+  { key: 'protein', className: styles.protein },
+  { key: 'carbs', className: styles.carbs },
+  { key: 'fat', className: styles.fat },
 ] as const;
 
 export interface MealItemsTableProps {
@@ -23,7 +25,7 @@ export interface MealItemsTableProps {
 /** "0.3 large", "1.5 cup", "200 g" (never rounded to "0 large"). */
 function portionOf(item: FoodLogItemDto): string {
   const amount = item.quantity === null ? '' : formatQuantity(item.quantity);
-  return `${amount} ${item.unit ?? ''}`.trim();
+  return `${amount} ${item.unit ? unitLabel(item.unit) : ''}`.trim();
 }
 
 /**
@@ -37,10 +39,11 @@ export function MealItemsTable({
   onEdit,
   onRemove,
 }: MealItemsTableProps) {
+  const { t } = useTranslation(['foodLog', 'common']);
   return (
     <div className={styles.frame}>
       <table className={styles.table}>
-        <caption className="visually-hidden">{mealLabel} foods</caption>
+        <caption className="visually-hidden">{t('meal.foodsCaption', { meal: mealLabel })}</caption>
         <colgroup>
           <col />
           {MACROS.map((macro) => (
@@ -52,19 +55,24 @@ export function MealItemsTable({
         <thead>
           <tr>
             <th scope="col" className={styles.food}>
-              Food
+              {t('meal.food')}
             </th>
             {MACROS.map((macro) => (
               <th key={macro.key} scope="col" className={cn(styles.number, macro.className)}>
-                <span aria-hidden="true">{macro.letter}</span>
-                <span className="visually-hidden">{macro.name} (g)</span>
+                <span aria-hidden="true">{t(`macroLetters.${macro.key}`)}</span>
+                <span className="visually-hidden">
+                  {t('amount.withUnit', {
+                    nutrient: t(`common:nutrients.${macro.key}`),
+                    unit: t('common:units.g'),
+                  })}
+                </span>
               </th>
             ))}
             <th scope="col" className={styles.number}>
-              kcal
+              {t('common:units.kcal')}
             </th>
             <th scope="col">
-              <span className="visually-hidden">Remove</span>
+              <span className="visually-hidden">{t('common:actions.remove')}</span>
             </th>
           </tr>
         </thead>
@@ -77,10 +85,14 @@ export function MealItemsTable({
                   <button
                     type="button"
                     className={styles.edit}
-                    aria-label={`Edit ${item.food_name}${portion ? `: ${portion}` : ''}`}
+                    aria-label={
+                      portion
+                        ? t('meal.editItemPortion', { name: item.food_name, portion })
+                        : t('meal.editItem', { name: item.food_name })
+                    }
                     onClick={() => onEdit(item)}
                   >
-                    <span className={styles.name} title={item.food_name}>
+                    <span className={styles.name} title={item.food_name} dir="auto">
                       {item.food_name}
                     </span>
                     <span className={styles.portion}>
@@ -99,7 +111,7 @@ export function MealItemsTable({
                   <button
                     type="button"
                     className={styles.remove}
-                    aria-label={`Remove ${item.food_name}`}
+                    aria-label={t('meal.removeItem', { name: item.food_name })}
                     onClick={() => onRemove(item)}
                   >
                     <Icon name="close" size={16} />
@@ -112,7 +124,7 @@ export function MealItemsTable({
         <tfoot>
           <tr>
             <th scope="row" className={styles.food}>
-              Total
+              {t('meal.total')}
             </th>
             {MACROS.map((macro) => (
               <td key={macro.key} className={cn(styles.number, macro.className)}>

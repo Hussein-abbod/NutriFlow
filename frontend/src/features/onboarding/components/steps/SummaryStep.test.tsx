@@ -20,7 +20,7 @@ describe('SummaryStep', () => {
       stepFormId(STEP.summary),
     );
     expect(screen.getByRole('heading', { name: 'Your Plan is Ready!' })).toBeInTheDocument();
-    expect(screen.getByText('1651 kcal')).toBeInTheDocument();
+    expect(screen.getByText('1,651 kcal')).toBeInTheDocument();
     expect(screen.getByText('140 grams of protein')).toBeInTheDocument();
     expect(screen.getByText('170 grams of carbs')).toBeInTheDocument();
     expect(screen.getByText('46 grams of fat')).toBeInTheDocument();

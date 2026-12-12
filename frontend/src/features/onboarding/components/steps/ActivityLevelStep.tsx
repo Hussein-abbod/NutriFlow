@@ -1,6 +1,7 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import type { CSSProperties } from 'react';
 import { useForm, type FieldErrors } from 'react-hook-form';
+import { useTranslation } from 'react-i18next';
 import { Icon, showSnackbar } from '@/components';
 import { cn } from '@/lib/utils/cn';
 import { ACTIVITY_OPTIONS, STEP, stepFormId } from '../../constants';
@@ -32,6 +33,7 @@ export function ActivityLevelStep({
   onDraftChange,
   onSubmit,
 }: ActivityLevelStepProps) {
+  const { t } = useTranslation('onboarding');
   const form = useForm<ActivityFormValues, unknown, ActivityFormOutput>({
     resolver: zodResolver(activitySchema),
     defaultValues,
@@ -46,15 +48,15 @@ export function ActivityLevelStep({
       className={stepStyles.step}
       onSubmit={handleSubmit(onSubmit, reportMissingLevel)}
       noValidate
-      aria-label="Activity level"
+      aria-label={t('activity.formLabel')}
     >
       <StepHeader
         icon="fitnessCenter"
-        title="Activity Level"
-        subtitle="How active are you on an average week?"
+        title={t('activity.title')}
+        subtitle={t('activity.subtitle')}
       />
       <fieldset className={cn(stepStyles.fieldset, stepStyles.afterHeader)}>
-        <legend className="visually-hidden">Activity level</legend>
+        <legend className="visually-hidden">{t('activity.formLabel')}</legend>
         <div className={styles.list}>
           {ACTIVITY_OPTIONS.map((option, index) => {
             const selected = selectedLevel === option.value;
@@ -81,10 +83,10 @@ export function ActivityLevelStep({
                       id={`activity-${option.value}-title`}
                       className={cn(styles.title, selected && styles.titleSelected)}
                     >
-                      {option.label}
+                      {t(option.labelKey)}
                     </span>
                     <span id={`activity-${option.value}-description`} className={styles.subtitle}>
-                      {option.description}
+                      {t(option.descriptionKey)}
                     </span>
                   </span>
                   <span className={cn(styles.radio, selected && styles.radioSelected)}>

@@ -1,8 +1,10 @@
 import type { FormEvent } from 'react';
+import { useTranslation } from 'react-i18next';
 import { GlassCard, Icon, Spinner } from '@/components';
 import { useCountUp } from '@/hooks/useCountUp';
 import type { NutritionTargetsDto } from '@/types/api';
 import { STEP, stepFormId } from '../../constants';
+import { useNumberFormat } from '../../hooks/useNumberFormat';
 import { MacroTargetCard } from '../MacroTargetCard';
 import { StepHeader } from '../StepHeader';
 import stepStyles from './Step.module.css';
@@ -17,6 +19,7 @@ export interface SummaryStepProps {
 
 /** step_summary.dart: the calculated daily targets, then "Confirm & Finish". */
 export function SummaryStep({ targets, periodWeeks, onConfirm }: SummaryStepProps) {
+  const { t } = useTranslation('onboarding');
   const onSubmit = (event: FormEvent) => {
     event.preventDefault();
     onConfirm();
@@ -27,13 +30,13 @@ export function SummaryStep({ targets, periodWeeks, onConfirm }: SummaryStepProp
       className={stepStyles.step}
       onSubmit={onSubmit}
       noValidate
-      aria-label="Your plan"
+      aria-label={t('summary.formLabel')}
     >
       {targets ? (
         <PlanSummary targets={targets} periodWeeks={periodWeeks} />
       ) : (
         <div className={styles.loading}>
-          <Spinner color="var(--color-white)" label="Loading your plan" />
+          <Spinner color="var(--color-white)" label={t('summary.loading')} />
         </div>
       )}
     </form>
@@ -47,14 +50,17 @@ function PlanSummary({
   targets: NutritionTargetsDto;
   periodWeeks: number | null;
 }) {
+  const { t } = useTranslation(['onboarding', 'common']);
+  const { whole } = useNumberFormat();
   const calories = useCountUp(targets.daily_calories, 1200);
+  const kcal = t('common:units.kcal');
   return (
     <>
       <StepHeader
         icon="celebration"
         size="large"
-        title="Your Plan is Ready!"
-        subtitle="Based on your profile and goals, here are your daily targets"
+        title={t('summary.title')}
+        subtitle={t('summary.subtitle')}
       />
 
       <GlassCard
@@ -64,25 +70,37 @@ function PlanSummary({
         blurAmount={16}
         tone="onGradient"
       >
-        <p className={styles.caloriesLabel}>Daily Calories</p>
+        <p className={styles.caloriesLabel}>{t('summary.dailyCalories')}</p>
         <p className={styles.caloriesValue}>
-          <span aria-hidden="true">{calories}</span>
-          <span className="visually-hidden">{Math.round(targets.daily_calories)} kcal</span>
+          <span aria-hidden="true">{whole(calories)}</span>
+          <span className="visually-hidden">
+            {t('measure.value', { value: whole(targets.daily_calories), unit: kcal })}
+          </span>
         </p>
         <p className={styles.caloriesUnit} aria-hidden="true">
-          kcal
+          {kcal}
         </p>
       </GlassCard>
 
       <div className={styles.macros}>
         <MacroTargetCard
-          title="Protein"
+          title={t('common:nutrients.protein')}
           grams={targets.daily_protein}
           icon="fitnessCenter"
           tone="protein"
         />
-        <MacroTargetCard title="Carbs" grams={targets.daily_carbs} icon="grain" tone="carbs" />
-        <MacroTargetCard title="Fat" grams={targets.daily_fat} icon="waterDrop" tone="fat" />
+        <MacroTargetCard
+          title={t('common:nutrients.carbs')}
+          grams={targets.daily_carbs}
+          icon="grain"
+          tone="carbs"
+        />
+        <MacroTargetCard
+          title={t('common:nutrients.fat')}
+          grams={targets.daily_fat}
+          icon="waterDrop"
+          tone="fat"
+        />
       </div>
 
       {periodWeeks !== null && (
@@ -97,8 +115,10 @@ function PlanSummary({
             <Icon name="calendarToday" size={20} />
           </span>
           <div>
-            <p className={styles.timelineLabel}>Timeline</p>
-            <p className={styles.timelineValue}>{periodWeeks} weeks to reach your goal</p>
+            <p className={styles.timelineLabel}>{t('summary.timeline')}</p>
+            <p className={styles.timelineValue}>
+              {t('summary.weeksToGoal', { count: periodWeeks })}
+            </p>
           </div>
         </GlassCard>
       )}

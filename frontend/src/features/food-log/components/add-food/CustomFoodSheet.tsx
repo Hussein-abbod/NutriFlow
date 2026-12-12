@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { BottomSheet, Button, Icon, showSnackbar } from '@/components';
 import { getErrorMessage } from '@/lib/api';
 import type { CustomFoodDto, CustomFoodRequestDto, MealType } from '@/types/api';
@@ -25,20 +26,13 @@ export interface CustomFoodSheetProps {
 
 const isRecipe = (food: CustomFoodDto | null) => (food?.ingredients.length ?? 0) > 0;
 
+/** The `customFood.*` title and subtitle of what the sheet shows. */
 function heading(food: CustomFoodDto | null, mode: CustomFoodMode, picking: boolean) {
-  if (picking) {
-    return { title: 'Add ingredients', subtitle: 'Search the food database and tap + to add.' };
-  }
+  if (picking) return { title: 'pickingTitle', subtitle: 'pickingSubtitle' } as const;
   if (mode === 'recipe') {
-    return {
-      title: food ? 'Edit recipe' : 'New food',
-      subtitle: 'Built from ingredients, saved to My Foods.',
-    };
+    return { title: food ? 'editRecipe' : 'newFood', subtitle: 'recipeSubtitle' } as const;
   }
-  return {
-    title: food ? 'Edit food' : 'New food',
-    subtitle: 'Saved to My Foods, ready to log any time.',
-  };
+  return { title: food ? 'editFood' : 'newFood', subtitle: 'valuesSubtitle' } as const;
 }
 
 /**
@@ -46,6 +40,7 @@ function heading(food: CustomFoodDto | null, mode: CustomFoodMode, picking: bool
  * with its own nutrition values or with ingredients from the food database (a recipe).
  */
 export function CustomFoodSheet({ editing, meal, onClose, onCreated }: CustomFoodSheetProps) {
+  const { t } = useTranslation(['addFood', 'common']);
   const save = useSaveCustomFood();
   const [confirmingDelete, setConfirmingDelete] = useState(false);
   const [mode, setMode] = useState<CustomFoodMode>('values');
@@ -71,7 +66,7 @@ export function CustomFoodSheet({ editing, meal, onClose, onCreated }: CustomFoo
       { foodId: food?.id ?? null, body },
       {
         onSuccess: (saved) => {
-          showSnackbar(food ? `${saved.name} updated` : `${saved.name} saved to My Foods`);
+          showSnackbar(t(food ? 'customFood.updated' : 'customFood.saved', { name: saved.name }));
           if (!food) onCreated(saved);
           close();
         },
@@ -82,16 +77,21 @@ export function CustomFoodSheet({ editing, meal, onClose, onCreated }: CustomFoo
     <BottomSheet
       open={editing !== null}
       onClose={confirmingDelete || save.isPending ? () => undefined : close}
-      label={food ? `Edit ${food.name}` : 'New food'}
+      label={food ? t('customFood.editNamed', { name: food.name }) : t('customFood.newFood')}
     >
       {shown && (
         <>
           <div className={styles.header}>
             <div>
-              <h2 className={styles.title}>{title}</h2>
-              <p className={styles.subtitle}>{subtitle}</p>
+              <h2 className={styles.title}>{t(`customFood.${title}`)}</h2>
+              <p className={styles.subtitle}>{t(`customFood.${subtitle}`)}</p>
             </div>
-            <button type="button" className={styles.close} aria-label="Close" onClick={close}>
+            <button
+              type="button"
+              className={styles.close}
+              aria-label={t('common:actions.close')}
+              onClick={close}
+            >
               <Icon name="close" />
             </button>
           </div>
@@ -142,7 +142,7 @@ export function CustomFoodSheet({ editing, meal, onClose, onCreated }: CustomFoo
               disabled={save.isPending}
               onClick={() => setConfirmingDelete(true)}
             >
-              Delete food
+              {t('customFood.delete')}
             </Button>
           )}
         </>

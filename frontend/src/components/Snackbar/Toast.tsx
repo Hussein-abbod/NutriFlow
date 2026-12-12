@@ -1,4 +1,5 @@
 import { useState, type CSSProperties } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Icon } from '../Icon/Icon';
 import type { IconName } from '../Icon/icons';
 import { cn } from '@/lib/utils/cn';
@@ -21,6 +22,7 @@ export interface ToastProps {
 
 /** One message. Hovering or focusing it pauses its countdown (and the progress bar). */
 export function Toast({ toast, leaving, onHide }: ToastProps) {
+  const { t } = useTranslation();
   const [hovered, setHovered] = useState(false);
   const [focused, setFocused] = useState(false);
   const paused = hovered || focused;
@@ -48,7 +50,12 @@ export function Toast({ toast, leaving, onHide }: ToastProps) {
         <Icon name={tone.icon} size={20} />
       </span>
       <p className={styles.message}>{toast.message}</p>
-      <button type="button" className={styles.close} onClick={onHide} aria-label="Dismiss">
+      <button
+        type="button"
+        className={styles.close}
+        onClick={onHide}
+        aria-label={t('actions.dismiss')}
+      >
         <Icon name="close" size={18} />
       </button>
       <span className={styles.progress} aria-hidden="true" />

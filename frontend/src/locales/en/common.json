@@ -1,0 +1,122 @@
+{
+  "appName": "NutriFlow",
+  "languages": {
+    "en": "English",
+    "ar": "العربية"
+  },
+  "actions": {
+    "add": "Add",
+    "back": "Back",
+    "cancel": "Cancel",
+    "close": "Close",
+    "confirm": "Confirm",
+    "continue": "Continue",
+    "delete": "Delete",
+    "dismiss": "Dismiss",
+    "done": "Done",
+    "edit": "Edit",
+    "later": "Later",
+    "next": "Next",
+    "reload": "Reload",
+    "remove": "Remove",
+    "retry": "Try again",
+    "retryShort": "Retry",
+    "save": "Save",
+    "search": "Search"
+  },
+  "status": {
+    "loading": "Loading…",
+    "saving": "Saving…"
+  },
+  "meals": {
+    "breakfast": "Breakfast",
+    "lunch": "Lunch",
+    "snack": "Snack",
+    "dinner": "Dinner"
+  },
+  "nutrients": {
+    "calories": "Calories",
+    "protein": "Protein",
+    "carbs": "Carbs",
+    "fat": "Fat",
+    "fiber": "Fiber",
+    "sugar": "Sugar",
+    "sodium": "Sodium"
+  },
+  "units": {
+    "kcal": "kcal",
+    "g": "g",
+    "mg": "mg",
+    "ml": "ml",
+    "kg": "kg",
+    "cm": "cm",
+    "l": "L",
+    "oz": "oz",
+    "lb": "lb",
+    "cup": "cup",
+    "tbsp": "tbsp",
+    "tsp": "tsp",
+    "slice": "slice",
+    "piece": "piece",
+    "serving": "serving",
+    "bowl": "bowl",
+    "egg": "egg",
+    "largeEgg": "large egg",
+    "small": "small",
+    "medium": "medium",
+    "large": "large"
+  },
+  "errors": {
+    "unknown": "Something went wrong. Please try again.",
+    "network": "Unable to reach the server. Check your connection and try again.",
+    "unavailable": "The server is temporarily unavailable. Please try again.",
+    "timeout": "The server took too long to respond. Please try again.",
+    "invalidResponse": "Unexpected response from the server."
+  },
+  "a11y": {
+    "loading": "Loading",
+    "mainNav": "Main",
+    "showValue": "Show {{label}}",
+    "hideValue": "Hide {{label}}"
+  },
+  "nav": {
+    "foodLog": "Food Log",
+    "dashboard": "Dashboard",
+    "coach": "AI Coach",
+    "profile": "Profile"
+  },
+  "connection": {
+    "offlineBanner": "You're offline. Changes can't be saved until you reconnect.",
+    "offlineTitle": "You're offline",
+    "offlineMessage": "NutriFlow needs an internet connection to load your meals and goals. We’ll try again as soon as you’re back online.",
+    "unreachableTitle": "Can't reach NutriFlow",
+    "unreachableMessage": "Our server isn't answering right now. Your data is safe; please try again in a moment."
+  },
+  "routeError": {
+    "chunkTitle": "This screen couldn't load",
+    "chunkMessage": "Check your connection, then reload. If NutriFlow was just updated, reloading gets the new version.",
+    "title": "Something went wrong",
+    "message": "Sorry, NutriFlow ran into a problem. Reloading usually fixes it; your data is safe."
+  },
+  "update": {
+    "ready": "A new version of NutriFlow is ready."
+  },
+  "notifications": {
+    "breakfast": {
+      "title": "Good Morning!",
+      "body": "Don't forget to log your breakfast today to stay on track!"
+    },
+    "lunch": {
+      "title": "Checking in",
+      "body": "Have you logged your meals yet? Keeping track helps you hit your goals."
+    },
+    "dinner": {
+      "title": "Daily Wrap-up",
+      "body": "Time to log your dinner and check your daily progress!"
+    },
+    "targetReached": {
+      "title": "Target Reached!",
+      "body": "Great job! You've reached your daily calorie target."
+    }
+  }
+}

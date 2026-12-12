@@ -1,7 +1,9 @@
 import { z } from 'zod';
+import { translated } from '@/lib/i18n';
 import { isIsoDay } from '../model/dates';
 import { quantityInGrams, type FoodPortion } from '../model/foodItem';
 import { MEAL_TYPES } from '../model/meals';
+import { limitError } from './foodFields';
 import { FOOD_LIMITS, IMAGE_LIMITS } from './limits';
 
 /** Add Food, Search tab: the text box above the results. */
@@ -9,8 +11,10 @@ export const textSearchSchema = z.object({
   query: z
     .string()
     .trim()
-    .min(1, 'Type a food to search for.')
-    .max(FOOD_LIMITS.textQueryMax, `Keep it under ${FOOD_LIMITS.textQueryMax} characters.`),
+    .min(1, translated('foodLog:errors.searchRequired'))
+    .max(FOOD_LIMITS.textQueryMax, {
+      error: limitError('foodLog:errors.searchTooLong', { max: FOOD_LIMITS.textQueryMax }),
+    }),
 });
 export type TextSearchForm = z.input<typeof textSearchSchema>;
 
@@ -19,36 +23,37 @@ export const barcodeSchema = z.object({
   barcode: z
     .string()
     .transform((value) => value.replace(/[\s-]/g, ''))
-    .pipe(
-      z.string().regex(FOOD_LIMITS.barcodePattern, 'Enter the 8 to 14 digits under the barcode.'),
-    ),
+    .pipe(z.string().regex(FOOD_LIMITS.barcodePattern, translated('foodLog:errors.barcode'))),
 });
 export type BarcodeForm = z.input<typeof barcodeSchema>;
 
-const QUANTITY_MESSAGE = `Enter an amount from ${FOOD_LIMITS.quantityMin} to ${FOOD_LIMITS.quantityMax}.`;
+const QUANTITY_MESSAGE = {
+  error: limitError('foodLog:errors.quantity', {
+    min: FOOD_LIMITS.quantityMin,
+    max: FOOD_LIMITS.quantityMax,
+  }),
+};
 
 /** Edit sheet: quantity + unit (one of the units offered for the food). */
 export function portionSchema(units: readonly string[], portions?: readonly FoodPortion[]) {
   return z
     .object({
-      quantity: z
-        .string()
-        .trim()
-        .min(1, QUANTITY_MESSAGE)
-        .pipe(
-          z.coerce
-            .number<string>({ error: QUANTITY_MESSAGE })
-            // Portions are stored with 2 decimals, so anything below 0.01 would become 0.
-            .min(FOOD_LIMITS.quantityMin, QUANTITY_MESSAGE)
-            .max(FOOD_LIMITS.quantityMax, QUANTITY_MESSAGE),
-        ),
-      unit: z.string().refine((unit) => units.includes(unit), 'Choose a unit from the list.'),
+      quantity: z.string().trim().min(1, QUANTITY_MESSAGE).pipe(
+        z.coerce
+          .number<string>(QUANTITY_MESSAGE)
+          // Portions are stored with 2 decimals, so anything below 0.01 would become 0.
+          .min(FOOD_LIMITS.quantityMin, QUANTITY_MESSAGE)
+          .max(FOOD_LIMITS.quantityMax, QUANTITY_MESSAGE),
+      ),
+      unit: z.string().refine((unit) => units.includes(unit), translated('foodLog:errors.unit')),
     })
     .refine(
       ({ quantity, unit }) =>
         quantityInGrams(quantity, unit, portions) <= FOOD_LIMITS.portionGramsMax,
       {
-        message: `That portion is too large (max ${FOOD_LIMITS.portionGramsMax / 1000} kg).`,
+        error: limitError('foodLog:errors.portionTooLarge', {
+          max: FOOD_LIMITS.portionGramsMax / 1000,
+        }),
         path: ['quantity'],
       },
     );
@@ -60,13 +65,12 @@ const acceptedTypes: readonly string[] = IMAGE_LIMITS.acceptedTypes;
 
 /** A photo picked from the camera or the gallery, checked before it is read. */
 export const imageFileSchema = z
-  .instanceof(File, { message: 'Choose a photo of your meal.' })
-  .refine((file) => acceptedTypes.includes(file.type), 'Choose a JPEG, PNG or WebP image.')
-  .refine((file) => file.size > 0, 'This file is empty.')
-  .refine(
-    (file) => file.size <= IMAGE_LIMITS.maxSourceBytes,
-    `This photo is too large (max ${MAX_SOURCE_MB} MB).`,
-  );
+  .instanceof(File, translated('foodLog:errors.photoRequired'))
+  .refine((file) => acceptedTypes.includes(file.type), translated('foodLog:errors.photoType'))
+  .refine((file) => file.size > 0, translated('foodLog:errors.fileEmpty'))
+  .refine((file) => file.size <= IMAGE_LIMITS.maxSourceBytes, {
+    error: limitError('foodLog:errors.photoTooLarge', { max: MAX_SOURCE_MB }),
+  });
 
 /** `?meal=…&date=…` of the add-food pages (anything else sends the user back to the log). */
 export const addFoodParamsSchema = z.object({

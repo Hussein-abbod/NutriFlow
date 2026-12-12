@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { ErrorState, Spinner } from '@/components';
 import { getErrorMessage } from '@/lib/api';
 import { ChatEmptyState } from '../components/ChatEmptyState';
@@ -12,6 +13,7 @@ import styles from './CoachPage.module.css';
 
 /** screens/tabs/coach_ai_tab.dart */
 export function CoachPage() {
+  const { t } = useTranslation('coach');
   const { history, messages, typing, send, clear, clearing } = useCoachConversation();
   const [confirmingClear, setConfirmingClear] = useState(false);
   const empty = messages.length === 0 && !typing;
@@ -29,7 +31,7 @@ export function CoachPage() {
       <div className={styles.conversation}>
         {history.isPending && !typing ? (
           <div className={styles.status}>
-            <Spinner label="Loading conversation" />
+            <Spinner label={t('loading')} />
           </div>
         ) : history.isError && messages.length === 0 ? (
           <div className={styles.status}>

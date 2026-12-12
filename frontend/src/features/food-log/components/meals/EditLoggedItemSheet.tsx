@@ -1,4 +1,5 @@
 import { useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
 import { showSnackbar } from '@/components';
 import { getErrorMessage } from '@/lib/api';
 import type { FoodLogItemDto } from '@/types/api';
@@ -15,6 +16,7 @@ export interface EditLoggedItemSheetProps {
 
 /** Change the amount or unit of a food already in the log (the same sheet as on Confirm). */
 export function EditLoggedItemSheet({ item, onClose }: EditLoggedItemSheetProps) {
+  const { t } = useTranslation('foodLog');
   const updateItem = useUpdateFoodItem();
   const editable = useMemo(() => (item ? fromLoggedItem(item) : null), [item]);
 
@@ -27,7 +29,7 @@ export function EditLoggedItemSheet({ item, onClose }: EditLoggedItemSheetProps)
         updateItem.mutate(
           { itemId: item.id, amount: itemAmount(updated) },
           {
-            onSuccess: () => showSnackbar(`${item.food_name} updated`),
+            onSuccess: () => showSnackbar(t('meal.updated', { name: item.food_name })),
             onError: (error) => showSnackbar(getErrorMessage(error), 'error'),
           },
         );

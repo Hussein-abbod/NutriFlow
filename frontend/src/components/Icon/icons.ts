@@ -165,3 +165,11 @@ export const iconPaths = {
 } as const;
 
 export type IconName = keyof typeof iconPaths;
+
+/** Icons that point along the reading direction: mirrored in right-to-left languages. */
+export const DIRECTIONAL_ICONS: ReadonlySet<IconName> = new Set<IconName>([
+  'arrowBack',
+  'arrowBackIos',
+  'arrowForwardIos',
+  'sendRounded',
+]);

@@ -1,3 +1,4 @@
+import { currentLanguage } from '@/lib/i18n';
 import { ApiError } from './ApiError';
 import { tokenStore } from './tokenStore';
 import type { TokenResponseDto } from '@/types/api';
@@ -47,7 +48,12 @@ export function createApiClient(config: ApiClientConfig) {
   let refreshInFlight: Promise<RefreshOutcome> | null = null;
 
   async function send(path: string, options: RequestOptions, token: string | null) {
-    const headers: Record<string, string> = { Accept: 'application/json', ...config.headers };
+    const headers: Record<string, string> = {
+      Accept: 'application/json',
+      // The backend answers (errors, coach, meal advice) in the user's language.
+      'Accept-Language': currentLanguage(),
+      ...config.headers,
+    };
     if (options.body !== undefined) headers['Content-Type'] = 'application/json';
     if (token) headers.Authorization = `Bearer ${token}`;
 

@@ -1,22 +1,29 @@
 import { useRef, type KeyboardEvent } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Icon } from '@/components';
 import type { IconName } from '@/components/Icon/icons';
+import { directionOf, useLanguageStore } from '@/lib/i18n';
 import type { FoodSource } from '../../store/textSearchSession';
 import { foodSourcePanelId, foodSourceTabId } from './foodSourceIds';
 import styles from './FoodSourceTabs.module.css';
 
-const SOURCES: readonly { value: FoodSource; label: string; icon: IconName }[] = [
-  { value: 'search', label: 'Search', icon: 'search' },
-  { value: 'recent', label: 'Recent', icon: 'history' },
-  { value: 'mine', label: 'My Foods', icon: 'bookmarkBorder' },
+const SOURCES: readonly { value: FoodSource; icon: IconName }[] = [
+  { value: 'search', icon: 'search' },
+  { value: 'recent', icon: 'history' },
+  { value: 'mine', icon: 'bookmarkBorder' },
 ];
 
-/** The tab a key moves to (wrapping around), or null for any other key. */
-function nextTabIndex(key: string, current: number, count: number): number | null {
+/**
+ * The tab a key moves to (wrapping around), or null for any other key. The arrows follow the
+ * screen: in right-to-left layouts the next tab is on the left.
+ */
+function nextTabIndex(key: string, current: number, count: number, rtl: boolean): number | null {
+  const forward = rtl ? 'ArrowLeft' : 'ArrowRight';
+  const backward = rtl ? 'ArrowRight' : 'ArrowLeft';
   switch (key) {
-    case 'ArrowRight':
+    case forward:
       return (current + 1) % count;
-    case 'ArrowLeft':
+    case backward:
       return (current - 1 + count) % count;
     case 'Home':
       return 0;
@@ -36,11 +43,13 @@ export interface FoodSourceTabsProps {
 
 /** Search | Recent | My Foods: a segmented tab bar (arrow keys, Home and End move between tabs). */
 export function FoodSourceTabs({ value, onChange, idPrefix }: FoodSourceTabsProps) {
+  const { t } = useTranslation('addFood');
+  const rtl = directionOf(useLanguageStore((state) => state.language)) === 'rtl';
   const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
 
   const onKeyDown = (event: KeyboardEvent<HTMLButtonElement>) => {
     const current = SOURCES.findIndex((source) => source.value === value);
-    const next = nextTabIndex(event.key, current, SOURCES.length);
+    const next = nextTabIndex(event.key, current, SOURCES.length, rtl);
     const target = next === null ? undefined : SOURCES[next];
     if (next === null || !target) return;
     event.preventDefault();
@@ -49,7 +58,7 @@ export function FoodSourceTabs({ value, onChange, idPrefix }: FoodSourceTabsProp
   };
 
   return (
-    <div className={styles.tabs} role="tablist" aria-label="Find food in">
+    <div className={styles.tabs} role="tablist" aria-label={t('sources.label')}>
       {SOURCES.map((source, index) => {
         const selected = source.value === value;
         return (
@@ -69,7 +78,7 @@ export function FoodSourceTabs({ value, onChange, idPrefix }: FoodSourceTabsProp
             onKeyDown={onKeyDown}
           >
             <Icon name={source.icon} size={18} />
-            {source.label}
+            {t(`sources.${source.value}`)}
           </button>
         );
       })}

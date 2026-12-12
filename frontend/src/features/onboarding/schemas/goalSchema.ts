@@ -1,7 +1,8 @@
 import { z } from 'zod';
+import { numberField } from '@/lib/forms/numberField';
+import { currentLanguage, i18n, intlLocaleOf, translated } from '@/lib/i18n';
 import type { GoalType } from '@/types/api';
 import { GOAL_PERIOD_RANGE_WEEKS, WEIGHT_RANGE_KG } from './limits';
-import { numberField } from '@/lib/forms/numberField';
 
 const GOAL_TYPES = [
   'lose_weight',
@@ -9,14 +10,18 @@ const GOAL_TYPES = [
   'gain_weight',
 ] as const satisfies readonly GoalType[];
 
-const goalType = z.enum(GOAL_TYPES, { error: 'Please select a goal' });
+const goalType = z.enum(GOAL_TYPES, translated('onboarding:errors.goalRequired'));
 
-const TARGET_MESSAGE = `Enter a target weight between ${WEIGHT_RANGE_KG.min} and ${WEIGHT_RANGE_KG.max} kg`;
-const PERIOD_MESSAGE = `Choose between ${GOAL_PERIOD_RANGE_WEEKS.min} and ${GOAL_PERIOD_RANGE_WEEKS.max} weeks`;
+const PERIOD_MESSAGE = translated('onboarding:errors.periodRange', { ...GOAL_PERIOD_RANGE_WEEKS });
 
-const targetWeight = numberField({ ...WEIGHT_RANGE_KG, message: TARGET_MESSAGE });
+const targetWeight = numberField({
+  ...WEIGHT_RANGE_KG,
+  messageKey: 'onboarding:errors.targetRange',
+});
 
-export const formatKg = (kg: number) => `${Number(kg.toFixed(1))} kg`;
+/** 70 → "70", 62.45 → "62.5", in the current language's number format. */
+const formatWeight = (kg: number) =>
+  new Intl.NumberFormat(intlLocaleOf(currentLanguage()), { maximumFractionDigits: 1 }).format(kg);
 
 export interface GoalChoice {
   goalType: GoalType;
@@ -35,7 +40,7 @@ export function createGoalSchema(currentWeightKg: number) {
       goalType: goalType.nullable().pipe(goalType),
       targetWeightKg: z.string(),
       periodWeeks: z
-        .number({ error: PERIOD_MESSAGE })
+        .number(PERIOD_MESSAGE)
         .int(PERIOD_MESSAGE)
         .min(GOAL_PERIOD_RANGE_WEEKS.min, PERIOD_MESSAGE)
         .max(GOAL_PERIOD_RANGE_WEEKS.max, PERIOD_MESSAGE),
@@ -46,7 +51,8 @@ export function createGoalSchema(currentWeightKg: number) {
       }
       const target = targetWeight.safeParse(values.targetWeightKg);
       if (!target.success) {
-        ctx.addIssue({ code: 'custom', path: ['targetWeightKg'], message: TARGET_MESSAGE });
+        const message = i18n.t('onboarding:errors.targetRange', { ...WEIGHT_RANGE_KG });
+        ctx.addIssue({ code: 'custom', path: ['targetWeightKg'], message });
         return z.NEVER;
       }
       const losing = values.goalType === 'lose_weight';
@@ -54,11 +60,13 @@ export function createGoalSchema(currentWeightKg: number) {
         ? target.data >= currentWeightKg
         : target.data <= currentWeightKg;
       if (wrongDirection) {
-        const side = losing ? 'below' : 'above';
+        const messageKey = losing
+          ? 'onboarding:errors.targetBelow'
+          : 'onboarding:errors.targetAbove';
         ctx.addIssue({
           code: 'custom',
           path: ['targetWeightKg'],
-          message: `Must be ${side} your current weight (${formatKg(currentWeightKg)})`,
+          message: i18n.t(messageKey, { weight: formatWeight(currentWeightKg) }),
         });
         return z.NEVER;
       }

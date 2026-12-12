@@ -1,4 +1,5 @@
 import { useId } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Button, TextField } from '@/components';
 import type { CustomFoodDto, MealType } from '@/types/api';
 import { useRecipeForm } from '../../../hooks/useRecipeForm';
@@ -37,6 +38,7 @@ export function RecipeForm({
   serverError,
   onSubmit,
 }: RecipeFormProps) {
+  const { t } = useTranslation(['addFood', 'common']);
   const { form, ingredients, lines, totals, isAdded, toggle } = useRecipeForm(food);
   const { errors } = form.formState;
   const headingId = useId();
@@ -62,8 +64,8 @@ export function RecipeForm({
       onSubmit={(event) => void form.handleSubmit(onSubmit)(event)}
     >
       <TextField
-        label="Recipe name"
-        helperText="For example: Chicken pasta"
+        label={t('recipe.name')}
+        helperText={t('recipe.nameHelper')}
         autoComplete="off"
         maxLength={CUSTOM_FOOD_LIMITS.nameMax}
         error={errors.name?.message}
@@ -73,13 +75,13 @@ export function RecipeForm({
       <section className={styles.section} aria-labelledby={headingId}>
         <div className={styles.sectionHeader}>
           <h3 id={headingId} className={styles.heading}>
-            Ingredients
+            {t('recipe.ingredients')}
           </h3>
           {lines.length > 0 && <span className={styles.count}>{lines.length}</span>}
         </div>
 
         {ingredients.fields.length > 0 ? (
-          <ul className={styles.ingredients} aria-label="Ingredients">
+          <ul className={styles.ingredients} aria-label={t('recipe.ingredients')}>
             {ingredients.fields.map((field, index) => {
               const line = lines[index];
               if (!line) return null;
@@ -95,10 +97,7 @@ export function RecipeForm({
             })}
           </ul>
         ) : (
-          <p className={styles.empty}>
-            Add what goes in from the food database, like 200 g chicken breast and 100 g tomato. The
-            nutrition is added up for you.
-          </p>
+          <p className={styles.empty}>{t('recipe.empty')}</p>
         )}
 
         {ingredientsError && (
@@ -108,7 +107,7 @@ export function RecipeForm({
         )}
 
         <AddTileButton onClick={() => onPickingChange(true)}>
-          {lines.length === 0 ? 'Add ingredient' : 'Add more ingredients'}
+          {t(lines.length === 0 ? 'recipe.addFirst' : 'recipe.addMore')}
         </AddTileButton>
       </section>
 
@@ -122,9 +121,9 @@ export function RecipeForm({
         fullWidth
         className={styles.save}
         loading={saving}
-        loadingLabel="Saving"
+        loadingLabel={t('common:status.saving')}
       >
-        {food ? 'Save changes' : 'Save recipe'}
+        {t(food ? 'customFood.saveChanges' : 'recipe.save')}
       </Button>
     </form>
   );

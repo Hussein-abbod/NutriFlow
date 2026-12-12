@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { Spinner } from '@/components';
 import { LogoBadge } from '../components/LogoBadge';
 import { SPLASH_MIN_DURATION_MS, useSessionBootstrap } from '../hooks/useSessionBootstrap';
@@ -9,6 +10,7 @@ export interface SplashPageProps {
 
 /** splash_screen.dart: animated logo + title while the session is restored. */
 export function SplashPage({ minDurationMs = SPLASH_MIN_DURATION_MS }: SplashPageProps) {
+  const { t } = useTranslation(['auth', 'common']);
   useSessionBootstrap(minDurationMs);
 
   return (
@@ -19,8 +21,8 @@ export function SplashPage({ minDurationMs = SPLASH_MIN_DURATION_MS }: SplashPag
       </div>
 
       <div className={styles.titleGroup}>
-        <h1 className={styles.appName}>NutriFlow</h1>
-        <p className={styles.tagline}>Smart Nutrition Tracking</p>
+        <h1 className={styles.appName}>{t('common:appName')}</h1>
+        <p className={styles.tagline}>{t('splash.tagline')}</p>
       </div>
 
       <div className={styles.loader}>
@@ -28,7 +30,7 @@ export function SplashPage({ minDurationMs = SPLASH_MIN_DURATION_MS }: SplashPag
           size={32}
           strokeWidth={2.5}
           color="rgb(255 255 255 / 0.5)"
-          label="Loading NutriFlow"
+          label={t('splash.loading')}
         />
       </div>
     </main>

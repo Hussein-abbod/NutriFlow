@@ -1,4 +1,5 @@
 import { useId, type ReactNode } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Icon } from '@/components';
 import type { FoodLogDto, FoodLogItemDto } from '@/types/api';
 import { formatGrams, mealTotals } from '../../model/mealTotals';
@@ -32,20 +33,24 @@ export function MealRow({
   onEdit,
   onRemove,
 }: MealRowProps) {
+  const { t } = useTranslation(['foodLog', 'common']);
   const nameId = useId();
   const panelId = useId();
   const items = logs.flatMap((log) => log.items);
   const totals = mealTotals(logs);
   const hasItems = items.length > 0;
   const over = totals.calories > calorieTarget;
-  const lowerLabel = meal.label.toLowerCase();
-  const itemCount = `${items.length} ${items.length === 1 ? 'item' : 'items'}`;
+  const label = t(meal.labelKey);
+  const lowerLabel = label.toLocaleLowerCase();
+  const macroSummary = (['protein', 'carbs', 'fat'] as const)
+    .map((key) => `${t(`macroLetters.${key}`)} ${formatGrams(totals[key])}`)
+    .join(' · ');
   // Open: the table has the totals. Folded: the macros fit on the line.
   const summary = !hasItems
-    ? 'Nothing logged yet'
+    ? t('meal.nothingLogged')
     : expanded
-      ? itemCount
-      : `P ${formatGrams(totals.protein)} · C ${formatGrams(totals.carbs)} · F ${formatGrams(totals.fat)}`;
+      ? t('meal.items', { count: items.length })
+      : macroSummary;
 
   const header: ReactNode = (
     <>
@@ -56,13 +61,13 @@ export function MealRow({
       />
       <span className={styles.text}>
         <span id={nameId} className={styles.name}>
-          {meal.label}
+          {label}
         </span>
         <span className={styles.summary}>{summary}</span>
       </span>
       <span className={styles.calories} data-over={over || undefined}>
         <span className={styles.eaten}>{Math.round(totals.calories)}</span> /{' '}
-        {Math.round(calorieTarget)} kcal
+        {Math.round(calorieTarget)} {t('common:units.kcal')}
       </span>
     </>
   );
@@ -91,7 +96,7 @@ export function MealRow({
           <button
             type="button"
             className={styles.quickAdd}
-            aria-label={`Log your ${lowerLabel}`}
+            aria-label={t('meal.logYour', { meal: lowerLabel })}
             onClick={onAdd}
           >
             <Icon name="add" size={22} />
@@ -102,7 +107,7 @@ export function MealRow({
       {hasItems && expanded && (
         <div id={panelId} className={styles.panel}>
           <MealItemsTable
-            mealLabel={meal.label}
+            mealLabel={label}
             items={items}
             totals={totals}
             onEdit={onEdit}
@@ -110,7 +115,7 @@ export function MealRow({
           />
           <button type="button" className={styles.addFood} onClick={onAdd}>
             <Icon name="addCircle" size={18} />
-            Add food to {lowerLabel}
+            {t('meal.addFoodTo', { meal: lowerLabel })}
           </button>
         </div>
       )}

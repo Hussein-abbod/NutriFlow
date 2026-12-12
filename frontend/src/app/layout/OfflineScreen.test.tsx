@@ -2,6 +2,7 @@ import { act, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { useLanguageStore } from '@/lib/i18n';
 import { sessionHandlers } from '@/test/authHandlers';
 import { buildUser, TEST_API } from '@/test/fixtures';
 import { foodLogHandlers } from '@/test/foodLogHandlers';
@@ -30,6 +31,17 @@ describe('offline handling', () => {
     expect(await screen.findByRole('heading', { name: "You're offline" })).toBeVisible();
     expect(router.state.location.pathname).toBe('/food-log');
     expect(screen.queryByRole('heading', { name: 'Welcome Back' })).not.toBeInTheDocument();
+  });
+
+  it('speaks Arabic, right to left', async () => {
+    useLanguageStore.getState().setLanguage('ar');
+    vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(false);
+    networkDown();
+    renderApp('/food-log');
+
+    expect(await screen.findByRole('heading', { name: 'أنت غير متصل' })).toBeVisible();
+    expect(screen.getByRole('button', { name: 'حاول مرة أخرى' })).toBeVisible();
+    expect(document.documentElement).toHaveAttribute('dir', 'rtl');
   });
 
   it('tries again by itself when the connection comes back', async () => {

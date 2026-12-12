@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { Button, Icon, Spinner, TextField } from '@/components';
 import { getErrorMessage } from '@/lib/api';
 import type { MealType } from '@/types/api';
@@ -26,6 +27,7 @@ export function IngredientPicker({
   onToggle,
   onDone,
 }: IngredientPickerProps) {
+  const { t } = useTranslation(['addFood', 'common']);
   const { form, search, hasSearched, lastQuery, submit, retry, clear } = useIngredientSearch(meal);
   const query = form.watch('query');
 
@@ -38,7 +40,8 @@ export function IngredientPicker({
         onSubmit={(event) => void submit(event)}
       >
         <TextField
-          label="Search ingredient"
+          label={t('ingredientPicker.field')}
+          dir="auto"
           icon="search"
           className={styles.field}
           autoComplete="off"
@@ -50,7 +53,7 @@ export function IngredientPicker({
               <button
                 type="button"
                 className={styles.clear}
-                aria-label="Clear search"
+                aria-label={t('search.clear')}
                 onClick={clear}
               >
                 <Icon name="close" size={20} />
@@ -62,7 +65,7 @@ export function IngredientPicker({
         <button
           type="submit"
           className={styles.search}
-          aria-label="Search"
+          aria-label={t('common:actions.search')}
           disabled={search.isFetching}
         >
           <Icon name="search" />
@@ -70,7 +73,7 @@ export function IngredientPicker({
       </form>
 
       <div className={styles.results} aria-live="polite">
-        {search.isFetching && <Spinner size={32} label="Searching" />}
+        {search.isFetching && <Spinner size={32} label={t('search.searching')} />}
         {!search.isFetching && search.isError && (
           <ErrorBanner
             className={styles.error}
@@ -80,7 +83,7 @@ export function IngredientPicker({
         )}
         {!search.isFetching && search.isSuccess && search.data.length > 0 && (
           <SearchResultsList
-            label="Ingredient results"
+            label={t('ingredientPicker.results')}
             className={styles.list}
             results={search.data}
             isSelected={isAdded}
@@ -88,17 +91,13 @@ export function IngredientPicker({
           />
         )}
         {!search.isFetching && search.isSuccess && search.data.length === 0 && (
-          <p className={styles.status}>No foods found for “{lastQuery}”. Try another name.</p>
+          <p className={styles.status}>{t('ingredientPicker.noResults', { query: lastQuery })}</p>
         )}
-        {!hasSearched && (
-          <p className={styles.status}>
-            Search for each thing that goes in, like “chicken breast” or “tomato”.
-          </p>
-        )}
+        {!hasSearched && <p className={styles.status}>{t('ingredientPicker.prompt')}</p>}
       </div>
 
       <Button type="button" variant="gradient" fullWidth className={styles.done} onClick={onDone}>
-        {count === 0 ? 'Back to recipe' : `Done · ${count} ingredient${count === 1 ? '' : 's'}`}
+        {count === 0 ? t('ingredientPicker.backToRecipe') : t('ingredientPicker.done', { count })}
       </Button>
     </div>
   );

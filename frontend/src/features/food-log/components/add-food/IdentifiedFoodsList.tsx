@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { Button, Icon } from '@/components';
 import { portionNutrition, type FoodItem } from '../../model/foodItem';
 import { QuantityStepper } from '../QuantityStepper';
@@ -17,23 +18,30 @@ export function IdentifiedFoodsList({
   onRemove,
   onReview,
 }: IdentifiedFoodsListProps) {
+  const { t } = useTranslation(['addFood', 'common']);
   return (
     <div className={styles.wrapper}>
       <ul className={styles.list}>
         {items.map((item) => (
           <li key={item.key} className={styles.card}>
             <div className={styles.titleRow}>
-              <p className={styles.name}>{item.foodName}</p>
+              <p className={styles.name} dir="auto">
+                {item.foodName}
+              </p>
               <button
                 type="button"
                 className={styles.remove}
-                aria-label={`Remove ${item.foodName}`}
+                aria-label={t('results.remove', { name: item.foodName })}
                 onClick={() => onRemove(item.key)}
               >
                 <Icon name="deleteOutline" size={20} />
               </button>
             </div>
-            {item.brandName && <p className={styles.brand}>{item.brandName}</p>}
+            {item.brandName && (
+              <p className={styles.brand} dir="auto">
+                {item.brandName}
+              </p>
+            )}
             <div className={styles.portionRow}>
               <QuantityStepper
                 foodName={item.foodName}
@@ -42,7 +50,7 @@ export function IdentifiedFoodsList({
                 onChange={(quantity) => onQuantityChange(item.key, quantity)}
               />
               <span className={styles.calories}>
-                {Math.round(portionNutrition(item).calories)} kcal
+                {Math.round(portionNutrition(item).calories)} {t('common:units.kcal')}
               </span>
             </div>
           </li>
@@ -55,7 +63,7 @@ export function IdentifiedFoodsList({
         disabled={items.length === 0}
         onClick={onReview}
       >
-        Review &amp; Confirm
+        {t('selection.review')}
       </Button>
     </div>
   );

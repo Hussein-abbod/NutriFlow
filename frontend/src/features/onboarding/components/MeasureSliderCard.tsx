@@ -1,6 +1,8 @@
 import type { ChangeEvent, Ref } from 'react';
+import { useTranslation } from 'react-i18next';
 import { GlassCard } from '@/components';
 import { parseNumber } from '@/lib/forms/numberField';
+import { useNumberFormat } from '../hooks/useNumberFormat';
 import { GlassSlider } from './GlassSlider';
 import { MeasureField } from './MeasureField';
 import styles from './OnboardingCard.module.css';
@@ -35,6 +37,8 @@ export function MeasureSliderCard({
   inputRef,
   error,
 }: MeasureSliderCardProps) {
+  const { t } = useTranslation('onboarding');
+  const { oneDecimal } = useNumberFormat();
   const parsed = parseNumber(value);
   const isNumber = Number.isFinite(parsed);
   const sliderValue = clamp(isNumber ? parsed : sliderRange.min, sliderRange);
@@ -49,7 +53,9 @@ export function MeasureSliderCard({
           {label}
         </label>
         <span className={styles.readout} aria-hidden="true">
-          {isNumber ? `${parsed.toFixed(1)} ${unit}` : `– ${unit}`}
+          {isNumber
+            ? t('measure.value', { value: oneDecimal(parsed), unit })
+            : t('measure.empty', { unit })}
         </span>
       </div>
       <GlassSlider
@@ -60,8 +66,8 @@ export function MeasureSliderCard({
         value={sliderValue}
         onChange={onSlide}
         onBlur={onBlur}
-        aria-label={`${label} slider`}
-        aria-valuetext={`${sliderValue.toFixed(1)} ${unit}`}
+        aria-label={t('measure.slider', { label })}
+        aria-valuetext={t('measure.value', { value: oneDecimal(sliderValue), unit })}
       />
       <MeasureField
         ref={inputRef}

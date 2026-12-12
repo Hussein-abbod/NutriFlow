@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { Button } from '@/components';
 import { portionNutrition, type FoodItem } from '../../model/foodItem';
 import { QuantityStepper } from '../QuantityStepper';
@@ -12,12 +13,17 @@ export interface FoundFoodCardProps {
 
 /** `_FoundFoodCard`: the scanned product, its amount and kcal, Rescan / Confirm. */
 export function FoundFoodCard({ item, onQuantityChange, onRescan, onConfirm }: FoundFoodCardProps) {
+  const { t } = useTranslation(['addFood', 'common']);
   return (
     <section className={styles.card} aria-labelledby="found-food-name">
-      <h2 id="found-food-name" className={styles.name}>
+      <h2 id="found-food-name" className={styles.name} dir="auto">
         {item.foodName}
       </h2>
-      {item.brandName && <p className={styles.brand}>{item.brandName}</p>}
+      {item.brandName && (
+        <p className={styles.brand} dir="auto">
+          {item.brandName}
+        </p>
+      )}
       <div className={styles.stepper}>
         <QuantityStepper
           size="large"
@@ -28,13 +34,15 @@ export function FoundFoodCard({ item, onQuantityChange, onRescan, onConfirm }: F
           onChange={onQuantityChange}
         />
       </div>
-      <p className={styles.calories}>{Math.round(portionNutrition(item).calories)} kcal</p>
+      <p className={styles.calories}>
+        {Math.round(portionNutrition(item).calories)} {t('common:units.kcal')}
+      </p>
       <div className={styles.actions}>
         <Button variant="outlined" onClick={onRescan}>
-          Rescan
+          {t('barcode.rescan')}
         </Button>
         <Button variant="gradient" onClick={onConfirm}>
-          Confirm
+          {t('common:actions.confirm')}
         </Button>
       </div>
     </section>

@@ -1,0 +1,132 @@
+{
+  "nav": {
+    "label": "إعداد الحساب",
+    "finish": "تأكيد وإنهاء"
+  },
+  "progress": {
+    "label": "تقدّم التسجيل",
+    "step": "الخطوة {{current}} من {{total}}"
+  },
+  "welcome": {
+    "greeting": "أهلًا بعودتك،",
+    "name": "{{name}}!",
+    "fallbackName": "عزيزي المستخدم",
+    "subtitle": "لنكمل إعداد ملفك الشخصي."
+  },
+  "measure": {
+    "value": "{{value}} {{unit}}",
+    "empty": "– {{unit}}",
+    "slider": "شريط {{label}}"
+  },
+  "basicInfo": {
+    "formLabel": "المعلومات الأساسية",
+    "title": "المعلومات الأساسية",
+    "subtitle": "أخبرنا عن نفسك",
+    "gender": "الجنس",
+    "genders": {
+      "male": "ذكر",
+      "female": "أنثى"
+    },
+    "age": "العمر",
+    "years": "سنة",
+    "height": "الطول",
+    "weight": "الوزن"
+  },
+  "activity": {
+    "formLabel": "مستوى النشاط",
+    "title": "مستوى النشاط",
+    "subtitle": "ما مدى نشاطك في الأسبوع المعتاد؟",
+    "levels": {
+      "sedentary": {
+        "label": "قليل الحركة",
+        "description": "عمل مكتبي، ورياضة قليلة أو معدومة"
+      },
+      "lightlyActive": {
+        "label": "نشاط خفيف",
+        "description": "رياضة خفيفة 1-3 أيام أسبوعيًا"
+      },
+      "moderatelyActive": {
+        "label": "نشاط متوسط",
+        "description": "رياضة متوسطة 3-5 أيام أسبوعيًا"
+      },
+      "veryActive": {
+        "label": "نشاط عالٍ",
+        "description": "رياضة شاقة 6-7 أيام أسبوعيًا"
+      },
+      "extraActive": {
+        "label": "نشاط عالٍ جدًا",
+        "description": "عمل بدني مع رياضة شاقة"
+      }
+    }
+  },
+  "goal": {
+    "formLabel": "هدفك",
+    "title": "هدفك",
+    "subtitle": "ما الذي تريد تحقيقه؟",
+    "legend": "الهدف",
+    "types": {
+      "loseWeight": "خسارة الوزن",
+      "maintainWeight": "الحفاظ على الوزن",
+      "gainWeight": "زيادة الوزن"
+    },
+    "targetWeight": "الوزن المستهدف",
+    "period": "مدة الهدف",
+    "weeks_zero": "{{count}} أسبوع",
+    "weeks_one": "أسبوع واحد",
+    "weeks_two": "أسبوعان",
+    "weeks_few": "{{count}} أسابيع",
+    "weeks_many": "{{count}} أسبوعًا",
+    "weeks_other": "{{count}} أسبوع"
+  },
+  "allergies": {
+    "formLabel": "الحساسية الغذائية",
+    "title": "الحساسية الغذائية",
+    "subtitle": "اختر أي حساسية أو عدم تحمّل لأطعمة معيّنة",
+    "legend": "أنواع الحساسية الشائعة",
+    "none": "لا يوجد",
+    "other": "حساسية أخرى (اختياري)",
+    "otherHelp": "مثل: الفراولة، الكيوي (افصل بينها بفواصل)",
+    "options": {
+      "eggs": "البيض",
+      "milk": "الحليب/الألبان",
+      "peanuts": "الفول السوداني",
+      "treeNuts": "المكسرات",
+      "wheat": "القمح/الغلوتين",
+      "soy": "الصويا",
+      "fish": "السمك",
+      "shellfish": "المحار والقشريات",
+      "sesame": "السمسم"
+    }
+  },
+  "summary": {
+    "formLabel": "خطتك",
+    "loading": "جارٍ تحميل خطتك",
+    "title": "خطتك جاهزة!",
+    "subtitle": "بناءً على ملفك وأهدافك، هذه أهدافك اليومية",
+    "dailyCalories": "السعرات اليومية",
+    "grams": "{{value}} غ",
+    "macroGrams": "{{value}} غرام من {{nutrient}}",
+    "timeline": "المدة الزمنية",
+    "weeksToGoal_zero": "{{count}} أسبوع للوصول إلى هدفك",
+    "weeksToGoal_one": "أسبوع واحد للوصول إلى هدفك",
+    "weeksToGoal_two": "أسبوعان للوصول إلى هدفك",
+    "weeksToGoal_few": "{{count}} أسابيع للوصول إلى هدفك",
+    "weeksToGoal_many": "{{count}} أسبوعًا للوصول إلى هدفك",
+    "weeksToGoal_other": "{{count}} أسبوع للوصول إلى هدفك"
+  },
+  "errors": {
+    "genderRequired": "يرجى اختيار الجنس",
+    "ageRange": "أدخل عمرًا بين {{min}} و{{max}} سنة",
+    "heightRange": "أدخل طولًا بين {{min}} و{{max}} سم",
+    "weightRange": "أدخل وزنًا بين {{min}} و{{max}} كغ",
+    "activityRequired": "يرجى اختيار مستوى النشاط",
+    "goalRequired": "يرجى اختيار هدف",
+    "targetRange": "أدخل وزنًا مستهدفًا بين {{min}} و{{max}} كغ",
+    "periodRange": "اختر مدة بين {{min}} و{{max}} أسبوعًا",
+    "targetBelow": "يجب أن يكون أقل من وزنك الحالي ({{weight}} كغ)",
+    "targetAbove": "يجب أن يكون أكثر من وزنك الحالي ({{weight}} كغ)",
+    "otherTooLong": "الحد الأقصى {{max}} حرف",
+    "allergyTooLong": "يجب ألا يتجاوز اسم كل حساسية {{max}} حرفًا",
+    "tooManyAllergies": "يمكنك إضافة {{max}} نوعًا من الحساسية كحد أقصى"
+  }
+}

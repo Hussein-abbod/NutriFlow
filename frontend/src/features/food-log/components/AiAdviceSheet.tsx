@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { BottomSheet, Button, Icon } from '@/components';
 import type { FoodLogDto } from '@/types/api';
 import styles from './AiAdviceSheet.module.css';
@@ -19,6 +20,7 @@ export function AiAdviceSheet({
   onClose,
   onDiscussWithCoach,
 }: AiAdviceSheetProps) {
+  const { t } = useTranslation('foodLog');
   const open = Boolean(log?.ai_advice);
   // Keep the content while the sheet slides out after `log` is cleared.
   const [shown, setShown] = useState(log);
@@ -26,28 +28,32 @@ export function AiAdviceSheet({
   const advice = shown?.ai_advice ?? '';
 
   return (
-    <BottomSheet open={open} onClose={onClose} label="NutriFlow Advice">
+    <BottomSheet open={open} onClose={onClose} label={t('advice.title')}>
       <div className={styles.header}>
         <div className={styles.titleRow}>
           <span className={styles.badge} aria-hidden="true">
             <Icon name="autoAwesome" size={20} />
           </span>
-          <h2 className={styles.title}>NutriFlow Advice</h2>
+          <h2 className={styles.title}>{t('advice.title')}</h2>
         </div>
         {/* Plain text only: AI output is never rendered as HTML. */}
-        <p className={styles.advice}>{advice}</p>
+        <p className={styles.advice} dir="auto">
+          {advice}
+        </p>
       </div>
 
       <dl className={styles.stats}>
         <div className={styles.stat}>
-          <dt className={styles.statLabel}>This Meal</dt>
-          <dd className={styles.mealValue}>{Math.round(shown?.total_calories ?? 0)} kcal</dd>
+          <dt className={styles.statLabel}>{t('advice.thisMeal')}</dt>
+          <dd className={styles.mealValue}>
+            {t('amount.kcal', { value: Math.round(shown?.total_calories ?? 0) })}
+          </dd>
         </div>
         <div className={styles.statDivider} aria-hidden="true" />
         <div className={styles.stat}>
-          <dt className={styles.statLabel}>Remaining</dt>
+          <dt className={styles.statLabel}>{t('advice.remaining')}</dt>
           <dd className={styles.remainingValue}>
-            {Math.max(0, Math.round(remainingCalories))} kcal
+            {t('amount.kcal', { value: Math.max(0, Math.round(remainingCalories)) })}
           </dd>
         </div>
       </dl>
@@ -60,10 +66,10 @@ export function AiAdviceSheet({
           leadingIcon={<Icon name="chatBubbleOutline" size={18} />}
           onClick={() => shown && onDiscussWithCoach(shown)}
         >
-          Discuss with Coach AI
+          {t('advice.discuss')}
         </Button>
         <Button variant="gradient" fullWidth className={styles.gotIt} onClick={onClose}>
-          Got it!
+          {t('advice.gotIt')}
         </Button>
       </div>
     </BottomSheet>

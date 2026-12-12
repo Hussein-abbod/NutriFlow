@@ -1,6 +1,7 @@
 import { fireEvent, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
+import { useLanguageStore } from '@/lib/i18n';
 import { renderStep } from '@/test/renderStep';
 import { STEP, stepFormId } from '../../constants';
 import type { GoalFormValues } from '../../schemas/goalSchema';
@@ -72,6 +73,24 @@ describe('GoalStep', () => {
     await user.click(screen.getByRole('radio', { name: 'Maintain' }));
     await user.click(screen.getByRole('radio', { name: 'Gain Weight' }));
     expect(screen.getByLabelText('Target Weight')).toHaveValue('80');
+  });
+
+  it('speaks Arabic: goal names, plural weeks and errors', async () => {
+    useLanguageStore.getState().setLanguage('ar');
+    const { onSubmit, user } = setup();
+    await user.click(screen.getByRole('button', { name: 'Next' }));
+    expect(await screen.findByRole('alert')).toHaveTextContent('يرجى اختيار هدف');
+
+    await user.click(screen.getByRole('radio', { name: 'زيادة الوزن' }));
+    expect(screen.getByText('12 أسبوعًا')).toBeInTheDocument();
+    fireEvent.change(screen.getByRole('slider', { name: 'مدة الهدف' }), { target: { value: '2' } });
+    expect(screen.getByText('أسبوعان')).toBeInTheDocument();
+
+    await user.clear(screen.getByLabelText('الوزن المستهدف'));
+    await user.type(screen.getByLabelText('الوزن المستهدف'), '60');
+    await user.click(screen.getByRole('button', { name: 'Next' }));
+    expect(await screen.findByText('يجب أن يكون أكثر من وزنك الحالي (70 كغ)')).toBeInTheDocument();
+    expect(onSubmit).not.toHaveBeenCalled();
   });
 
   it('rejects a target on the wrong side of the current weight', async () => {

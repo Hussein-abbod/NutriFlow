@@ -1,5 +1,6 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
+import { useTranslation } from 'react-i18next';
 import { Button, GlassCard, PasswordField, StaggeredEntrance, TextField } from '@/components';
 import { reportFormError } from '@/lib/forms/reportFormError';
 import { useLogin } from '../api/useAuthMutations';
@@ -14,6 +15,7 @@ const ENTRANCE = { total: 3, controllerMs: 1000 } as const;
 
 /** login_screen.dart. On success the route guard sends the user to onboarding or home. */
 export function LoginPage() {
+  const { t } = useTranslation('auth');
   const login = useLogin();
   const {
     register,
@@ -38,28 +40,35 @@ export function LoginPage() {
         <StaggeredEntrance index={0} {...ENTRANCE}>
           <AuthHeader
             badge={<LogoBadge variant="login" />}
-            title="Welcome Back"
-            subtitle="Sign in to continue your journey"
+            title={t('login.title')}
+            subtitle={t('login.subtitle')}
           />
         </StaggeredEntrance>
 
         <StaggeredEntrance index={1} {...ENTRANCE}>
           <GlassCard className={styles.loginCard} padding={28} blurAmount={20} tone="onGradient">
-            <form className={styles.loginForm} onSubmit={onSubmit} noValidate aria-label="Login">
+            <form
+              className={styles.loginForm}
+              onSubmit={onSubmit}
+              noValidate
+              aria-label={t('login.formLabel')}
+            >
               <TextField
                 variant="glass"
-                label="Email"
+                label={t('fields.email')}
                 icon="emailOutlined"
                 type="email"
                 inputMode="email"
                 autoComplete="email"
+                dir="ltr"
                 error={errors.email?.message}
                 {...register('email')}
               />
               <PasswordField
                 variant="glass"
-                label="Password"
+                label={t('fields.password')}
                 autoComplete="current-password"
+                dir="ltr"
                 error={errors.password?.message}
                 {...register('password')}
               />
@@ -69,9 +78,9 @@ export function LoginPage() {
                 fullWidth
                 className={styles.loginSubmit}
                 loading={login.isPending}
-                loadingLabel="Logging in"
+                loadingLabel={t('login.submitting')}
               >
-                Login
+                {t('login.submit')}
               </Button>
             </form>
           </GlassCard>
@@ -80,8 +89,8 @@ export function LoginPage() {
         <StaggeredEntrance index={2} {...ENTRANCE}>
           <div className={`${styles.switchRow} ${styles.loginSwitch}`}>
             <AuthSwitchLink
-              prompt="Don't have an account?"
-              action="Sign Up"
+              prompt={t('login.noAccount')}
+              action={t('login.signUp')}
               to={paths.register}
               tone="accent"
             />

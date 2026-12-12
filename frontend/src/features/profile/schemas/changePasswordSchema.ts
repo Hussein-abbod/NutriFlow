@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { newPasswordField } from '@/features/auth';
+import { translated } from '@/lib/i18n';
 
 /** backend: schemas.common.ExistingPassword */
 const CURRENT_PASSWORD_MAX_LENGTH = 128;
@@ -9,18 +10,18 @@ export const changePasswordSchema = z
   .object({
     currentPassword: z
       .string()
-      .min(1, 'Enter your current password')
-      .max(CURRENT_PASSWORD_MAX_LENGTH, 'Password is too long'),
+      .min(1, translated('profile:errors.currentPasswordRequired'))
+      .max(CURRENT_PASSWORD_MAX_LENGTH, translated('auth:errors.passwordTooLong')),
     newPassword: newPasswordField,
     confirmPassword: z.string(),
   })
   .refine((values) => values.newPassword !== values.currentPassword, {
     path: ['newPassword'],
-    message: 'Choose a password different from the current one',
+    ...translated('profile:errors.passwordMustDiffer'),
   })
   .refine((values) => values.newPassword === values.confirmPassword, {
     path: ['confirmPassword'],
-    message: 'Passwords do not match',
+    ...translated('auth:errors.passwordsMismatch'),
   });
 
 export type ChangePasswordForm = z.input<typeof changePasswordSchema>;

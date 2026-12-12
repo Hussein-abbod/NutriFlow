@@ -1,4 +1,4 @@
-/* A food card like the search results, with the amount field on the right. */
+/* A food card like the search results, with the amount field at the end. */
 .row {
   display: flex;
   align-items: flex-start;
@@ -48,7 +48,7 @@
 
 /* The unit after the number, inside the field ("100 g") */
 .unit {
-  padding-right: var(--space-3);
+  padding-inline-end: var(--space-3);
   color: var(--color-text-secondary);
   font: 600 15px/1 var(--font-family);
 }

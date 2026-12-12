@@ -1,6 +1,7 @@
 import { fireEvent, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
+import { useLanguageStore } from '@/lib/i18n';
 import { renderStep } from '@/test/renderStep';
 import { STEP, stepFormId } from '../../constants';
 import { BasicInfoStep } from './BasicInfoStep';
@@ -68,6 +69,30 @@ describe('BasicInfoStep', () => {
     // Beyond the slider range: the slider stays at its max, the readout shows the typed value.
     expect(screen.getByRole('slider', { name: 'Weight slider' })).toHaveValue('200');
     expect(screen.getByText('260.0 kg')).toBeInTheDocument();
+  });
+
+  it('speaks Arabic, but still submits the gender enum', async () => {
+    useLanguageStore.getState().setLanguage('ar');
+    const { onSubmit, user } = setup();
+    expect(screen.getByRole('heading', { name: 'المعلومات الأساسية' })).toBeInTheDocument();
+    expect(screen.getByText('170.0 سم')).toBeInTheDocument();
+    expect(screen.getByRole('slider', { name: 'شريط الطول' })).toBeInTheDocument();
+
+    await user.clear(screen.getByLabelText('العمر'));
+    await user.type(screen.getByLabelText('العمر'), '8');
+    await user.click(screen.getByRole('button', { name: 'Next' }));
+    expect(await screen.findByText('أدخل عمرًا بين 10 و100 سنة')).toBeInTheDocument();
+
+    await user.click(screen.getByRole('radio', { name: 'أنثى' }));
+    await user.clear(screen.getByLabelText('العمر'));
+    await user.type(screen.getByLabelText('العمر'), '31');
+    await user.click(screen.getByRole('button', { name: 'Next' }));
+    await waitFor(() =>
+      expect(onSubmit).toHaveBeenCalledWith(
+        { gender: 'female', age: 31, heightCm: 170, weightKg: 70 },
+        expect.anything(),
+      ),
+    );
   });
 
   it('reports every change as a draft', async () => {

@@ -50,8 +50,8 @@
 }
 
 .table .food {
-  padding-left: var(--space-3);
-  text-align: left;
+  padding-inline-start: var(--space-3);
+  text-align: start;
 }
 
 .table tbody .food {
@@ -93,7 +93,7 @@
   background: none;
   color: inherit;
   font: inherit;
-  text-align: left;
+  text-align: start;
   cursor: pointer;
 }
 
@@ -118,7 +118,7 @@
 
 .number {
   font: 600 13px/1.3 var(--font-family);
-  text-align: right;
+  text-align: end;
 }
 
 .kcal {

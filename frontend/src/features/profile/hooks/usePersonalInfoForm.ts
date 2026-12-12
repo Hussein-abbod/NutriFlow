@@ -1,6 +1,7 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
+import { useTranslation } from 'react-i18next';
 import { showSnackbar } from '@/components';
 import { reportFormError } from '@/lib/forms/reportFormError';
 import type { UserDto } from '@/types/api';
@@ -21,6 +22,7 @@ const BACKEND_FIELDS = {
 
 /** `_isEditing` / `_saveProfile` of profile_tab.dart. */
 export function usePersonalInfoForm(user: UserDto) {
+  const { t } = useTranslation('profile');
   const updateProfile = useUpdateProfile();
   const [editing, setEditing] = useState(false);
   const form = useForm<PersonalInfoForm, unknown, PersonalInfo>({
@@ -45,7 +47,7 @@ export function usePersonalInfoForm(user: UserDto) {
       {
         onSuccess: () => {
           setEditing(false);
-          showSnackbar('Profile updated successfully');
+          showSnackbar(t('personal.saved'));
         },
         onError: (error) => reportFormError(error, form.setError, BACKEND_FIELDS),
       },

@@ -1,7 +1,7 @@
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { BottomSheet } from '@/components';
 import type { MealType } from '@/types/api';
-import { mealLabel } from '../../model/meals';
 import { addFoodUrl, foodLogPaths } from '../../paths';
 import { AddFoodMethodOption } from './AddFoodMethodOption';
 import styles from './AddFoodSheet.module.css';
@@ -20,36 +20,37 @@ export function AddFoodSheet({ meal, date, onClose }: AddFoodSheetProps) {
   const [shownMeal, setShownMeal] = useState<MealType>(meal ?? 'breakfast');
   if (meal && meal !== shownMeal) setShownMeal(meal);
 
-  const label = mealLabel(shownMeal);
+  const { t } = useTranslation(['addFood', 'common']);
+  const label = t(`common:meals.${shownMeal}`);
   const target = { meal: shownMeal, date };
 
   return (
-    <BottomSheet open={meal !== null} onClose={onClose} label={`Add food to ${label}`}>
+    <BottomSheet open={meal !== null} onClose={onClose} label={t('sheet.label', { meal: label })}>
       <div className={styles.content}>
-        <h2 className={styles.title}>Add Food to {label}</h2>
-        <p className={styles.subtitle}>Choose how you want to log food</p>
+        <h2 className={styles.title}>{t('sheet.title', { meal: label })}</h2>
+        <p className={styles.subtitle}>{t('sheet.subtitle')}</p>
         <ul className={styles.options}>
           <AddFoodMethodOption
             to={addFoodUrl(foodLogPaths.barcode, target)}
             icon="qrCodeScanner"
-            title="Barcode Scanner"
-            subtitle="Scan a product barcode for instant nutrition info"
+            title={t('methods.barcode.title')}
+            subtitle={t('methods.barcode.subtitle')}
             tone="primary"
             delayMs={0}
           />
           <AddFoodMethodOption
             to={addFoodUrl(foodLogPaths.photo, target)}
             icon="cameraAlt"
-            title="Log by Photo"
-            subtitle="Take a photo or upload from gallery"
+            title={t('methods.photo.title')}
+            subtitle={t('methods.photo.subtitle')}
             tone="photo"
             delayMs={100}
           />
           <AddFoodMethodOption
             to={addFoodUrl(foodLogPaths.search, target)}
             icon="search"
-            title="Search by Name"
-            subtitle="Type what you ate and search the USDA database"
+            title={t('methods.search.title')}
+            subtitle={t('methods.search.subtitle')}
             tone="coral"
             delayMs={200}
           />
