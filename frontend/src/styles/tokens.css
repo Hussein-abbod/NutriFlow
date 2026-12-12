@@ -82,7 +82,8 @@
   --gradient-accent: linear-gradient(to bottom right, #005ac2, #004395);
   --gradient-coral: linear-gradient(to bottom right, #ba1a1a, #e53935);
   --gradient-splash: linear-gradient(to bottom, #005e2d, #006d36);
-  --gradient-auth: linear-gradient(to bottom right, #1b5e20, #00695c); /* login_screen.dart */
+  --color-auth-band: #0f3d26; /* login: flat brand band */
+  --color-auth-band-muted: #b9d6c4;
   /* onboarding_screen.dart _stepGradients (same in both themes) */
   --gradient-onboarding-welcome: linear-gradient(to bottom right, #1b5e20, #00695c);
   --gradient-onboarding-basic-info: linear-gradient(to bottom right, #0d47a1, #1565c0);
@@ -306,7 +307,7 @@
   --color-sheet-handle: rgb(255 255 255 / 0.15);
 
   --gradient-theme-primary: var(--gradient-primary-dark);
-  --gradient-auth: linear-gradient(to bottom right, #0d1b0f, #0a1628);
+  --color-auth-band: #0b2618;
 
   --shadow-glass: 0 8px 24px rgb(0 0 0 / 0.3);
   --color-progress-track: rgb(255 255 255 / 0.08);
