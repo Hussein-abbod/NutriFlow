@@ -21,3 +21,6 @@ htmlcov/
 
 # Downloaded raw USDA archives
 data/raw/
+
+# Downloaded translation models (scripts/download_translation_models.py)
+data/mt/

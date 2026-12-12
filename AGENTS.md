@@ -53,6 +53,11 @@ texts in `frontend/src/locales/<en|ar>/<namespace>.json`, one namespace per feat
   `padding-inline`, `inset-inline-end`, `border-inline-start`, `text-align: start`), never left/right.
   Arrows flip by themselves through `DIRECTIONAL_ICONS` in `components/Icon/icons.ts`.
 - The API client sends `Accept-Language`; the backend answers errors, coach and advice in that language.
+- Food names: the catalog is English. Arabic searches become English words in the backend
+  (`food_terms_ar_en.json` dictionary first, then the offline OPUS-MT model), and foods carry
+  `food_name_ar` (glossary `food_terms_en_ar.json`, then the model; cached in `translations`).
+  Show names with `useFoodName()`; always search and save with the English `food_name`.
+  A wrong Arabic name is fixed in the glossary, then `python -m scripts.translate_foods --all`.
 
 ## 3. Folder structure (frontend)
 
@@ -182,6 +187,7 @@ C:\xampp\mysql\bin\mysqld.exe --defaults-file=C:\xampp\mysql\bin\my.ini --standa
 # Backend
 cd backend && venv\Scripts\activate && uvicorn app.main:app --reload --host 0.0.0.0
 #   first time: pip install -r requirements-dev.txt ; copy .env.example to .env ; alembic upgrade head
+#   Arabic food search: python -m scripts.download_translation_models ; python -m scripts.translate_foods
 
 # Frontend
 cd frontend && npm install && npm run dev        # http://localhost:5173

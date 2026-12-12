@@ -43,6 +43,10 @@ class Settings(BaseSettings):
     GEMINI_API_KEY: str = ""
     OPENAI_API_KEY: str = ""
 
+    # Offline Arabic <-> English translation models (scripts/download_translation_models.py).
+    # Empty: backend/data/mt.
+    TRANSLATION_MODELS_DIR: str = ""
+
     model_config = {
         "env_file": ".env",
         "env_file_encoding": "utf-8",

@@ -48,6 +48,7 @@ services:
       OPENAI_API_KEY: ${OPENAI_API_KEY:-}
     volumes:
       - usda_raw:/app/data/raw
+      - translation_models:/app/data/mt
 
   caddy:
     build:
@@ -76,5 +77,6 @@ services:
 volumes:
   db_data:
   usda_raw:
+  translation_models:
   caddy_data:
   caddy_config:

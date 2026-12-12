@@ -48,6 +48,9 @@ class IngredientIn(BaseModel):
             strip_whitespace=True, min_length=1, max_length=INGREDIENT_NAME_MAX_LENGTH
         ),
     ]
+    food_name_ar: Optional[
+        Annotated[str, StringConstraints(strip_whitespace=True, max_length=512)]
+    ] = None
     brand_name: Optional[
         Annotated[str, StringConstraints(strip_whitespace=True, max_length=255)]
     ] = None
@@ -118,6 +121,7 @@ class CustomFoodIn(BaseModel):
 
 class IngredientOut(BaseModel):
     food_name: str
+    food_name_ar: Optional[str] = None
     brand_name: Optional[str]
     fdc_id: Optional[int]
     amount: float

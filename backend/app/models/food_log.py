@@ -81,6 +81,7 @@ class FoodLogItem(Base):
     )
 
     food_name = Column(String(255), nullable=False)
+    food_name_ar = Column(String(512), nullable=True)  # catalog Arabic name, when known
     brand_name = Column(String(255), nullable=True)
 
     quantity = Column(Float, nullable=True)

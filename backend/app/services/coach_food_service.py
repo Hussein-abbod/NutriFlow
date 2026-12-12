@@ -17,7 +17,13 @@ from app.models.coach_message import CoachMessage, MessageRole
 from app.models.food import Food
 from app.models.user import User
 from app.schemas.food_log import FoodSubmitRequest
-from app.services import coach_replies, food_catalog_service, food_log_service, food_report_parser
+from app.services import (
+    coach_replies,
+    food_catalog_service,
+    food_log_service,
+    food_report_parser,
+    food_translation,
+)
 from app.services.food_report_parser import FoodReport, ReportedFood
 from app.utils.language import Language, message_language
 
@@ -64,18 +70,22 @@ def _verified_unit(food: Food, unit: str) -> str:
 def build_draft(
     db: Session, report: FoodReport, local_hour: int | None, language: Language = "en"
 ) -> DraftReply:
-    items = []
+    found: list[tuple[ReportedFood, Food]] = []
     missing: list[ReportedFood] = []
     for reported in report.foods:
         matches = food_catalog_service.search_local_foods(db, reported.name, limit=1)
-        if not matches:
+        if matches:
+            found.append((reported, matches[0]))
+        else:
             missing.append(reported)
-            continue
-        food = matches[0]
-        result = food_catalog_service.to_food_item_result(
+    if language == "ar":
+        food_translation.fill_arabic_names(db, [food for _, food in found])
+    items = [
+        food_catalog_service.to_food_item_result(
             food, serving_size=reported.quantity, serving_unit=_verified_unit(food, reported.unit)
-        )
-        items.append(result.model_dump())
+        ).model_dump()
+        for reported, food in found
+    ]
 
     if not items and report.question:  # nothing to show yet: just ask what the food was
         return DraftReply(reply=report.question, draft=None)

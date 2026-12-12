@@ -156,7 +156,8 @@ async def parse_food_text(text: str) -> list[dict]:
         "   '5 toast' → quantity: 5, unit: 'slice'\n"
         "   '200g rice' → quantity: 200, unit: 'g'\n"
         "   '2 tbsp olive oil' → quantity: 2, unit: 'tbsp'\n"
-        "4. Return ONLY a valid JSON array — no explanation, no markdown.\n\n"
+        "4. food_name is ALWAYS in English, also when the description is in Arabic.\n"
+        "5. Return ONLY a valid JSON array — no explanation, no markdown.\n\n"
         "Example input: 'I had 2 eggs and a cup of milk with 2 slices of toast'\n"
         'Example output: [{"food_name": "egg, whole, raw", "quantity": 2, "unit": "egg"}, '
         '{"food_name": "milk, whole, 3.25% milkfat", "quantity": 1, "unit": "cup"}, '

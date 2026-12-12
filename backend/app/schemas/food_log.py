@@ -26,6 +26,7 @@ LOG_DATE_MAX_FUTURE_DAYS = 7
 
 FoodName = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=255)]
 BrandName = Annotated[str, StringConstraints(strip_whitespace=True, max_length=255)]
+ArabicFoodName = Annotated[str, StringConstraints(strip_whitespace=True, max_length=512)]
 UnitName = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=50)]
 Quantity = Annotated[float, Field(gt=0, le=QUANTITY_MAX, allow_inf_nan=False)]
 Calories = Annotated[float, Field(ge=0, le=CALORIES_MAX, allow_inf_nan=False)]
@@ -89,6 +90,7 @@ class FoodItemUpdate(ItemAmount):
 
 class FoodItemSubmit(ItemAmount):
     food_name: FoodName
+    food_name_ar: Optional[ArabicFoodName] = None
     brand_name: Optional[BrandName] = None
     portions: Optional[list[PortionIn]] = Field(None, max_length=MAX_PORTIONS)
     is_liquid: Optional[bool] = None
@@ -130,6 +132,7 @@ class FoodItemResult(BaseModel):
     fdc_id: Optional[int] = None
     food_id: Optional[int] = None
     food_name: str
+    food_name_ar: Optional[str] = None  # Arabic display name, when known
     brand_name: Optional[str] = None
     is_verified: bool = True
     is_liquid: bool = False
@@ -148,6 +151,7 @@ class FoodItemResult(BaseModel):
 class FoodLogItemOut(BaseModel):
     id: int
     food_name: str
+    food_name_ar: Optional[str] = None
     brand_name: Optional[str] = None
     quantity: Optional[float] = None
     unit: Optional[str] = None

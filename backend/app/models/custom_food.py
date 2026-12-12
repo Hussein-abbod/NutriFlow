@@ -66,6 +66,7 @@ class CustomFoodIngredient(Base):
     position = Column(Integer, nullable=False, default=0)
 
     food_name = Column(String(255), nullable=False)
+    food_name_ar = Column(String(512), nullable=True)  # catalog Arabic name, when known
     brand_name = Column(String(255), nullable=True)
     fdc_id = Column(Integer, nullable=True)
 

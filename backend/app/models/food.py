@@ -26,6 +26,8 @@ class Food(Base):
 
     name = Column(String(255), nullable=False, index=True)
     search_text = Column(String(512), nullable=False)
+    # Arabic display name, translated once from `name` (NULL until translated).
+    name_ar = Column(String(512), nullable=True)
     brand_name = Column(String(255), nullable=True)
     category = Column(String(100), nullable=True)
     source = Column(String(32), nullable=False, index=True, default="custom")
