@@ -31,24 +31,39 @@ describe('AllergiesStep', () => {
     await user.click(screen.getByRole('checkbox', { name: 'Peanuts' }));
     await user.click(screen.getByRole('checkbox', { name: 'Fish' }));
     await user.click(screen.getByRole('checkbox', { name: 'Fish' }));
-    await user.type(screen.getByLabelText('Other allergies (optional)'), 'Kiwi, Mango');
+    await user.click(screen.getByRole('checkbox', { name: 'Custom' }));
+    expect(screen.getByLabelText('Your other allergies')).toHaveFocus();
+    await user.keyboard('Kiwi, Mango');
     await user.click(screen.getByRole('button', { name: 'Next' }));
     await waitFor(() =>
       expect(onSubmit).toHaveBeenCalledWith(['Peanuts', 'Kiwi', 'Mango'], expect.anything()),
     );
   });
 
-  it('"None" clears and disables the chips and hides the text field', async () => {
+  it('"None" clears the chips and the custom field', async () => {
     const { onSubmit, user } = setup();
     await user.click(screen.getByRole('checkbox', { name: 'Eggs' }));
+    await user.click(screen.getByRole('checkbox', { name: 'Custom' }));
+    await user.keyboard('Kiwi');
     await user.click(screen.getByRole('checkbox', { name: 'None' }));
 
     expect(screen.getByRole('checkbox', { name: 'Eggs' })).not.toBeChecked();
-    expect(screen.getByRole('checkbox', { name: 'Eggs' })).toBeDisabled();
-    expect(screen.queryByLabelText('Other allergies (optional)')).not.toBeInTheDocument();
+    expect(screen.getByRole('checkbox', { name: 'Custom' })).not.toBeChecked();
+    expect(screen.queryByLabelText('Your other allergies')).not.toBeInTheDocument();
 
     await user.click(screen.getByRole('button', { name: 'Next' }));
     await waitFor(() => expect(onSubmit).toHaveBeenCalledWith([], expect.anything()));
+  });
+
+  it('picking an allergy while "None" is on turns "None" off', async () => {
+    const { onSubmit, user } = setup();
+    await user.click(screen.getByRole('checkbox', { name: 'None' }));
+    await user.click(screen.getByRole('checkbox', { name: 'Eggs' }));
+
+    expect(screen.getByRole('checkbox', { name: 'None' })).not.toBeChecked();
+    expect(screen.getByRole('checkbox', { name: 'Eggs' })).toBeChecked();
+    await user.click(screen.getByRole('button', { name: 'Next' }));
+    await waitFor(() => expect(onSubmit).toHaveBeenCalledWith(['Eggs'], expect.anything()));
   });
 
   it('shows Arabic chips but stores the English allergy names', async () => {
@@ -56,7 +71,8 @@ describe('AllergiesStep', () => {
     const { onSubmit, user } = setup();
     await user.click(screen.getByRole('checkbox', { name: 'الفول السوداني' }));
     await user.click(screen.getByRole('checkbox', { name: 'الحليب/الألبان' }));
-    await user.type(screen.getByLabelText('حساسية أخرى (اختياري)'), 'كيوي');
+    await user.click(screen.getByRole('checkbox', { name: 'مخصص' }));
+    await user.type(screen.getByLabelText('اكتب الحساسية التي لديك'), 'كيوي');
     await user.click(screen.getByRole('button', { name: 'Next' }));
     await waitFor(() =>
       expect(onSubmit).toHaveBeenCalledWith(['Peanuts', 'Milk/Dairy', 'كيوي'], expect.anything()),
@@ -65,7 +81,7 @@ describe('AllergiesStep', () => {
 
   it('shows an inline error for an overlong allergy', async () => {
     const { onSubmit, user } = setup();
-    await user.click(screen.getByLabelText('Other allergies (optional)'));
+    await user.click(screen.getByRole('checkbox', { name: 'Custom' }));
     await user.paste('x'.repeat(101));
     await user.click(screen.getByRole('button', { name: 'Next' }));
     expect(

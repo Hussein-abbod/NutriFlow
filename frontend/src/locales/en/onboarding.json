@@ -77,10 +77,11 @@
   "allergies": {
     "formLabel": "Food allergies",
     "title": "Food Allergies",
-    "subtitle": "Select any food allergies or intolerances",
+    "subtitle": "Your coach will never suggest foods you pick here",
     "legend": "Common allergies",
     "none": "None",
-    "other": "Other allergies (optional)",
+    "custom": "Custom",
+    "other": "Your other allergies",
     "otherHelp": "e.g. Strawberries, kiwi (separate with commas)",
     "options": {
       "eggs": "Eggs",

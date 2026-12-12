@@ -48,6 +48,24 @@ describe('ProfilePage', () => {
     expect(card('Account')).toBeInTheDocument();
   });
 
+  it('lets a user with no allergies pick one without unticking "None" first', async () => {
+    const { profile, userEvents } = renderProfile({ ...dana, food_allergies: [] });
+    await userEvents.click(await screen.findByRole('button', { name: 'Edit allergies' }));
+    const sheet = screen.getByRole('dialog', { name: 'Edit Allergies' });
+    expect(within(sheet).getByRole('checkbox', { name: 'None' })).toBeChecked();
+
+    await userEvents.click(within(sheet).getByRole('checkbox', { name: 'Sesame' }));
+    await userEvents.click(within(sheet).getByRole('checkbox', { name: 'Custom' }));
+    await userEvents.keyboard('Kiwi');
+    expect(within(sheet).getByRole('checkbox', { name: 'None' })).not.toBeChecked();
+    await userEvents.click(within(sheet).getByRole('button', { name: 'Save' }));
+
+    expect(await screen.findByText('Allergies updated')).toBeVisible();
+    expect(profile.requests).toEqual([
+      { path: '/users/allergies', body: { allergies: ['Sesame', 'Kiwi'] } },
+    ]);
+  });
+
   it('says when no allergies are listed', async () => {
     renderProfile({ ...dana, food_allergies: [] });
     expect(await screen.findByText('No allergies listed')).toBeInTheDocument();
@@ -157,7 +175,11 @@ describe('ProfilePage', () => {
     await userEvents.click(await screen.findByRole('button', { name: 'Edit allergies' }));
     const sheet = screen.getByRole('dialog', { name: 'Edit Allergies' });
     expect(within(sheet).getByRole('checkbox', { name: 'Peanuts' })).toBeChecked();
-    expect(within(sheet).getByRole('textbox', { name: /Other allergies/ })).toHaveValue('Kiwi');
+    expect(sheet).toHaveTextContent("never suggest foods you're allergic to");
+    expect(within(sheet).getByRole('checkbox', { name: 'Custom' })).toBeChecked();
+    expect(within(sheet).getByRole('textbox', { name: 'Your other allergies' })).toHaveValue(
+      'Kiwi',
+    );
 
     await userEvents.click(within(sheet).getByRole('checkbox', { name: 'Fish' }));
     await userEvents.click(within(sheet).getByRole('button', { name: 'Save' }));
@@ -180,7 +202,8 @@ describe('ProfilePage', () => {
     await userEvents.click(await screen.findByRole('button', { name: 'Edit allergies' }));
     const sheet = screen.getByRole('dialog', { name: 'Edit Allergies' });
     await userEvents.click(within(sheet).getByRole('checkbox', { name: 'None' }));
-    expect(within(sheet).getByRole('checkbox', { name: 'Peanuts' })).toBeDisabled();
+    expect(within(sheet).getByRole('checkbox', { name: 'Peanuts' })).not.toBeChecked();
+    expect(within(sheet).queryByRole('textbox')).not.toBeInTheDocument();
     await userEvents.click(within(sheet).getByRole('button', { name: 'Save' }));
     expect(await screen.findByText('No allergies listed')).toBeInTheDocument();
     expect(profile.requests[0]?.body).toEqual({ allergies: [] });
