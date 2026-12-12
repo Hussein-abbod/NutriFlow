@@ -1,9 +1,7 @@
 @import '@fontsource-variable/inter';
-/* Arabic glyphs only (unicode-range): English pages never download them. */
-@import '@fontsource/ibm-plex-sans-arabic/arabic-400.css';
-@import '@fontsource/ibm-plex-sans-arabic/arabic-500.css';
-@import '@fontsource/ibm-plex-sans-arabic/arabic-600.css';
-@import '@fontsource/ibm-plex-sans-arabic/arabic-700.css';
+/* Cairo for Arabic, one variable file for every weight. Inter comes first in --font-family, so the
+   browser only downloads Cairo's Arabic part (unicode-range), and only when Arabic is shown. */
+@import '@fontsource-variable/cairo/wght.css';
 @import './tokens.css';
 @import './typography.css';
 
