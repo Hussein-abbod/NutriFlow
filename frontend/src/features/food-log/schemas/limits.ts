@@ -4,6 +4,10 @@
  */
 export const FOOD_LIMITS = {
   textQueryMax: 500,
+  /** Catalog search results per page (backend TEXT_SEARCH_PAGE_SIZE). */
+  searchPageSize: 10,
+  /** Furthest page a search can scroll to (backend TEXT_SEARCH_OFFSET_MAX). */
+  searchOffsetMax: 500,
   /** EAN-8 / UPC-E (8), UPC-A (12), EAN-13 (13) and GTIN-14 (14). */
   barcodePattern: /^\d{8,14}$/,
   /** Smallest amount (portions keep 2 decimals; the backend requires > 0). */

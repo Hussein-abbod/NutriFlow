@@ -9,13 +9,15 @@ import { textSearchSchema, type TextSearchForm } from '../schemas/foodLogSchemas
 export function useIngredientSearch(meal: MealType) {
   const [input, setInput] = useState<FoodSearchInput | null>(null);
   const search = useFoodSearch(input);
+  /** A new search is loading (not just the next page of results). */
+  const searching = search.isFetching && !search.isFetchingNextPage;
   const form = useForm<TextSearchForm>({
     resolver: zodResolver(textSearchSchema),
     defaultValues: { query: '' },
   });
 
   const submit = form.handleSubmit(({ query }) => {
-    if (search.isFetching) return;
+    if (searching) return;
     setInput({ query: query.trim(), meal, useAiParse: false });
   });
 
@@ -27,6 +29,7 @@ export function useIngredientSearch(meal: MealType) {
   return {
     form,
     search,
+    searching,
     hasSearched: input !== null,
     lastQuery: input?.query ?? '',
     submit,

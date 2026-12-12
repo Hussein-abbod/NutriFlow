@@ -13,6 +13,8 @@ export function useTextSearch(meal: MealType, entryKey: string) {
   const session = useTextSearchSessionFor(entryKey);
   const setSearch = useTextSearchSession((state) => state.setSearch);
   const search = useFoodSearch(session.search);
+  /** A new search is loading (not just the next page of results). */
+  const searching = search.isFetching && !search.isFetchingNextPage;
   const form = useForm<TextSearchForm>({
     resolver: zodResolver(textSearchSchema),
     defaultValues: { query: session.search?.query ?? '' },
@@ -21,7 +23,7 @@ export function useTextSearch(meal: MealType, entryKey: string) {
   /** Submit handler for the plain search (`useAiParse: false`) or the AI parse button. */
   const submitSearch = (useAiParse: boolean) =>
     form.handleSubmit(({ query }) => {
-      if (search.isFetching) return;
+      if (searching) return;
       setSearch(entryKey, { query: query.trim(), meal, useAiParse });
     });
 
@@ -35,6 +37,7 @@ export function useTextSearch(meal: MealType, entryKey: string) {
   return {
     form,
     search,
+    searching,
     hasSearched: session.search !== null,
     lastQuery: session.search?.query ?? '',
     submitSearch,

@@ -1,7 +1,7 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { dashboardKeys } from '@/features/dashboard';
 import type { FoodItemUpdateDto, FoodSubmitRequestDto, MealType } from '@/types/api';
-import { fromFoodResult } from '../model/foodItem';
+import { fromFoodResult, type FoodItem } from '../model/foodItem';
 import { fromLoggedItem } from '../model/loggedItem';
 import { FOOD_LIMITS } from '../schemas/limits';
 import { foodLogApi } from './foodLogApi';
@@ -73,24 +73,46 @@ export interface FoodSearchInput {
 
 const SEARCH_CACHE_MS = 10 * 60_000;
 
+/** Offset of the page after `lastPage`, or `undefined` when there is none. */
+function nextSearchOffset(
+  input: FoodSearchInput | null,
+  lastPage: readonly FoodItem[],
+  lastOffset: number,
+): number | undefined {
+  if (!input || input.useAiParse || lastPage.length < FOOD_LIMITS.searchPageSize) return undefined;
+  const next = lastOffset + lastPage.length;
+  return next > FOOD_LIMITS.searchOffsetMax ? undefined : next;
+}
+
 /**
- * POST /food-log/text: catalog search, or AI parsing of a meal description. Cached per
- * search, so going back from Review & Confirm shows the same results without a new request.
- * `null` searches nothing. No automatic retry: the screen has a Retry button.
+ * POST /food-log/text: catalog search, or AI parsing of a meal description. Catalog results
+ * come in pages of 10 (`fetchNextPage` loads the next one); an AI parse is a single page.
+ * `data` is every loaded result in order. Cached per search, so going back from Review &
+ * Confirm shows the same results without a new request. `null` searches nothing.
+ * No automatic retry: the screen has a Retry button.
  */
 export function useFoodSearch(input: FoodSearchInput | null) {
-  return useQuery({
+  return useInfiniteQuery({
     queryKey: input
       ? foodSearchKeys.search(input.meal, input.query, input.useAiParse)
       : foodSearchKeys.all,
-    queryFn: async ({ signal }) => {
+    queryFn: async ({ signal, pageParam }) => {
       if (!input) return [];
       const results = await foodLogApi.searchText(
-        { query: input.query, meal_type: input.meal, use_ai_parse: input.useAiParse },
+        {
+          query: input.query,
+          meal_type: input.meal,
+          use_ai_parse: input.useAiParse,
+          ...(pageParam > 0 && { offset: pageParam }),
+        },
         signal,
       );
       return results.map(fromFoodResult);
     },
+    initialPageParam: 0,
+    getNextPageParam: (lastPage, _pages, lastOffset) =>
+      nextSearchOffset(input, lastPage, lastOffset),
+    select: (data) => data.pages.flat(),
     enabled: input !== null,
     staleTime: SEARCH_CACHE_MS,
     gcTime: SEARCH_CACHE_MS,

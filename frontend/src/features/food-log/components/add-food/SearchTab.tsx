@@ -7,6 +7,7 @@ import type { FoodPicks } from '../../hooks/useFoodPicks';
 import { useTextSearch } from '../../hooks/useTextSearch';
 import { FOOD_LIMITS } from '../../schemas/limits';
 import { ErrorBanner } from '../ErrorBanner';
+import { SearchMoreFooter } from './SearchMoreFooter';
 import { SearchResultsList } from './SearchResultsList';
 import styles from './SearchTab.module.css';
 
@@ -19,10 +20,8 @@ export interface SearchTabProps {
 /** add_food_sheet.dart `TextFoodScreen`: search USDA by name or let the AI parse a meal. */
 export function SearchTab({ meal, sessionKey, picks }: SearchTabProps) {
   const { t } = useTranslation(['addFood', 'common']);
-  const { form, search, hasSearched, lastQuery, submitSearch, retry, clear } = useTextSearch(
-    meal,
-    sessionKey,
-  );
+  const { form, search, searching, hasSearched, lastQuery, submitSearch, retry, clear } =
+    useTextSearch(meal, sessionKey);
   const query = form.watch('query');
   const queryError = form.formState.errors.query?.message;
 
@@ -62,7 +61,7 @@ export function SearchTab({ meal, sessionKey, picks }: SearchTabProps) {
           className={cn(styles.action, styles.search)}
           aria-label={t('common:actions.search')}
           title={t('common:actions.search')}
-          disabled={search.isFetching}
+          disabled={searching}
         >
           <Icon name="search" />
         </button>
@@ -71,7 +70,7 @@ export function SearchTab({ meal, sessionKey, picks }: SearchTabProps) {
           className={cn(styles.action, styles.ai)}
           aria-label={t('search.aiParse')}
           title={t('search.aiParseHint')}
-          disabled={search.isFetching}
+          disabled={searching}
           onClick={(event) => void submitSearch(true)(event)}
         >
           <Icon name="autoAwesome" />
@@ -79,26 +78,34 @@ export function SearchTab({ meal, sessionKey, picks }: SearchTabProps) {
       </form>
 
       <div className={styles.results}>
-        {search.isFetching && (
+        {searching && (
           <div className={styles.status}>
             <Spinner size={32} label={t('search.searching')} />
           </div>
         )}
-        {!search.isFetching && search.isError && (
+        {!searching && search.isError && !search.isFetchNextPageError && (
           <ErrorBanner
             className={styles.error}
             message={getErrorMessage(search.error)}
             onRetry={retry}
           />
         )}
-        {!search.isFetching && search.isSuccess && search.data.length > 0 && (
-          <SearchResultsList
-            results={search.data}
-            isSelected={picks.isSelected}
-            onToggle={picks.toggle}
-          />
+        {!searching && search.data && search.data.length > 0 && (
+          <>
+            <SearchResultsList
+              results={search.data}
+              isSelected={picks.isSelected}
+              onToggle={picks.toggle}
+            />
+            <SearchMoreFooter
+              hasNextPage={search.hasNextPage}
+              isFetchingNextPage={search.isFetchingNextPage}
+              isFetchNextPageError={search.isFetchNextPageError}
+              fetchNextPage={search.fetchNextPage}
+            />
+          </>
         )}
-        {!search.isFetching && search.isSuccess && search.data.length === 0 && (
+        {!searching && search.isSuccess && search.data.length === 0 && (
           <p className={styles.status}>{t('search.noResults', { query: lastQuery })}</p>
         )}
         {!hasSearched && <p className={styles.status}>{t('search.prompt')}</p>}
