@@ -3,6 +3,8 @@ import { Button, Dialog, showSnackbar } from '@/components';
 import { getErrorMessage } from '@/lib/api';
 import type { FoodLogItemDto } from '@/types/api';
 import { useDeleteFoodItem } from '../api/useFoodLogQueries';
+import { useFoodName } from '../hooks/useFoodName';
+import { namesOf } from '../model/foodName';
 import styles from './RemoveItemDialog.module.css';
 
 export interface RemoveItemDialogProps {
@@ -13,6 +15,7 @@ export interface RemoveItemDialogProps {
 /** "Remove item?" AlertDialog of `_FoodItemTile`; stays open until the delete finishes. */
 export function RemoveItemDialog({ item, onClose }: RemoveItemDialogProps) {
   const { t } = useTranslation(['foodLog', 'common']);
+  const foodName = useFoodName();
   const deleteItem = useDeleteFoodItem();
 
   const remove = () => {
@@ -48,7 +51,7 @@ export function RemoveItemDialog({ item, onClose }: RemoveItemDialogProps) {
         </>
       }
     >
-      {t('remove.question', { name: item?.food_name ?? '' })}
+      {t('remove.question', { name: item ? foodName(namesOf(item)) : '' })}
     </Dialog>
   );
 }

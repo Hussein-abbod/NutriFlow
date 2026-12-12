@@ -6,6 +6,7 @@ export interface RecipeIngredient {
   /** Client-only key of the catalog food, so it is added to a recipe only once. */
   key: string;
   foodName: string;
+  foodNameAr?: string;
   brandName: string | null;
   fdcId: number | null;
   unit: 'g' | 'ml';
@@ -46,6 +47,7 @@ export function ingredientFromFoodItem(item: FoodItem): RecipeLine {
     ingredient: {
       key: ingredientIdentity(item),
       foodName: item.foodName,
+      ...(item.foodNameAr && { foodNameAr: item.foodNameAr }),
       brandName: item.brandName,
       fdcId: item.fdcId,
       unit,
@@ -71,6 +73,7 @@ export function ingredientFromDto(dto: CustomFoodIngredientDto): RecipeLine {
   return {
     ingredient: {
       ...ingredient,
+      ...(dto.food_name_ar && { foodNameAr: dto.food_name_ar }),
       key: ingredientIdentity(ingredient),
       unit: dto.unit,
       gramsPerUnit: dto.amount > 0 ? dto.grams / dto.amount : 1,
@@ -125,6 +128,7 @@ export function toIngredientRequest(line: RecipeLine): CustomFoodIngredientDto {
   const { ingredient, amount } = line;
   return {
     food_name: ingredient.foodName,
+    ...(ingredient.foodNameAr && { food_name_ar: ingredient.foodNameAr }),
     brand_name: ingredient.brandName,
     fdc_id: ingredient.fdcId !== null && ingredient.fdcId > 0 ? ingredient.fdcId : null,
     amount,

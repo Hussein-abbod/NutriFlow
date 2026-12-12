@@ -11,7 +11,13 @@ import { toIsoDay } from '../model/dates';
 const today = toIsoDay(new Date());
 const items = [
   buildLogItem({ id: 11, food_name: 'Rice, white, cooked', quantity: 200, unit: 'g' }),
-  buildLogItem({ id: 12, food_name: 'Egg, whole', quantity: 2, unit: 'large egg' }),
+  buildLogItem({
+    id: 12,
+    food_name: 'Egg, whole',
+    food_name_ar: 'بيض، كامل',
+    quantity: 2,
+    unit: 'large egg',
+  }),
 ];
 
 describe('FoodLogPage in Arabic', () => {
@@ -35,7 +41,9 @@ describe('FoodLogPage in Arabic', () => {
     expect(within(breakfast).getByText('عنصران')).toBeInTheDocument();
     expect(within(breakfast).getByText('200 غ')).toBeInTheDocument();
     expect(within(breakfast).getByRole('button', { name: 'أضف طعامًا إلى الفطور' })).toBeVisible();
-    expect(within(breakfast).getByRole('button', { name: 'إزالة Egg, whole' })).toBeVisible();
+    expect(within(breakfast).getByRole('button', { name: 'إزالة بيض، كامل' })).toBeVisible();
+    expect(within(breakfast).getByText('بيض، كامل')).toBeVisible();
+    expect(within(breakfast).getByText('Rice, white, cooked')).toBeVisible(); // no Arabic name
     expect(screen.getByRole('region', { name: 'الغداء' })).toHaveTextContent(
       'لم تُسجَّل أي أطعمة بعد',
     );

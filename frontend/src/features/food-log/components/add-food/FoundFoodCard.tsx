@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components';
+import { useFoodName } from '../../hooks/useFoodName';
 import { portionNutrition, type FoodItem } from '../../model/foodItem';
 import { QuantityStepper } from '../QuantityStepper';
 import styles from './FoundFoodCard.module.css';
@@ -14,10 +15,12 @@ export interface FoundFoodCardProps {
 /** `_FoundFoodCard`: the scanned product, its amount and kcal, Rescan / Confirm. */
 export function FoundFoodCard({ item, onQuantityChange, onRescan, onConfirm }: FoundFoodCardProps) {
   const { t } = useTranslation(['addFood', 'common']);
+  const foodName = useFoodName();
+  const name = foodName(item);
   return (
     <section className={styles.card} aria-labelledby="found-food-name">
       <h2 id="found-food-name" className={styles.name} dir="auto">
-        {item.foodName}
+        {name}
       </h2>
       {item.brandName && (
         <p className={styles.brand} dir="auto">
@@ -27,7 +30,7 @@ export function FoundFoodCard({ item, onQuantityChange, onRescan, onConfirm }: F
       <div className={styles.stepper}>
         <QuantityStepper
           size="large"
-          foodName={item.foodName}
+          foodName={name}
           quantity={item.quantity}
           unit={item.unit}
           portions={item.portions}

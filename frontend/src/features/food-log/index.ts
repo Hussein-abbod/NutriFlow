@@ -2,6 +2,7 @@ export { FoodLogPage } from './pages/FoodLogPage';
 export { foodLogPaths } from './paths';
 export { foodLogKeys } from './api/queryKeys';
 export { QuantityStepper } from './components/QuantityStepper';
+export { useFoodName } from './hooks/useFoodName';
 export { toIsoDay } from './model/dates';
 export {
   availableUnits,

@@ -23,6 +23,8 @@ export interface FoodItem {
   key: string;
   fdcId: number | null;
   foodName: string;
+  /** Arabic name, shown instead of `foodName` in Arabic (see `useFoodName`). */
+  foodNameAr?: string;
   brandName: string | null;
   quantity: number;
   unit: string;
@@ -53,6 +55,7 @@ export function fromFoodResult(result: FoodItemResultDto): FoodItem {
     key: newKey(),
     fdcId: result.fdc_id,
     foodName: result.food_name || 'Unknown',
+    ...(result.food_name_ar && { foodNameAr: result.food_name_ar }),
     brandName: result.brand_name,
     quantity: defaultQty,
     unit: defaultUnit,
@@ -257,6 +260,7 @@ export function itemAmount(item: FoodItem): FoodItemAmountDto {
 export function toSubmitItem(item: FoodItem): FoodItemSubmitDto {
   return {
     food_name: item.foodName,
+    ...(item.foodNameAr && { food_name_ar: item.foodNameAr }),
     brand_name: item.brandName,
     ...itemAmount(item),
     ...(item.portions && {

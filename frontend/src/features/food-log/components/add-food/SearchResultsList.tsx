@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { Icon } from '@/components';
 import { cn } from '@/lib/utils/cn';
+import { useFoodName } from '../../hooks/useFoodName';
 import { formatQuantity, portionNutrition, type FoodItem } from '../../model/foodItem';
 import styles from './SearchResultsList.module.css';
 
@@ -35,6 +36,7 @@ export function SearchResultsList({
   className,
 }: SearchResultsListProps) {
   const { t } = useTranslation(['addFood', 'common']);
+  const foodName = useFoodName();
   const kcal = t('common:units.kcal');
   return (
     <ul className={cn(styles.list, className)} aria-label={label ?? t('results.label')}>
@@ -56,7 +58,7 @@ export function SearchResultsList({
                   />
                 )}
                 <p className={styles.name} dir="auto">
-                  {item.foodName}
+                  {foodName(item)}
                 </p>
               </div>
               <p className={styles.detail} dir="auto">
@@ -67,7 +69,7 @@ export function SearchResultsList({
               <button
                 type="button"
                 className={styles.edit}
-                aria-label={t('results.edit', { name: item.foodName })}
+                aria-label={t('results.edit', { name: foodName(item) })}
                 onClick={() => onEdit(item)}
               >
                 <Icon name="edit" size={20} />
@@ -76,7 +78,7 @@ export function SearchResultsList({
             <button
               type="button"
               className={styles.add}
-              aria-label={t('results.add', { name: item.foodName })}
+              aria-label={t('results.add', { name: foodName(item) })}
               aria-pressed={selected}
               onClick={() => onToggle(item)}
             >

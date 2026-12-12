@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { delay, http, HttpResponse } from 'msw';
 import { describe, expect, it, vi } from 'vitest';
 import { SnackbarHost } from '@/components';
+import { useLanguageStore } from '@/lib/i18n';
 import type { TextSearchRequestDto } from '@/types/api';
 import { buildFoodResult, TEST_API } from '@/test/fixtures';
 import { createTestQueryClient, renderWithQuery } from '@/test/renderWithProviders';
@@ -162,6 +163,29 @@ describe('TextSearchPanel', () => {
       'Rice, white, long-grain, cooked',
       'Chicken Strips',
     ]);
+  });
+
+  it('searches in Arabic and names the foods in Arabic when the server has their names', async () => {
+    useLanguageStore.getState().setLanguage('ar');
+    const requests = searchReturns([
+      buildFoodResult({ food_name_ar: 'أرز، أبيض، حبة طويلة، مطبوخ' }),
+      chicken,
+    ]);
+    const { user, onReview } = renderPanel();
+
+    await user.type(screen.getByRole('textbox', { name: 'ابحث عن طعام' }), 'رز أبيض{Enter}');
+    const results = await screen.findByRole('list', { name: 'نتائج البحث' });
+    expect(within(results).getByText('أرز، أبيض، حبة طويلة، مطبوخ')).toBeInTheDocument();
+    expect(within(results).getByText('Chicken Strips')).toBeInTheDocument();
+    expect(requests).toEqual([{ query: 'رز أبيض', meal_type: 'lunch', use_ai_parse: false }]);
+
+    await user.click(screen.getByRole('button', { name: 'إضافة أرز، أبيض، حبة طويلة، مطبوخ' }));
+    await user.click(screen.getByRole('button', { name: 'مراجعة وتأكيد' }));
+    const [items] = onReview.mock.calls[0] as [{ foodName: string; foodNameAr?: string }[]];
+    expect(items[0]).toMatchObject({
+      foodName: 'Rice, white, long-grain, cooked',
+      foodNameAr: 'أرز، أبيض، حبة طويلة، مطبوخ',
+    });
   });
 
   it('restores the query, results and picks when the same visit comes back', async () => {
