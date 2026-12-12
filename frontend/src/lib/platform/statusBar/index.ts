@@ -1,0 +1,1 @@
+export { initStatusBar } from './initStatusBar';
