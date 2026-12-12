@@ -5,6 +5,7 @@ import {
   availableUnits,
   portionNutrition,
   QuantityStepper,
+  useFoodName,
   type FoodItem,
 } from '@/features/food-log';
 import { formatCalories, portionAmount } from '../../utils/foodDraft';
@@ -25,12 +26,14 @@ export function DraftItemRow({
   onRemove,
 }: DraftItemRowProps) {
   const { t } = useTranslation(['coach', 'common']);
+  const foodName = useFoodName();
+  const name = foodName(item);
   const unitId = useId();
   const amount = portionAmount(item);
   return (
     <div className={styles.row}>
       <div className={styles.top}>
-        <p className={styles.name}>{item.foodName}</p>
+        <p className={styles.name}>{name}</p>
         <p className={styles.kcal}>
           {formatCalories(portionNutrition(item).calories)}
           <span className={styles.kcalUnit}>{` ${t('common:units.kcal')}`}</span>
@@ -38,7 +41,7 @@ export function DraftItemRow({
         <button
           type="button"
           className={styles.remove}
-          aria-label={t('draft.remove', { name: item.foodName })}
+          aria-label={t('draft.remove', { name: name })}
           onClick={onRemove}
         >
           <Icon name="close" size={18} />
@@ -48,7 +51,7 @@ export function DraftItemRow({
       <div className={styles.controls}>
         <span className={styles.stepper}>
           <QuantityStepper
-            foodName={item.foodName}
+            foodName={name}
             quantity={item.quantity}
             unit={item.unit}
             portions={item.portions}
@@ -57,7 +60,7 @@ export function DraftItemRow({
           />
         </span>
         <label htmlFor={unitId} className="visually-hidden">
-          {t('draft.unitFor', { name: item.foodName })}
+          {t('draft.unitFor', { name: name })}
         </label>
         <span className={styles.unitField}>
           <select

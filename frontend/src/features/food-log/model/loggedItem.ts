@@ -20,6 +20,7 @@ export function fromLoggedItem(item: FoodLogItemDto): FoodItem {
     key: `logged-${item.id}-${quantity}-${unit}`,
     fdcId: null,
     foodName: item.food_name,
+    ...(item.food_name_ar && { foodNameAr: item.food_name_ar }),
     brandName: item.brand_name,
     quantity,
     unit,

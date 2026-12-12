@@ -2,7 +2,9 @@ import { useTranslation } from 'react-i18next';
 import { Icon } from '@/components';
 import { cn } from '@/lib/utils/cn';
 import type { FoodLogItemDto } from '@/types/api';
+import { useFoodName } from '../../hooks/useFoodName';
 import { formatQuantity } from '../../model/foodItem';
+import { namesOf } from '../../model/foodName';
 import { formatGrams, type MealTotals } from '../../model/mealTotals';
 import { unitLabel } from '../../model/units';
 import styles from './MealItemsTable.module.css';
@@ -40,6 +42,7 @@ export function MealItemsTable({
   onRemove,
 }: MealItemsTableProps) {
   const { t } = useTranslation(['foodLog', 'common']);
+  const foodName = useFoodName();
   return (
     <div className={styles.frame}>
       <table className={styles.table}>
@@ -79,6 +82,7 @@ export function MealItemsTable({
         <tbody>
           {items.map((item) => {
             const portion = portionOf(item);
+            const name = foodName(namesOf(item));
             return (
               <tr key={item.id}>
                 <th scope="row" className={styles.food}>
@@ -87,13 +91,13 @@ export function MealItemsTable({
                     className={styles.edit}
                     aria-label={
                       portion
-                        ? t('meal.editItemPortion', { name: item.food_name, portion })
-                        : t('meal.editItem', { name: item.food_name })
+                        ? t('meal.editItemPortion', { name: name, portion })
+                        : t('meal.editItem', { name: name })
                     }
                     onClick={() => onEdit(item)}
                   >
-                    <span className={styles.name} title={item.food_name} dir="auto">
-                      {item.food_name}
+                    <span className={styles.name} title={name} dir="auto">
+                      {name}
                     </span>
                     <span className={styles.portion}>
                       {portion}
@@ -111,7 +115,7 @@ export function MealItemsTable({
                   <button
                     type="button"
                     className={styles.remove}
-                    aria-label={t('meal.removeItem', { name: item.food_name })}
+                    aria-label={t('meal.removeItem', { name: name })}
                     onClick={() => onRemove(item)}
                   >
                     <Icon name="close" size={16} />

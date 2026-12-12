@@ -187,6 +187,8 @@ export interface FoodItemResultDto {
   fdc_id: number | null;
   food_id?: number | null;
   food_name: string;
+  /** Arabic name of the catalog food, when the server has one. */
+  food_name_ar?: string | null;
   brand_name: string | null;
   is_verified?: boolean;
   is_liquid?: boolean;
@@ -223,6 +225,8 @@ export type FoodItemUpdateDto = FoodItemAmountDto;
 
 export interface FoodItemSubmitDto extends FoodItemAmountDto {
   food_name: string;
+  /** Arabic name of the catalog food, when the server has one. */
+  food_name_ar?: string | null;
   brand_name: string | null;
   portions?: FoodPortionDto[];
   is_liquid?: boolean;
@@ -241,6 +245,8 @@ export interface FoodSubmitRequestDto {
 export interface FoodLogItemDto {
   id: number;
   food_name: string;
+  /** Arabic name of the catalog food, when the server has one. */
+  food_name_ar?: string | null;
   brand_name: string | null;
   quantity: number | null;
   unit: string | null;
@@ -260,6 +266,8 @@ export interface FoodLogItemDto {
 /** backend: schemas.custom_food.IngredientIn — a catalog food in a recipe. */
 export interface CustomFoodIngredientDto {
   food_name: string;
+  /** Arabic name of the catalog food, when the server has one. */
+  food_name_ar?: string | null;
   brand_name: string | null;
   fdc_id: number | null;
   /** The amount as typed, in `unit`. */

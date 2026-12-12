@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { Icon, TextField } from '@/components';
 import { useIntlLocale } from '@/lib/i18n';
 import { useFormatGrams } from '../../../hooks/useFormatGrams';
+import { useFoodName } from '../../../hooks/useFoodName';
 import { lineNutrition, type RecipeLine } from '../../../model/recipe';
 import styles from './IngredientRow.module.css';
 
@@ -17,6 +18,7 @@ export interface IngredientRowProps {
 /** One ingredient of a recipe: its name, how much goes in and what that amount gives. */
 export function IngredientRow({ line, amountField, error, onRemove }: IngredientRowProps) {
   const { t } = useTranslation(['addFood', 'common']);
+  const foodName = useFoodName();
   const locale = useIntlLocale();
   const grams = useFormatGrams();
   const { ingredient } = line;
@@ -26,7 +28,7 @@ export function IngredientRow({ line, amountField, error, onRemove }: Ingredient
     <li className={styles.row}>
       <div className={styles.text}>
         <p className={styles.name} dir="auto">
-          {ingredient.foodName}
+          {foodName(ingredient)}
         </p>
         {ingredient.brandName && (
           <p className={styles.brand} dir="auto">
@@ -50,7 +52,7 @@ export function IngredientRow({ line, amountField, error, onRemove }: Ingredient
       </div>
       <TextField
         label={t('recipe.amount')}
-        aria-label={t('recipe.amountOf', { unit: ingredient.unit, name: ingredient.foodName })}
+        aria-label={t('recipe.amountOf', { unit: ingredient.unit, name: foodName(ingredient) })}
         endAdornment={
           <span className={styles.unit} aria-hidden="true">
             {ingredient.unit}
@@ -65,7 +67,7 @@ export function IngredientRow({ line, amountField, error, onRemove }: Ingredient
       <button
         type="button"
         className={styles.remove}
-        aria-label={t('results.remove', { name: ingredient.foodName })}
+        aria-label={t('results.remove', { name: foodName(ingredient) })}
         onClick={onRemove}
       >
         <Icon name="deleteOutline" size={20} />

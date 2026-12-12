@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import { Icon } from '@/components';
+import { useFoodName } from '../../hooks/useFoodName';
 import { formatQuantity, portionNutrition, type FoodItem } from '../../model/foodItem';
 import { unitLabel } from '../../model/units';
 import styles from './ConfirmItemRow.module.css';
@@ -13,6 +14,8 @@ export interface ConfirmItemRowProps {
 /** One food on FoodConfirmScreen: tap the portion pill to edit it, × to drop the food. */
 export function ConfirmItemRow({ item, onEdit, onRemove }: ConfirmItemRowProps) {
   const { t } = useTranslation('foodLog');
+  const foodName = useFoodName();
+  const name = foodName(item);
   const portion = `${formatQuantity(item.quantity)} ${unitLabel(item.unit)}`;
   const calories = Math.round(portionNutrition(item).calories);
   return (
@@ -22,7 +25,7 @@ export function ConfirmItemRow({ item, onEdit, onRemove }: ConfirmItemRowProps) 
       </span>
       <div className={styles.text}>
         <p className={styles.name} dir="auto">
-          {item.foodName}
+          {name}
         </p>
         {item.brandName && (
           <p className={styles.brand} dir="auto">
@@ -31,7 +34,7 @@ export function ConfirmItemRow({ item, onEdit, onRemove }: ConfirmItemRowProps) 
         )}
       </div>
       <button type="button" className={styles.portion} onClick={onEdit}>
-        <span className="visually-hidden">{t('meal.editItem', { name: item.foodName })}: </span>
+        <span className="visually-hidden">{t('meal.editItem', { name: name })}: </span>
         <span className={styles.portionText}>
           <span className={styles.amount}>{portion}</span>{' '}
           <span className={styles.kcal}>{t('amount.kcal', { value: calories })}</span>
@@ -41,7 +44,7 @@ export function ConfirmItemRow({ item, onEdit, onRemove }: ConfirmItemRowProps) 
       <button
         type="button"
         className={styles.remove}
-        aria-label={t('meal.removeItem', { name: item.foodName })}
+        aria-label={t('meal.removeItem', { name: name })}
         onClick={onRemove}
       >
         <Icon name="close" size={18} />

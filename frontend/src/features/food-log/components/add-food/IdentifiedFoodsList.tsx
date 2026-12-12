@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import { Button, Icon } from '@/components';
+import { useFoodName } from '../../hooks/useFoodName';
 import { portionNutrition, type FoodItem } from '../../model/foodItem';
 import { QuantityStepper } from '../QuantityStepper';
 import styles from './IdentifiedFoodsList.module.css';
@@ -19,6 +20,7 @@ export function IdentifiedFoodsList({
   onReview,
 }: IdentifiedFoodsListProps) {
   const { t } = useTranslation(['addFood', 'common']);
+  const foodName = useFoodName();
   return (
     <div className={styles.wrapper}>
       <ul className={styles.list}>
@@ -26,12 +28,12 @@ export function IdentifiedFoodsList({
           <li key={item.key} className={styles.card}>
             <div className={styles.titleRow}>
               <p className={styles.name} dir="auto">
-                {item.foodName}
+                {foodName(item)}
               </p>
               <button
                 type="button"
                 className={styles.remove}
-                aria-label={t('results.remove', { name: item.foodName })}
+                aria-label={t('results.remove', { name: foodName(item) })}
                 onClick={() => onRemove(item.key)}
               >
                 <Icon name="deleteOutline" size={20} />
@@ -44,7 +46,7 @@ export function IdentifiedFoodsList({
             )}
             <div className={styles.portionRow}>
               <QuantityStepper
-                foodName={item.foodName}
+                foodName={foodName(item)}
                 quantity={item.quantity}
                 unit={item.unit}
                 onChange={(quantity) => onQuantityChange(item.key, quantity)}
