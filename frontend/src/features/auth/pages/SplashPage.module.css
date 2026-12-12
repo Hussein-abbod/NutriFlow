@@ -14,6 +14,12 @@
   color: var(--color-white);
 }
 
+/* After a refresh: the page background only, while the session comes back. */
+.restoring {
+  min-height: 100dvh;
+  background: var(--color-background);
+}
+
 .logoStack {
   display: grid;
   place-items: center;

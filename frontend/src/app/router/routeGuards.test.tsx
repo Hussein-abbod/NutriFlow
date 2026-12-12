@@ -25,6 +25,20 @@ describe('splash + route guards', () => {
     expect(await screen.findByRole('heading', { name: 'Welcome Back' })).toBeInTheDocument();
   });
 
+  it('skips the splash after a refresh in the same tab', async () => {
+    window.sessionStorage.setItem('nf_splash_seen', '1');
+    renderApp('/');
+    expect(screen.getByRole('main', { name: 'Loading NutriFlow' })).toBeInTheDocument();
+    expect(screen.queryByText('Smart Nutrition Tracking')).not.toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Welcome Back' })).toBeInTheDocument();
+  });
+
+  it('remembers that the splash was shown in this tab', async () => {
+    renderApp('/');
+    await screen.findByRole('heading', { name: 'Welcome Back' });
+    expect(window.sessionStorage.getItem('nf_splash_seen')).toBe('1');
+  });
+
   it('sends anonymous users from protected routes to login', async () => {
     const { router } = renderApp('/home');
     await waitFor(() => expect(router.state.location.pathname).toBe('/login'));

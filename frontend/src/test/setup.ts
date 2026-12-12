@@ -45,5 +45,6 @@ afterEach(() => {
   useThemeStore.setState({ preference: 'system' });
   useLanguageStore.getState().setLanguage('en');
   window.localStorage.clear();
+  window.sessionStorage.clear();
 });
 afterAll(() => server.close());
