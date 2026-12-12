@@ -148,6 +148,7 @@ def test_the_coach_is_told_to_answer_short_and_in_arabic(client, auth_headers, c
     assert response.json()["content"] == "جواب المدرب"
     system_prompt = coach.prompts[0][0].content
     assert "Modern Standard Arabic" in system_prompt
+    assert "never kcal or g: سعرة حرارية" in system_prompt
     assert "1-3 short sentences" in system_prompt
     assert "ask ONE short question" in system_prompt
 
