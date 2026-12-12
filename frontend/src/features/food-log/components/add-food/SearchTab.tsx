@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { Icon, Spinner, TextField } from '@/components';
 import { getErrorMessage } from '@/lib/api';
 import { cn } from '@/lib/utils/cn';
@@ -17,6 +18,7 @@ export interface SearchTabProps {
 
 /** add_food_sheet.dart `TextFoodScreen`: search USDA by name or let the AI parse a meal. */
 export function SearchTab({ meal, sessionKey, picks }: SearchTabProps) {
+  const { t } = useTranslation(['addFood', 'common']);
   const { form, search, hasSearched, lastQuery, submitSearch, retry, clear } = useTextSearch(
     meal,
     sessionKey,
@@ -33,7 +35,8 @@ export function SearchTab({ meal, sessionKey, picks }: SearchTabProps) {
         onSubmit={(event) => void submitSearch(false)(event)}
       >
         <TextField
-          label="Search food"
+          label={t('search.field')}
+          dir="auto"
           icon="search"
           className={styles.field}
           autoComplete="off"
@@ -45,7 +48,7 @@ export function SearchTab({ meal, sessionKey, picks }: SearchTabProps) {
               <button
                 type="button"
                 className={styles.clear}
-                aria-label="Clear search"
+                aria-label={t('search.clear')}
                 onClick={clear}
               >
                 <Icon name="close" size={20} />
@@ -57,8 +60,8 @@ export function SearchTab({ meal, sessionKey, picks }: SearchTabProps) {
         <button
           type="submit"
           className={cn(styles.action, styles.search)}
-          aria-label="Search"
-          title="Search"
+          aria-label={t('common:actions.search')}
+          title={t('common:actions.search')}
           disabled={search.isFetching}
         >
           <Icon name="search" />
@@ -66,8 +69,8 @@ export function SearchTab({ meal, sessionKey, picks }: SearchTabProps) {
         <button
           type="button"
           className={cn(styles.action, styles.ai)}
-          aria-label="AI Parse"
-          title="AI Parse: describe your whole meal"
+          aria-label={t('search.aiParse')}
+          title={t('search.aiParseHint')}
           disabled={search.isFetching}
           onClick={(event) => void submitSearch(true)(event)}
         >
@@ -78,7 +81,7 @@ export function SearchTab({ meal, sessionKey, picks }: SearchTabProps) {
       <div className={styles.results}>
         {search.isFetching && (
           <div className={styles.status}>
-            <Spinner size={32} label="Searching" />
+            <Spinner size={32} label={t('search.searching')} />
           </div>
         )}
         {!search.isFetching && search.isError && (
@@ -96,12 +99,9 @@ export function SearchTab({ meal, sessionKey, picks }: SearchTabProps) {
           />
         )}
         {!search.isFetching && search.isSuccess && search.data.length === 0 && (
-          <p className={styles.status}>
-            No foods found for “{lastQuery}”. Try another name, or describe your meal and tap AI
-            Parse.
-          </p>
+          <p className={styles.status}>{t('search.noResults', { query: lastQuery })}</p>
         )}
-        {!hasSearched && <p className={styles.status}>Search for food above</p>}
+        {!hasSearched && <p className={styles.status}>{t('search.prompt')}</p>}
       </div>
     </>
   );

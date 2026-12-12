@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { Navigate, useLocation } from 'react-router';
 import { Button, Spinner, StaggeredEntrance } from '@/components';
 import { ConfirmItemRow } from '../components/confirm/ConfirmItemRow';
@@ -6,7 +7,6 @@ import { EditFoodItemSheet } from '../components/confirm/EditFoodItemSheet';
 import { SubpageLayout } from '../components/SubpageLayout';
 import { useAddFoodTarget } from '../hooks/useAddFoodFlow';
 import { useFoodConfirm } from '../hooks/useFoodConfirm';
-import { mealLabel } from '../model/meals';
 import { foodLogPaths, type AddFoodTarget } from '../paths';
 import { confirmStateSchema, type ConfirmState } from '../schemas/foodLogSchemas';
 import styles from './FoodConfirmPage.module.css';
@@ -26,16 +26,20 @@ export function FoodConfirmPage() {
 }
 
 function FoodConfirm({ target, initial }: { target: AddFoodTarget; initial: ConfirmState }) {
+  const { t } = useTranslation(['foodLog', 'common']);
   const confirm = useFoodConfirm(target, initial);
   const canSubmit = confirm.items.length > 0 && !confirm.submitting;
 
   return (
-    <SubpageLayout title={`Confirm ${mealLabel(target.meal)}`} fallback={foodLogPaths.log}>
+    <SubpageLayout
+      title={t('pages.confirm', { meal: t(`common:meals.${target.meal}`) })}
+      fallback={foodLogPaths.log}
+    >
       <StaggeredEntrance index={0} {...SUMMARY_ENTRANCE}>
         <ConfirmSummaryCard totals={confirm.totals} />
       </StaggeredEntrance>
 
-      <ul className={styles.items} aria-label="Foods in this meal">
+      <ul className={styles.items} aria-label={t('confirm.foodsInMeal')}>
         {confirm.items.map((item, index) => (
           <li key={item.key}>
             <StaggeredEntrance index={index} {...ITEM_ENTRANCE}>
@@ -48,9 +52,7 @@ function FoodConfirm({ target, initial }: { target: AddFoodTarget; initial: Conf
           </li>
         ))}
       </ul>
-      {confirm.items.length === 0 && (
-        <p className={styles.empty}>No foods left. Go back to add some.</p>
-      )}
+      {confirm.items.length === 0 && <p className={styles.empty}>{t('confirm.empty')}</p>}
 
       <div className={styles.footer}>
         <Button
@@ -66,10 +68,10 @@ function FoodConfirm({ target, initial }: { target: AddFoodTarget; initial: Conf
               <span aria-hidden="true" className={styles.spinner}>
                 <Spinner size={20} strokeWidth={2.5} color="currentColor" />
               </span>
-              Logging meal...
+              {t('confirm.logging')}
             </>
           ) : (
-            'Log Meal'
+            t('confirm.logMeal')
           )}
         </Button>
       </div>

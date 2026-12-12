@@ -1,4 +1,5 @@
 import { useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Button, Icon } from '@/components';
 import { useSessionStore } from '@/features/auth';
 import { useOnlineStatus } from '@/hooks/useOnlineStatus';
@@ -10,6 +11,7 @@ import styles from './OfflineScreen.module.css';
  * when the connection comes back.
  */
 export function OfflineScreen() {
+  const { t } = useTranslation();
   const online = useOnlineStatus();
   const retryRestore = useSessionStore((state) => state.retryRestore);
 
@@ -23,18 +25,18 @@ export function OfflineScreen() {
       <span className={styles.badge} aria-hidden="true">
         <Icon name="cloudOff" size={40} />
       </span>
-      <h1 className={styles.title}>{online ? "Can't reach NutriFlow" : "You're offline"}</h1>
+      <h1 className={styles.title}>
+        {t(online ? 'connection.unreachableTitle' : 'connection.offlineTitle')}
+      </h1>
       <p className={styles.message}>
-        {online
-          ? "Our server isn't answering right now. Your data is safe; please try again in a moment."
-          : 'NutriFlow needs an internet connection to load your meals and goals. We’ll try again as soon as you’re back online.'}
+        {t(online ? 'connection.unreachableMessage' : 'connection.offlineMessage')}
       </p>
       <Button
         variant="primary"
         leadingIcon={<Icon name="refresh" size={20} />}
         onClick={retryRestore}
       >
-        Try again
+        {t('actions.retry')}
       </Button>
     </main>
   );

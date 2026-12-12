@@ -1,0 +1,75 @@
+{
+  "header": {
+    "title": "Profile",
+    "fallbackName": "User",
+    "edit": "Edit profile",
+    "save": "Save profile",
+    "saving": "Saving profile"
+  },
+  "loading": "Loading profile",
+  "personal": {
+    "title": "Personal Information",
+    "fullName": "Full Name",
+    "age": "Age",
+    "height": "Height ({{unit}})",
+    "weight": "Weight ({{unit}})",
+    "saveChanges": "Save changes",
+    "saved": "Profile updated successfully"
+  },
+  "allergies": {
+    "title": "Food Allergies",
+    "edit": "Edit allergies",
+    "empty": "No allergies listed",
+    "sheetTitle": "Edit Allergies",
+    "common": "Common allergies",
+    "none": "None",
+    "other": "Other allergies (optional)",
+    "otherHint": "Separate with commas, e.g. Strawberries, kiwi",
+    "saving": "Saving allergies",
+    "saved": "Allergies updated"
+  },
+  "account": {
+    "title": "Account",
+    "changePassword": "Change Password",
+    "extendGoal_one": "Extend Goal ({{count}} Week)",
+    "extendGoal_other": "Extend Goal ({{count}} Weeks)",
+    "resetGoal": "Reset Goal",
+    "logout": "Logout"
+  },
+  "password": {
+    "title": "Change Password",
+    "current": "Current Password",
+    "new": "New Password",
+    "confirm": "Confirm New Password",
+    "saving": "Changing password",
+    "saved": "Password changed. Other devices have been signed out."
+  },
+  "errors": {
+    "currentPasswordRequired": "Enter your current password",
+    "passwordMustDiffer": "Choose a password different from the current one",
+    "ageRange": "Enter a valid age ({{min}}-{{max}})",
+    "heightRange": "Enter {{min}}-{{max}} cm",
+    "weightRange": "Enter {{min}}-{{max}} kg"
+  },
+  "settings": {
+    "title": "App Settings",
+    "language": "Language",
+    "theme": "Theme",
+    "themes": { "system": "System", "light": "Light", "dark": "Dark" },
+    "reminders": {
+      "label": "Meal reminders",
+      "description": "At {{times}} while NutriFlow is open, and when you reach your daily target.",
+      "blocked": "Notifications are blocked. Allow them for this site in your browser settings.",
+      "unsupported": "This browser can't show notifications. On iPhone or iPad, add NutriFlow to your Home Screen first.",
+      "turnedOn": "Meal reminders are on",
+      "blockedToast": "Notifications are blocked in your browser"
+    },
+    "install": {
+      "label": "Install the app",
+      "description": "Open NutriFlow from your home screen, full screen and faster.",
+      "manual": "In Safari, tap Share, then “Add to Home Screen”.",
+      "action": "Install",
+      "installed": "NutriFlow was added to your home screen"
+    }
+  }
+}

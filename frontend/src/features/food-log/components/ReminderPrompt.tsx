@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { Button, Icon, showSnackbar } from '@/components';
 import {
   reminderTimesLabel,
@@ -11,6 +12,7 @@ import styles from './ReminderPrompt.module.css';
  * once, and only while the browser has not been asked yet (Flutter asked at app start).
  */
 export function ReminderPrompt() {
+  const { t } = useTranslation('foodLog');
   const { canAsk, asking, enable } = useReminderSettings();
   const dismissed = useNotificationSettings((state) => state.promptDismissed);
   const dismiss = useNotificationSettings((state) => state.dismissPrompt);
@@ -19,9 +21,8 @@ export function ReminderPrompt() {
   const turnOn = async () => {
     const status = await enable();
     dismiss();
-    if (status === 'on') showSnackbar('Meal reminders are on');
-    else if (status === 'blocked')
-      showSnackbar('Notifications are blocked in your browser', 'error');
+    if (status === 'on') showSnackbar(t('reminder.on'));
+    else if (status === 'blocked') showSnackbar(t('reminder.blocked'), 'error');
   };
 
   return (
@@ -31,22 +32,20 @@ export function ReminderPrompt() {
       </span>
       <div className={styles.text}>
         <h2 id="reminder-prompt-title" className={styles.title}>
-          Get meal reminders?
+          {t('reminder.title')}
         </h2>
-        <p className={styles.body}>
-          A nudge at {reminderTimesLabel()} to log your meals, and a cheer when you hit your target.
-        </p>
+        <p className={styles.body}>{t('reminder.body', { times: reminderTimesLabel() })}</p>
         <div className={styles.actions}>
           <Button variant="text" onClick={dismiss} disabled={asking}>
-            Not now
+            {t('reminder.notNow')}
           </Button>
           <Button
             variant="outlined"
             loading={asking}
-            loadingLabel="Turning on reminders"
+            loadingLabel={t('reminder.turningOn')}
             onClick={() => void turnOn()}
           >
-            Turn on
+            {t('reminder.turnOn')}
           </Button>
         </div>
       </div>

@@ -1,26 +1,25 @@
 import { z } from 'zod';
-import { EMAIL_MAX_LENGTH, FULL_NAME_MAX_LENGTH, newPasswordField } from './fieldRules';
+import { translated } from '@/lib/i18n';
+import { EMAIL_MAX_LENGTH, fullNameField, newPasswordField } from './fieldRules';
+
+const INVALID_EMAIL = translated('auth:errors.emailInvalidShort');
 
 /** step_welcome.dart validators + backend UserCreate limits. */
 export const registerSchema = z
   .object({
-    fullName: z
-      .string()
-      .trim()
-      .min(1, 'Required')
-      .max(FULL_NAME_MAX_LENGTH, `Max ${FULL_NAME_MAX_LENGTH} characters`),
+    fullName: fullNameField,
     email: z
       .string()
       .trim()
-      .min(1, 'Required')
-      .max(EMAIL_MAX_LENGTH, 'Invalid email')
-      .pipe(z.email('Invalid email')),
+      .min(1, translated('auth:errors.required'))
+      .max(EMAIL_MAX_LENGTH, INVALID_EMAIL)
+      .pipe(z.email(INVALID_EMAIL)),
     password: newPasswordField,
     confirmPassword: z.string(),
   })
   .refine((values) => values.password === values.confirmPassword, {
     path: ['confirmPassword'],
-    message: 'Passwords do not match',
+    ...translated('auth:errors.passwordsMismatch'),
   });
 
 export type RegisterFormValues = z.input<typeof registerSchema>;

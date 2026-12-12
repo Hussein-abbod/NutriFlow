@@ -27,7 +27,7 @@ export function OnboardingStep({ step, user, flow }: OnboardingStepProps) {
 
   switch (step) {
     case STEP.welcome:
-      return <WelcomeBackStep name={user.full_name ?? 'User'} onContinue={flow.start} />;
+      return <WelcomeBackStep name={user.full_name} onContinue={flow.start} />;
     case STEP.basicInfo:
       return (
         <BasicInfoStep

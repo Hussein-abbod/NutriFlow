@@ -1,12 +1,10 @@
+import { i18n } from '@/lib/i18n';
 import type { ApiErrorBodyDto, ValidationErrorItemDto } from '@/types/api';
 
 export type ApiErrorKind = 'http' | 'network' | 'timeout' | 'invalid-response';
 
-const NETWORK_MESSAGE = 'Unable to reach the server. Check your connection and try again.';
-const UNAVAILABLE_MESSAGE = 'The server is temporarily unavailable. Please try again.';
-const TIMEOUT_MESSAGE = 'The server took too long to respond. Please try again.';
-const INVALID_RESPONSE_MESSAGE = 'Unexpected response from the server.';
-const FALLBACK_MESSAGE = 'Something went wrong. Please try again.';
+/** Our own messages are translated when the error is created, in the language of that moment. */
+const fallbackMessage = () => i18n.t('errors.unknown');
 
 /** A typed error for every failed API call. `message` is safe to show to the user. */
 export class ApiError extends Error {
@@ -27,19 +25,19 @@ export class ApiError extends Error {
   }
 
   static network(): ApiError {
-    return new ApiError(NETWORK_MESSAGE, { status: 0, kind: 'network' });
+    return new ApiError(i18n.t('errors.network'), { status: 0, kind: 'network' });
   }
 
   static unavailable(): ApiError {
-    return new ApiError(UNAVAILABLE_MESSAGE, { status: 0, kind: 'network' });
+    return new ApiError(i18n.t('errors.unavailable'), { status: 0, kind: 'network' });
   }
 
   static timeout(): ApiError {
-    return new ApiError(TIMEOUT_MESSAGE, { status: 0, kind: 'timeout' });
+    return new ApiError(i18n.t('errors.timeout'), { status: 0, kind: 'timeout' });
   }
 
   static invalidResponse(status: number): ApiError {
-    return new ApiError(INVALID_RESPONSE_MESSAGE, { status, kind: 'invalid-response' });
+    return new ApiError(i18n.t('errors.invalidResponse'), { status, kind: 'invalid-response' });
   }
 
   /** Build from a FastAPI error body: `{detail: string}` or `{detail: [{loc, msg}]}`. */
@@ -50,10 +48,10 @@ export class ApiError extends Error {
     }
     if (Array.isArray(detail) && detail.length > 0) {
       const fieldErrors = toFieldErrors(detail);
-      const firstMessage = detail[0]?.msg ?? FALLBACK_MESSAGE;
+      const firstMessage = detail[0]?.msg ?? fallbackMessage();
       return new ApiError(firstMessage, { status, kind: 'http', fieldErrors });
     }
-    return new ApiError(FALLBACK_MESSAGE, { status, kind: 'http' });
+    return new ApiError(fallbackMessage(), { status, kind: 'http' });
   }
 }
 

@@ -110,7 +110,7 @@ describe('FoodConfirmPage', () => {
     await userEvents.type(quantity, '0');
     await userEvents.click(within(sheet).getByRole('button', { name: 'Update' }));
     expect(within(sheet).getByRole('alert')).toHaveTextContent(
-      'Enter an amount from 0.01 to 10000.',
+      'Enter an amount from 0.01 to 10,000.',
     );
 
     await userEvents.clear(quantity);

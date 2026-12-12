@@ -1,6 +1,8 @@
 import { useId } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Icon } from '@/components';
 import { MEALS } from '@/features/food-log';
+import { useIntlLocale } from '@/lib/i18n';
 import { cn } from '@/lib/utils/cn';
 import type { MealType } from '@/types/api';
 import styles from './MealPicker.module.css';
@@ -15,16 +17,17 @@ export interface MealPickerProps {
   hintId: string;
 }
 
-const timeFormat = new Intl.DateTimeFormat(undefined, { hour: 'numeric', minute: '2-digit' });
-
 /** "Adding to [Breakfast ▾]" with the time the food was reported. */
 export function MealPicker({ meal, onChange, reportedAt, hintId }: MealPickerProps) {
+  const { t } = useTranslation(['coach', 'common']);
+  const locale = useIntlLocale();
   const selectId = useId();
+  const time = new Intl.DateTimeFormat(locale, { hour: 'numeric', minute: '2-digit' });
   const missing = meal === null;
   return (
     <div className={styles.picker}>
       <label htmlFor={selectId} className={styles.label}>
-        Adding to
+        {t('draft.addingTo')}
       </label>
       <span className={cn(styles.field, missing && styles.missing)}>
         <select
@@ -40,19 +43,19 @@ export function MealPicker({ meal, onChange, reportedAt, hintId }: MealPickerPro
         >
           {missing && (
             <option value="" disabled>
-              Choose meal
+              {t('draft.chooseMeal')}
             </option>
           )}
           {MEALS.map((option) => (
             <option key={option.type} value={option.type}>
-              {option.label}
+              {t(`common:meals.${option.type}`)}
             </option>
           ))}
         </select>
         <Icon name="expandMore" size={18} className={styles.chevron} />
       </span>
       <time className={styles.time} dateTime={reportedAt}>
-        {timeFormat.format(new Date(reportedAt))}
+        {time.format(new Date(reportedAt))}
       </time>
     </div>
   );

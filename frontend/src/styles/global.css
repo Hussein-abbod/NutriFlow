@@ -1,4 +1,9 @@
 @import '@fontsource-variable/inter';
+/* Arabic glyphs only (unicode-range): English pages never download them. */
+@import '@fontsource/ibm-plex-sans-arabic/arabic-400.css';
+@import '@fontsource/ibm-plex-sans-arabic/arabic-500.css';
+@import '@fontsource/ibm-plex-sans-arabic/arabic-600.css';
+@import '@fontsource/ibm-plex-sans-arabic/arabic-700.css';
 @import './tokens.css';
 @import './typography.css';
 
@@ -22,6 +27,18 @@ body {
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   -webkit-tap-highlight-color: transparent;
+}
+
+/* Arabic letters join up: any letter-spacing tears the words apart. */
+html[lang='ar'] *,
+html[lang='ar'] *::before,
+html[lang='ar'] *::after {
+  letter-spacing: 0 !important;
+}
+
+/* Arrows and chevrons point the way the reading goes. */
+[dir='rtl'] .flip-in-rtl {
+  transform: scaleX(-1);
 }
 
 #root {

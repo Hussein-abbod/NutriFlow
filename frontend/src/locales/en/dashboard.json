@@ -1,0 +1,68 @@
+{
+  "header": {
+    "eyebrow": "Dashboard",
+    "title": "Today's Overview"
+  },
+  "loading": "Loading dashboard",
+  "sections": {
+    "meals": "Meal Breakdown",
+    "weekly": "Weekly Progress",
+    "goal": "Goal Progress"
+  },
+  "today": {
+    "label": "Today's calories",
+    "ring": "Calories consumed",
+    "consumedOf": "{{consumed}} of {{target}} kcal",
+    "outOf": "/ {{target}} kcal"
+  },
+  "macro": {
+    "valueText": "{{consumed}} of {{target}} g",
+    "amount": "{{consumed}}/{{target}}g · {{percent}}%"
+  },
+  "meal": {
+    "target": "Target: {{target}}",
+    "overTarget": "(over target)"
+  },
+  "weekly": {
+    "empty": "Not enough data yet",
+    "caption": "Calories in the last 7 days (target {{target}} kcal)",
+    "day": "Day",
+    "overTarget": "(over target)",
+    "tooltipOver": "over target"
+  },
+  "goal": {
+    "none": "No active goal found.",
+    "types": {
+      "lose_weight": "Lose Weight",
+      "gain_weight": "Gain Weight",
+      "maintain_weight": "Maintain Weight"
+    },
+    "daysLeft_one": "{{count}} day left",
+    "daysLeft_other": "{{count}} days left",
+    "start": "Start",
+    "current": "Current",
+    "target": "Target",
+    "weight": "{{value}}kg",
+    "progress": "Weight goal progress",
+    "ended": "Your goal period has ended. What's next?",
+    "weeks_one": "{{count}} week",
+    "weeks_other": "{{count}} weeks",
+    "extend": {
+      "button": "Extend {{weeks}}",
+      "label": "Extend goal",
+      "title": "Extend your goal by {{weeks}}?",
+      "description": "Your target date moves back by {{weeks}} and your daily calorie and macro targets adjust to match the gentler pace.",
+      "confirm": "Extend Goal",
+      "loading": "Extending goal",
+      "done": "Goal extended by {{weeks}}."
+    },
+    "reset": {
+      "button": "Reset Goal",
+      "label": "Reset goal",
+      "title": "Reset your goal?",
+      "description": "You'll set up a new goal and get new daily targets. Your food log stays as it is.",
+      "confirm": "Reset Goal",
+      "loading": "Resetting goal"
+    }
+  }
+}

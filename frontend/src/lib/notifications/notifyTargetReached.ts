@@ -1,5 +1,5 @@
 import { notifications } from '@/lib/platform/notifications';
-import { TARGET_REACHED } from './messages';
+import { targetReachedNotification } from './messages';
 import { claimTargetNotification, useNotificationSettings } from './notificationSettings';
 
 /**
@@ -10,5 +10,5 @@ export function notifyTargetReached(consumed: number, target: number, isoDay: st
   if (target <= 0 || consumed < target) return;
   if (!useNotificationSettings.getState().remindersEnabled) return;
   if (notifications.permission() !== 'granted') return;
-  if (claimTargetNotification(isoDay)) void notifications.show(TARGET_REACHED);
+  if (claimTargetNotification(isoDay)) void notifications.show(targetReachedNotification());
 }

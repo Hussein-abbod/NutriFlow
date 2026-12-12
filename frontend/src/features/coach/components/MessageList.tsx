@@ -1,4 +1,5 @@
 import { Fragment } from 'react';
+import { useTranslation } from 'react-i18next';
 import type { CoachMessageDto } from '@/types/api';
 import { useScrollToEnd } from '../hooks/useScrollToEnd';
 import { ChatBubble } from './ChatBubble';
@@ -13,12 +14,13 @@ export interface MessageListProps {
 
 /** The conversation, oldest first, kept scrolled to the newest message. */
 export function MessageList({ messages, typing }: MessageListProps) {
+  const { t } = useTranslation('coach');
   const listRef = useScrollToEnd<HTMLOListElement>(`${messages.length}:${typing}`);
   return (
     <ol
       ref={listRef}
       className={styles.list}
-      aria-label="Conversation with Coach AI"
+      aria-label={t('conversation')}
       aria-live="polite"
       aria-relevant="additions"
       // A scrollable region must be reachable by keyboard (WCAG 2.1.1); most bubbles have no

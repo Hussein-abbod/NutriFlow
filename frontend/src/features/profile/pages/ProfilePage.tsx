@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { ErrorState, Spinner, StaggeredEntrance } from '@/components';
 import { useCurrentUser } from '@/features/auth';
 import { getErrorMessage } from '@/lib/api';
@@ -15,6 +16,7 @@ const ENTRANCE = { step: 0.1, span: 0.5, controllerMs: 900, slidePercent: 8 } as
 
 /** screens/tabs/profile_tab.dart */
 export function ProfilePage() {
+  const { t } = useTranslation('profile');
   const currentUser = useCurrentUser();
 
   if (currentUser.isError) {
@@ -30,7 +32,7 @@ export function ProfilePage() {
   if (!currentUser.data) {
     return (
       <main className={styles.status}>
-        <Spinner label="Loading profile" />
+        <Spinner label={t('loading')} />
       </main>
     );
   }

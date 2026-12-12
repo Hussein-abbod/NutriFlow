@@ -30,8 +30,7 @@
 .hint {
   position: absolute;
   top: var(--space-4);
-  right: var(--space-6);
-  left: var(--space-6);
+  inset-inline: var(--space-6);
   padding: var(--space-2) var(--space-4);
   border-radius: var(--radius-full);
   background: rgb(0 0 0 / 0.55);
@@ -47,7 +46,7 @@
   gap: var(--space-4);
 }
 
-/* Error banner: Positioned(bottom: 32, left: 24, right: 24) */
+/* Error banner: Positioned(bottom: 32, start: 24, end: 24) */
 .error {
   margin: 0 var(--space-6) var(--space-8);
 }

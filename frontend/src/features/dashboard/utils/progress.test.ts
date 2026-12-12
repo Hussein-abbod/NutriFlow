@@ -67,22 +67,32 @@ describe('weightProgress', () => {
 
 describe('weekdayLabel', () => {
   it('names the local calendar day', () => {
-    expect(weekdayLabel('2026-11-23')).toBe('Mon');
-    expect(weekdayLabel('2026-11-29')).toBe('Sun');
+    expect(weekdayLabel('2026-11-23', 'en-US')).toBe('Mon');
+    expect(weekdayLabel('2026-11-29', 'en-US')).toBe('Sun');
+  });
+
+  it('names the day in Arabic, with the Arabic locale', () => {
+    expect(weekdayLabel('2026-11-23', 'ar-u-nu-latn')).toBe('الاثنين');
   });
 
   it('returns an empty label for bad input', () => {
-    expect(weekdayLabel('')).toBe('');
-    expect(weekdayLabel('23/11/2026')).toBe('');
+    expect(weekdayLabel('', 'en-US')).toBe('');
+    expect(weekdayLabel('23/11/2026', 'en-US')).toBe('');
   });
 });
 
 describe('goalPresentation', () => {
   it('maps goal types to the Flutter labels and icons', () => {
-    expect(goalPresentation('lose_weight')).toEqual({ label: 'Lose Weight', icon: 'trendingDown' });
-    expect(goalPresentation('gain_weight')).toEqual({ label: 'Gain Weight', icon: 'trendingUp' });
+    expect(goalPresentation('lose_weight')).toEqual({
+      labelKey: 'goal.types.lose_weight',
+      icon: 'trendingDown',
+    });
+    expect(goalPresentation('gain_weight')).toEqual({
+      labelKey: 'goal.types.gain_weight',
+      icon: 'trendingUp',
+    });
     expect(goalPresentation('maintain_weight')).toEqual({
-      label: 'Maintain Weight',
+      labelKey: 'goal.types.maintain_weight',
       icon: 'balance',
     });
   });

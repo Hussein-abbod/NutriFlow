@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { Button, Dialog, showSnackbar } from '@/components';
 import { getErrorMessage } from '@/lib/api';
 import type { CustomFoodDto } from '@/types/api';
@@ -13,13 +14,14 @@ export interface DeleteCustomFoodDialogProps {
 
 /** "Delete food?": removes it from My Foods; meals already logged with it stay as they are. */
 export function DeleteCustomFoodDialog({ food, onClose, onDeleted }: DeleteCustomFoodDialogProps) {
+  const { t } = useTranslation(['addFood', 'common']);
   const deleteFood = useDeleteCustomFood();
 
   const remove = () => {
     if (!food) return;
     deleteFood.mutate(food.id, {
       onSuccess: () => {
-        showSnackbar(`${food.name} deleted`);
+        showSnackbar(t('deleteFood.deleted', { name: food.name }));
         onDeleted();
       },
       onError: (error) => {
@@ -33,25 +35,25 @@ export function DeleteCustomFoodDialog({ food, onClose, onDeleted }: DeleteCusto
     <Dialog
       open={food !== null}
       onClose={deleteFood.isPending ? () => undefined : onClose}
-      title="Delete food?"
+      title={t('deleteFood.title')}
       actions={
         <>
           <Button variant="text" onClick={onClose} disabled={deleteFood.isPending}>
-            Cancel
+            {t('common:actions.cancel')}
           </Button>
           <Button
             variant="text"
             className={styles.remove}
             loading={deleteFood.isPending}
-            loadingLabel="Deleting"
+            loadingLabel={t('deleteFood.deleting')}
             onClick={remove}
           >
-            Delete
+            {t('common:actions.delete')}
           </Button>
         </>
       }
     >
-      Delete {food?.name} from My Foods? Meals you already logged keep it.
+      {t('deleteFood.message', { name: food?.name ?? '' })}
     </Dialog>
   );
 }

@@ -2,6 +2,7 @@ import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { delay, http, HttpResponse } from 'msw';
 import { beforeAll, describe, expect, it } from 'vitest';
+import { useLanguageStore } from '@/lib/i18n';
 import { sessionHandlers } from '@/test/authHandlers';
 import { dashboardHandlers } from '@/test/dashboardHandlers';
 import {
@@ -41,6 +42,21 @@ describe('DashboardPage', () => {
     expect(screen.getByRole('heading', { name: 'Goal Progress' })).toBeInTheDocument();
     expect(screen.getByText('42 days left')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Dashboard' })).toHaveAttribute('aria-current', 'page');
+  });
+
+  it('reads in Arabic, right to left', async () => {
+    useLanguageStore.getState().setLanguage('ar');
+    server.use(...sessionHandlers(onboarded), ...dashboardHandlers());
+    renderApp('/dashboard');
+
+    expect(await screen.findByRole('heading', { name: 'ملخص اليوم' })).toBeInTheDocument();
+    expect(document.documentElement).toHaveAttribute('dir', 'rtl');
+    expect(screen.getByText('1200 من 2000 سعرة')).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'توزيع الوجبات' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'الفطور' })).toBeInTheDocument();
+    expect(screen.getByRole('table', { name: /الهدف 2000 سعرة/ })).toHaveTextContent('الاثنين');
+    expect(screen.getByRole('heading', { name: 'خسارة الوزن' })).toBeInTheDocument();
+    expect(screen.getByText('يتبقى 42 يومًا')).toBeInTheDocument();
   });
 
   it('shows the error with Retry and recovers', async () => {

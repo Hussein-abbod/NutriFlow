@@ -1,0 +1,106 @@
+{
+  "header": {
+    "foodLog": "food log",
+    "initialFallback": "U"
+  },
+  "dayStrip": {
+    "label": "Choose a day",
+    "today": ", today"
+  },
+  "pages": {
+    "addFood": "Add Food",
+    "barcode": "Scan Barcode",
+    "photo": "Camera Food Scan",
+    "confirm": "Confirm {{meal}}",
+    "loadingMeals": "Loading meals"
+  },
+  "macroLetters": {
+    "protein": "P",
+    "carbs": "C",
+    "fat": "F"
+  },
+  "amount": {
+    "kcal": "{{value}} kcal",
+    "grams": "{{value}}g",
+    "withUnit": "{{nutrient}} ({{unit}})"
+  },
+  "meal": {
+    "items_one": "{{count}} item",
+    "items_other": "{{count}} items",
+    "nothingLogged": "Nothing logged yet",
+    "logYour": "Log your {{meal}}",
+    "addFoodTo": "Add food to {{meal}}",
+    "foodsCaption": "{{meal}} foods",
+    "food": "Food",
+    "total": "Total",
+    "editItem": "Edit {{name}}",
+    "editItemPortion": "Edit {{name}}: {{portion}}",
+    "removeItem": "Remove {{name}}",
+    "updated": "{{name}} updated"
+  },
+  "gauge": {
+    "remaining": "{{nutrient}} remaining",
+    "showCalories": "Show calories",
+    "macros": "Macros",
+    "eatenLabel": "{{nutrient}} eaten",
+    "eatenOf": "{{eaten}} of {{target}} {{unit}} eaten",
+    "left": "{{unit}} left",
+    "over": "{{unit}} over",
+    "dialLabel": "{{nutrient}}: {{eaten}} of {{target}} {{unit}}"
+  },
+  "stepper": {
+    "amountOf": "Amount of {{food}}",
+    "less": "Less {{food}}",
+    "more": "More {{food}}"
+  },
+  "advice": {
+    "title": "NutriFlow Advice",
+    "thisMeal": "This Meal",
+    "remaining": "Remaining",
+    "discuss": "Discuss with Coach AI",
+    "gotIt": "Got it!"
+  },
+  "confirm": {
+    "totalNutrition": "Total Nutrition",
+    "foodsInMeal": "Foods in this meal",
+    "empty": "No foods left. Go back to add some.",
+    "logging": "Logging meal...",
+    "logMeal": "Log Meal"
+  },
+  "edit": {
+    "title": "Edit {{name}}",
+    "titleFallback": "Edit food",
+    "preview": "{{kcal}} kcal · {{quantity}} {{unit}}",
+    "quantity": "Quantity",
+    "unit": "Unit",
+    "update": "Update"
+  },
+  "remove": {
+    "title": "Remove item?",
+    "question": "Remove {{name}}?",
+    "removing": "Removing"
+  },
+  "reminder": {
+    "title": "Get meal reminders?",
+    "body": "A nudge at {{times}} to log your meals, and a cheer when you hit your target.",
+    "notNow": "Not now",
+    "turnOn": "Turn on",
+    "turningOn": "Turning on reminders",
+    "on": "Meal reminders are on",
+    "blocked": "Notifications are blocked in your browser"
+  },
+  "retry": "Retry",
+  "tooManyFoods": "You can log up to {{max}} foods at once.",
+  "errors": {
+    "searchRequired": "Type a food to search for.",
+    "searchTooLong": "Keep it under {{max}} characters.",
+    "barcode": "Enter the 8 to 14 digits under the barcode.",
+    "quantity": "Enter an amount from {{min}} to {{max}}.",
+    "unit": "Choose a unit from the list.",
+    "portionTooLarge": "That portion is too large (max {{max}} kg).",
+    "photoRequired": "Choose a photo of your meal.",
+    "photoType": "Choose a JPEG, PNG or WebP image.",
+    "fileEmpty": "This file is empty.",
+    "photoTooLarge": "This photo is too large (max {{max}} MB)."
+  }
+}

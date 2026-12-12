@@ -1,5 +1,6 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useController, useForm } from 'react-hook-form';
+import { useTranslation } from 'react-i18next';
 import { GlassCard, Icon, StaggeredEntrance } from '@/components';
 import { cn } from '@/lib/utils/cn';
 import { GENDER_OPTIONS, STEP, stepFormId } from '../../constants';
@@ -28,6 +29,7 @@ const ENTRANCE = { step: 0.12, span: 0.5, controllerMs: 800, slidePercent: 12 } 
 
 /** step_basic_info.dart: gender, age, height and weight. */
 export function BasicInfoStep({ defaultValues, onDraftChange, onSubmit }: BasicInfoStepProps) {
+  const { t } = useTranslation(['onboarding', 'common']);
   const form = useForm<BasicInfoFormValues, unknown, BasicInfo>({
     resolver: zodResolver(basicInfoSchema),
     defaultValues,
@@ -50,19 +52,19 @@ export function BasicInfoStep({ defaultValues, onDraftChange, onSubmit }: BasicI
       className={styles.step}
       onSubmit={handleSubmit(onSubmit)}
       noValidate
-      aria-label="Basic information"
+      aria-label={t('basicInfo.formLabel')}
     >
       <StaggeredEntrance index={0} {...ENTRANCE}>
         <StepHeader
           icon="personOutline"
-          title="Basic Information"
-          subtitle="Tell us about yourself"
+          title={t('basicInfo.title')}
+          subtitle={t('basicInfo.subtitle')}
         />
       </StaggeredEntrance>
 
       <StaggeredEntrance index={1} {...ENTRANCE} className={styles.afterHeader}>
         <fieldset className={styles.fieldset}>
-          <legend className={styles.groupLabel}>Gender</legend>
+          <legend className={styles.groupLabel}>{t('basicInfo.gender')}</legend>
           <div className={styles.twoColumns}>
             {GENDER_OPTIONS.map((option) => {
               const selected = gender === option.value;
@@ -77,7 +79,7 @@ export function BasicInfoStep({ defaultValues, onDraftChange, onSubmit }: BasicI
                 >
                   <Icon name={option.icon} size={36} />
                   <span className={cn(styles.choiceTitle, selected && styles.selectedText)}>
-                    {option.label}
+                    {t(option.labelKey)}
                   </span>
                 </ChoiceTile>
               );
@@ -89,13 +91,13 @@ export function BasicInfoStep({ defaultValues, onDraftChange, onSubmit }: BasicI
       <StaggeredEntrance index={2} {...ENTRANCE} className={styles.gapLarge}>
         <GlassCard padding={20} opacity={0.1} blurAmount={12} tone="onGradient">
           <label htmlFor="onboarding-age" className={cardStyles.label}>
-            Age
+            {t('basicInfo.age')}
           </label>
           <MeasureField
             id="onboarding-age"
             className={cardStyles.fieldGap}
             valueSize="large"
-            suffix="years"
+            suffix={t('basicInfo.years')}
             inputMode="numeric"
             error={errors.age?.message}
             {...register('age')}
@@ -107,8 +109,8 @@ export function BasicInfoStep({ defaultValues, onDraftChange, onSubmit }: BasicI
         <MeasureSliderCard
           id="onboarding-height"
           name={height.field.name}
-          label="Height"
-          unit="cm"
+          label={t('basicInfo.height')}
+          unit={t('common:units.cm')}
           sliderRange={HEIGHT_SLIDER_CM}
           value={height.field.value}
           onChange={height.field.onChange}
@@ -122,8 +124,8 @@ export function BasicInfoStep({ defaultValues, onDraftChange, onSubmit }: BasicI
         <MeasureSliderCard
           id="onboarding-weight"
           name={weight.field.name}
-          label="Weight"
-          unit="kg"
+          label={t('basicInfo.weight')}
+          unit={t('common:units.kg')}
           sliderRange={WEIGHT_SLIDER_KG}
           value={weight.field.value}
           onChange={weight.field.onChange}

@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { BottomSheet, Icon, showSnackbar, TextField } from '@/components';
 import { allergiesFormValuesFrom, COMMON_ALLERGIES, useAllergiesForm } from '@/features/onboarding';
 import { getErrorMessage } from '@/lib/api';
@@ -13,8 +14,9 @@ export interface EditAllergiesSheetProps {
 
 /** `_editAllergiesDialog`: the common allergies as filter chips, "None", and any others. */
 export function EditAllergiesSheet({ open, allergies, onClose }: EditAllergiesSheetProps) {
+  const { t } = useTranslation('profile');
   return (
-    <BottomSheet open={open} onClose={onClose} label="Edit Allergies">
+    <BottomSheet open={open} onClose={onClose} label={t('allergies.sheetTitle')}>
       {/* Remounted on every open, so the form starts from the saved list. */}
       {open && <AllergiesForm allergies={allergies} onDone={onClose} />}
     </BottomSheet>
@@ -28,6 +30,7 @@ function AllergiesForm({
   allergies: readonly string[];
   onDone: () => void;
 }) {
+  const { t } = useTranslation(['profile', 'onboarding']);
   const updateAllergies = useUpdateAllergies();
   const { form, isNone, isSelected, toggleAllergy, toggleNone } = useAllergiesForm({
     ...allergiesFormValuesFrom(allergies),
@@ -38,7 +41,7 @@ function AllergiesForm({
   const save = form.handleSubmit((list) =>
     updateAllergies.mutate(list, {
       onSuccess: () => {
-        showSnackbar('Allergies updated');
+        showSnackbar(t('allergies.saved'));
         onDone();
       },
       onError: (error) => showSnackbar(getErrorMessage(error), 'error'),
@@ -47,29 +50,29 @@ function AllergiesForm({
 
   return (
     <SheetForm
-      title="Edit Allergies"
+      title={t('allergies.sheetTitle')}
       onSubmit={(event) => void save(event)}
       onCancel={onDone}
       saving={updateAllergies.isPending}
-      savingLabel="Saving allergies"
+      savingLabel={t('allergies.saving')}
     >
       <fieldset className={styles.chips}>
-        <legend className="visually-hidden">Common allergies</legend>
-        {COMMON_ALLERGIES.map(({ value }) => (
+        <legend className="visually-hidden">{t('allergies.common')}</legend>
+        {COMMON_ALLERGIES.map(({ value, labelKey }) => (
           <Chip
             key={value}
-            label={value}
+            label={t(`onboarding:${labelKey}`)}
             checked={isSelected(value)}
             disabled={isNone}
             onChange={() => toggleAllergy(value)}
           />
         ))}
-        <Chip label="None" checked={isNone} onChange={toggleNone} />
+        <Chip label={t('allergies.none')} checked={isNone} onChange={toggleNone} />
       </fieldset>
       {!isNone && (
         <TextField
-          label="Other allergies (optional)"
-          helperText="Separate with commas, e.g. Strawberries, kiwi"
+          label={t('allergies.other')}
+          helperText={t('allergies.otherHint')}
           autoComplete="off"
           error={errors.other?.message}
           {...form.register('other')}

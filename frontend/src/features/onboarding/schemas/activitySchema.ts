@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { translated } from '@/lib/i18n';
 import type { ActivityLevel } from '@/types/api';
 
 const ACTIVITY_LEVELS = [
@@ -9,7 +10,7 @@ const ACTIVITY_LEVELS = [
   'extra_active',
 ] as const satisfies readonly ActivityLevel[];
 
-const activityLevel = z.enum(ACTIVITY_LEVELS, { error: 'Please select an activity level' });
+const activityLevel = z.enum(ACTIVITY_LEVELS, translated('onboarding:errors.activityRequired'));
 
 /** step_activity_level.dart: exactly one level must be picked. */
 export const activitySchema = z.object({

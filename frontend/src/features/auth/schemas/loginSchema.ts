@@ -1,7 +1,8 @@
 import { z } from 'zod';
+import { translated } from '@/lib/i18n';
 import { EMAIL_MAX_LENGTH, LOGIN_PASSWORD_MAX_LENGTH } from './fieldRules';
 
-const INVALID_EMAIL = 'Please enter a valid email';
+const INVALID_EMAIL = translated('auth:errors.emailInvalid');
 
 /** login_screen.dart validators + backend UserLogin limits. */
 export const loginSchema = z.object({
@@ -13,8 +14,8 @@ export const loginSchema = z.object({
     .pipe(z.email(INVALID_EMAIL)),
   password: z
     .string()
-    .min(1, 'Please enter your password')
-    .max(LOGIN_PASSWORD_MAX_LENGTH, 'Password is too long'),
+    .min(1, translated('auth:errors.passwordRequired'))
+    .max(LOGIN_PASSWORD_MAX_LENGTH, translated('auth:errors.passwordTooLong')),
 });
 
 export type LoginFormValues = z.input<typeof loginSchema>;

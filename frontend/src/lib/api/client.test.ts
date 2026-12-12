@@ -47,6 +47,7 @@ describe('createApiClient', () => {
     expect(captured?.headers.get('Authorization')).toBe('Bearer abc');
     expect(captured?.headers.get('Content-Type')).toBe('application/json');
     expect(captured?.headers.get('X-Test')).toBe('1');
+    expect(captured?.headers.get('Accept-Language')).toBe('en');
     expect(captured?.credentials).toBe('include');
     expect(await captured?.json()).toEqual({ name: 'Rice' });
   });

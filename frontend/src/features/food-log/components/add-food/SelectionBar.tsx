@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { Button } from '@/components';
 import styles from './SelectionBar.module.css';
 
@@ -8,13 +9,14 @@ export interface SelectionBarProps {
 
 /** Bottom bar of TextFoodScreen: "N item(s) selected" + Review & Confirm. */
 export function SelectionBar({ count, onReview }: SelectionBarProps) {
+  const { t } = useTranslation('addFood');
   return (
     <div className={styles.bar}>
       <p className={styles.count} role="status">
-        {count} item(s) selected
+        {t('selection.count', { count })}
       </p>
       <Button variant="gradient" fullWidth className={styles.review} onClick={onReview}>
-        Review &amp; Confirm
+        {t('selection.review')}
       </Button>
     </div>
   );

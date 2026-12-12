@@ -1,4 +1,5 @@
 import { useRef, type ChangeEvent } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Button, Icon } from '@/components';
 import type { MealType } from '@/types/api';
 import { useImageCapture } from '../../hooks/useImageCapture';
@@ -19,6 +20,7 @@ export interface ImageCapturePanelProps {
 
 /** add_food_sheet.dart `CameraFoodScreen`: pick a photo, preview, analyze, adjust portions. */
 export function ImageCapturePanel({ meal, onReview }: ImageCapturePanelProps) {
+  const { t } = useTranslation('addFood');
   const capture = useImageCapture(meal);
   const cameraInput = useRef<HTMLInputElement>(null);
   const galleryInput = useRef<HTMLInputElement>(null);
@@ -66,7 +68,7 @@ export function ImageCapturePanel({ meal, onReview }: ImageCapturePanelProps) {
       {capture.photo && capture.items.length === 0 && (
         <>
           <div className={styles.preview}>
-            <img src={capture.photo.previewUrl} alt="Your meal" className={styles.image} />
+            <img src={capture.photo.previewUrl} alt={t('photo.preview')} className={styles.image} />
             {capture.stage !== 'idle' && <AnalyzingOverlay stage={capture.stage} />}
           </div>
           {!busy && (capture.fileError ?? capture.analyzeError) && (
@@ -82,14 +84,14 @@ export function ImageCapturePanel({ meal, onReview }: ImageCapturePanelProps) {
                 leadingIcon={<Icon name="refresh" size={20} />}
                 onClick={() => open(lastInput.current ?? galleryInput.current)}
               >
-                Retake
+                {t('photo.retake')}
               </Button>
               <Button
                 variant="gradient"
                 leadingIcon={<Icon name="autoAwesome" size={20} />}
                 onClick={() => void capture.analyze()}
               >
-                Analyze
+                {t('photo.analyze')}
               </Button>
             </div>
           )}
@@ -98,7 +100,7 @@ export function ImageCapturePanel({ meal, onReview }: ImageCapturePanelProps) {
 
       {capture.items.length > 0 && (
         <>
-          <h2 className={styles.heading}>Identified Foods</h2>
+          <h2 className={styles.heading}>{t('photo.identified')}</h2>
           <IdentifiedFoodsList
             items={capture.items}
             onQuantityChange={capture.updateQuantity}

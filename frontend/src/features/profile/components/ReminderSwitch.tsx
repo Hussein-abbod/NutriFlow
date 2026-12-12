@@ -1,23 +1,24 @@
 import { useId } from 'react';
+import { useTranslation } from 'react-i18next';
 import { showSnackbar } from '@/components';
+import { useIntlLocale } from '@/lib/i18n';
 import { reminderTimesLabel, useReminderSettings, type ReminderStatus } from '@/lib/notifications';
 import { SettingRow } from './SettingRow';
 import styles from './ReminderSwitch.module.css';
 
-function description(status: ReminderStatus): string {
-  switch (status) {
-    case 'blocked':
-      return 'Notifications are blocked. Allow them for this site in your browser settings.';
-    case 'unsupported':
-      return "This browser can't show notifications. On iPhone or iPad, add NutriFlow to your Home Screen first.";
-    default:
-      return `At ${reminderTimesLabel()} while NutriFlow is open, and when you reach your daily target.`;
-  }
+function useDescription(status: ReminderStatus): string {
+  const { t } = useTranslation('profile');
+  const locale = useIntlLocale();
+  if (status === 'blocked') return t('settings.reminders.blocked');
+  if (status === 'unsupported') return t('settings.reminders.unsupported');
+  return t('settings.reminders.description', { times: reminderTimesLabel(locale) });
 }
 
 /** Meal reminders (notification_service.dart), switched on here per device. */
 export function ReminderSwitch() {
+  const { t } = useTranslation('profile');
   const { status, asking, enable, disable } = useReminderSettings();
+  const description = useDescription(status);
   const labelId = useId();
   const descriptionId = useId();
   const on = status === 'on';
@@ -28,15 +29,14 @@ export function ReminderSwitch() {
       return;
     }
     const result = await enable();
-    if (result === 'on') showSnackbar('Meal reminders are on');
-    else if (result === 'blocked')
-      showSnackbar('Notifications are blocked in your browser', 'error');
+    if (result === 'on') showSnackbar(t('settings.reminders.turnedOn'));
+    else if (result === 'blocked') showSnackbar(t('settings.reminders.blockedToast'), 'error');
   };
 
   return (
     <SettingRow
-      label="Meal reminders"
-      description={description(status)}
+      label={t('settings.reminders.label')}
+      description={description}
       labelId={labelId}
       descriptionId={descriptionId}
     >

@@ -12,7 +12,7 @@
   background: color-mix(in srgb, var(--color-on-surface) 4%, transparent);
   color: var(--color-on-surface);
   font: inherit;
-  text-align: left;
+  text-align: start;
   cursor: pointer;
   transition:
     background var(--duration-fast) var(--ease-out),

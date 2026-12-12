@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { useLanguageStore } from '@/lib/i18n';
 import { buildCustomFood } from '@/test/fixtures';
 import {
   customFoodFormValues,
@@ -48,6 +49,15 @@ describe('customFoodSchema', () => {
       name: 'Give your food a name.',
       servingSize: 'Enter a serving size above 0, up to 5,000.',
       calories: 'Enter calories from 0 to 10,000.',
+    });
+  });
+
+  it('explains the errors in Arabic with the limits written for Arabic', () => {
+    useLanguageStore.getState().setLanguage('ar');
+    expect(errorsOf({ ...valid, name: '', calories: '10001', fat: '1001' })).toEqual({
+      name: 'أعطِ طعامك اسمًا.',
+      calories: 'أدخل سعرات من 0 إلى 10,000.',
+      fat: 'أدخل من 0 إلى 1,000 غ.',
     });
   });
 

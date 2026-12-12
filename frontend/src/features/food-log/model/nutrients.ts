@@ -6,7 +6,6 @@ export type MacroKey = Exclude<NutrientKey, 'calories'>;
 
 export interface NutrientSummary {
   key: NutrientKey;
-  label: string;
   unit: 'kcal' | 'g';
   eaten: number;
   target: number;
@@ -42,28 +41,24 @@ export function summarizeNutrition(
   return {
     calories: {
       key: 'calories',
-      label: 'Calories',
       unit: 'kcal',
       eaten: day?.total_calories ?? 0,
       target: calories,
     },
     protein: {
       key: 'protein',
-      label: 'Protein',
       unit: 'g',
       eaten: day?.total_protein ?? 0,
       target: macroTarget('protein', user?.daily_protein_target),
     },
     carbs: {
       key: 'carbs',
-      label: 'Carbs',
       unit: 'g',
       eaten: day?.total_carbs ?? 0,
       target: macroTarget('carbs', user?.daily_carbs_target),
     },
     fat: {
       key: 'fat',
-      label: 'Fat',
       unit: 'g',
       eaten: day?.total_fat ?? 0,
       target: macroTarget('fat', user?.daily_fat_target),

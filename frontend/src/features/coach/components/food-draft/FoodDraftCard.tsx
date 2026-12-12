@@ -1,4 +1,5 @@
 import { useId } from 'react';
+import { useTranslation } from 'react-i18next';
 import type { CoachFoodDraftDto } from '@/types/api';
 import { useFoodDraft } from '../../hooks/useFoodDraft';
 import { DraftItemRow } from './DraftItemRow';
@@ -14,13 +15,14 @@ export interface FoodDraftCardProps {
 
 /** The foods the coach found in "I ate …", for the user to check and add to a meal. */
 export function FoodDraftCard({ messageId, reportedAt, draft }: FoodDraftCardProps) {
+  const { t } = useTranslation('coach');
   const food = useFoodDraft(messageId, draft);
   const hintId = useId();
   const needsMeal = food.meal === null;
   const empty = food.items.length === 0;
 
   return (
-    <section className={styles.card} aria-label="Food to add">
+    <section className={styles.card} aria-label={t('draft.label')}>
       {/* While the meal is being saved nothing in the card can change. */}
       <fieldset className={styles.fields} disabled={food.adding}>
         <MealPicker
@@ -31,14 +33,14 @@ export function FoodDraftCard({ messageId, reportedAt, draft }: FoodDraftCardPro
         />
         {needsMeal && (
           <p id={hintId} className={styles.hint}>
-            Pick the meal to add this food to.
+            {t('draft.pickMeal')}
           </p>
         )}
 
         {empty ? (
-          <p className={styles.empty}>No food left to add. Tell me what you ate to start again.</p>
+          <p className={styles.empty}>{t('draft.empty')}</p>
         ) : (
-          <ul className={styles.items} aria-label="Found food">
+          <ul className={styles.items} aria-label={t('draft.found')}>
             {food.items.map((item) => (
               <li key={item.key}>
                 <DraftItemRow

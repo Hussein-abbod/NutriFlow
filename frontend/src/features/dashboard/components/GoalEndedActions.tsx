@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Button, Icon } from '@/components';
 import { GOAL_EXTENSION_WEEKS } from '../api/useGoalActions';
 import { ExtendGoalSheet } from './ExtendGoalSheet';
@@ -10,22 +11,23 @@ import styles from './GoalEndedActions.module.css';
  * extend by 2 weeks, or reset the goal and run onboarding again — both after confirmation.
  */
 export function GoalEndedActions() {
+  const { t } = useTranslation('dashboard');
   const [openSheet, setOpenSheet] = useState<'extend' | 'reset' | null>(null);
   const close = () => setOpenSheet(null);
 
   return (
     <div className={styles.ended}>
-      <p className={styles.message}>Your goal period has ended. What&apos;s next?</p>
+      <p className={styles.message}>{t('goal.ended')}</p>
       <div className={styles.actions}>
         <Button
           variant="outlined"
           leadingIcon={<Icon name="flag" size={18} />}
           onClick={() => setOpenSheet('extend')}
         >
-          Extend {GOAL_EXTENSION_WEEKS} weeks
+          {t('goal.extend.button', { weeks: t('goal.weeks', { count: GOAL_EXTENSION_WEEKS }) })}
         </Button>
         <Button variant="text" className={styles.reset} onClick={() => setOpenSheet('reset')}>
-          Reset Goal
+          {t('goal.reset.button')}
         </Button>
       </div>
       <ExtendGoalSheet open={openSheet === 'extend'} onClose={close} />

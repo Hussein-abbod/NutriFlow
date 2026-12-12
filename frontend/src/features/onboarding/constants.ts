@@ -1,3 +1,4 @@
+import type { ParseKeys } from 'i18next';
 import type { IconName } from '@/components/Icon/icons';
 import type { ActivityLevel, Gender, GoalType } from '@/types/api';
 
@@ -34,71 +35,76 @@ export type OnboardingStepIndex = (typeof STEP)[keyof typeof STEP];
 export const stepFormId = (step: OnboardingStepIndex) =>
   `onboarding-${ONBOARDING_STEPS[step]}-form`;
 
+/** A key of the onboarding translations; constants hold keys, components translate them. */
+export type OnboardingTextKey = ParseKeys<'onboarding'>;
+
 export interface ChoiceOption<TValue extends string> {
+  /** Sent to the API as is; only the label is translated. */
   value: TValue;
-  label: string;
+  labelKey: OnboardingTextKey;
   icon: IconName;
 }
 
 export const GENDER_OPTIONS: readonly ChoiceOption<Gender>[] = [
-  { value: 'male', label: 'Male', icon: 'male' },
-  { value: 'female', label: 'Female', icon: 'female' },
+  { value: 'male', labelKey: 'basicInfo.genders.male', icon: 'male' },
+  { value: 'female', labelKey: 'basicInfo.genders.female', icon: 'female' },
 ];
 
 export interface ActivityOption extends ChoiceOption<ActivityLevel> {
-  description: string;
+  descriptionKey: OnboardingTextKey;
 }
 
 export const ACTIVITY_OPTIONS: readonly ActivityOption[] = [
   {
     value: 'sedentary',
-    label: 'Sedentary',
-    description: 'Desk job, little to no exercise',
+    labelKey: 'activity.levels.sedentary.label',
+    descriptionKey: 'activity.levels.sedentary.description',
     icon: 'weekend',
   },
   {
     value: 'lightly_active',
-    label: 'Lightly Active',
-    description: 'Light exercise 1-3 days/week',
+    labelKey: 'activity.levels.lightlyActive.label',
+    descriptionKey: 'activity.levels.lightlyActive.description',
     icon: 'directionsWalk',
   },
   {
     value: 'moderately_active',
-    label: 'Moderately Active',
-    description: 'Moderate exercise 3-5 days/week',
+    labelKey: 'activity.levels.moderatelyActive.label',
+    descriptionKey: 'activity.levels.moderatelyActive.description',
     icon: 'fitnessCenter',
   },
   {
     value: 'very_active',
-    label: 'Very Active',
-    description: 'Hard exercise 6-7 days/week',
+    labelKey: 'activity.levels.veryActive.label',
+    descriptionKey: 'activity.levels.veryActive.description',
     icon: 'directionsRun',
   },
   {
     value: 'extra_active',
-    label: 'Extra Active',
-    description: 'Physical job + hard exercise',
+    labelKey: 'activity.levels.extraActive.label',
+    descriptionKey: 'activity.levels.extraActive.description',
     icon: 'localFireDepartment',
   },
 ];
 
 export const GOAL_OPTIONS: readonly ChoiceOption<GoalType>[] = [
-  { value: 'lose_weight', label: 'Lose Weight', icon: 'trendingDown' },
-  { value: 'maintain_weight', label: 'Maintain', icon: 'balance' },
-  { value: 'gain_weight', label: 'Gain Weight', icon: 'trendingUp' },
+  { value: 'lose_weight', labelKey: 'goal.types.loseWeight', icon: 'trendingDown' },
+  { value: 'maintain_weight', labelKey: 'goal.types.maintainWeight', icon: 'balance' },
+  { value: 'gain_weight', labelKey: 'goal.types.gainWeight', icon: 'trendingUp' },
 ];
 
+/** `value` is the English name stored for the user; `labelKey` is what the chip shows. */
 export const COMMON_ALLERGIES = [
-  { value: 'Eggs', icon: 'eggOutlined' },
-  { value: 'Milk/Dairy', icon: 'localDrinkOutlined' },
-  { value: 'Peanuts', icon: 'spaOutlined' },
-  { value: 'Tree Nuts', icon: 'forestOutlined' },
-  { value: 'Wheat/Gluten', icon: 'grassOutlined' },
-  { value: 'Soy', icon: 'grainOutlined' },
-  { value: 'Fish', icon: 'setMealOutlined' },
-  { value: 'Shellfish', icon: 'waterOutlined' },
-  { value: 'Sesame', icon: 'cookieOutlined' },
-] as const satisfies readonly { value: string; icon: IconName }[];
+  { value: 'Eggs', labelKey: 'allergies.options.eggs', icon: 'eggOutlined' },
+  { value: 'Milk/Dairy', labelKey: 'allergies.options.milk', icon: 'localDrinkOutlined' },
+  { value: 'Peanuts', labelKey: 'allergies.options.peanuts', icon: 'spaOutlined' },
+  { value: 'Tree Nuts', labelKey: 'allergies.options.treeNuts', icon: 'forestOutlined' },
+  { value: 'Wheat/Gluten', labelKey: 'allergies.options.wheat', icon: 'grassOutlined' },
+  { value: 'Soy', labelKey: 'allergies.options.soy', icon: 'grainOutlined' },
+  { value: 'Fish', labelKey: 'allergies.options.fish', icon: 'setMealOutlined' },
+  { value: 'Shellfish', labelKey: 'allergies.options.shellfish', icon: 'waterOutlined' },
+  { value: 'Sesame', labelKey: 'allergies.options.sesame', icon: 'cookieOutlined' },
+] as const satisfies readonly { value: string; labelKey: OnboardingTextKey; icon: IconName }[];
 
 export type CommonAllergy = (typeof COMMON_ALLERGIES)[number]['value'];
 

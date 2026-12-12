@@ -2,6 +2,7 @@ import { screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { delay, http, HttpResponse } from 'msw';
 import { describe, expect, it } from 'vitest';
+import { useLanguageStore } from '@/lib/i18n';
 import { meHandler } from '@/test/authHandlers';
 import { buildTokens, buildUser, TEST_API } from '@/test/fixtures';
 import { renderApp } from '@/test/renderApp';
@@ -110,5 +111,17 @@ describe('LoginPage', () => {
     await userEvent.click(screen.getByRole('link', { name: /Sign Up/ }));
     await waitFor(() => expect(router.state.location.pathname).toBe('/register'));
     expect(await screen.findByRole('heading', { name: 'Create Account' })).toBeInTheDocument();
+  });
+
+  it('speaks Arabic, validates in Arabic and keeps the email left to right', async () => {
+    useLanguageStore.getState().setLanguage('ar');
+    renderApp('/login');
+    expect(await screen.findByRole('heading', { name: 'مرحبًا بعودتك' })).toBeInTheDocument();
+    expect(screen.getByLabelText('البريد الإلكتروني')).toHaveAttribute('dir', 'ltr');
+
+    await userEvent.click(screen.getByRole('button', { name: 'تسجيل الدخول' }));
+    expect(await screen.findByText('أدخل بريدًا إلكترونيًا صالحًا')).toBeInTheDocument();
+    expect(screen.getByText('أدخل كلمة المرور')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'ليس لديك حساب؟ أنشئ حسابًا' })).toBeInTheDocument();
   });
 });

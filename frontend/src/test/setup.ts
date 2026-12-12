@@ -7,6 +7,7 @@ import { useAdviceStore } from '@/features/food-log/store/adviceStore';
 import { useTextSearchSession } from '@/features/food-log/store/textSearchSession';
 import { useOnboardingStore } from '@/features/onboarding/store/onboardingStore';
 import { tokenStore } from '@/lib/api';
+import { useLanguageStore } from '@/lib/i18n';
 import { useNotificationSettings } from '@/lib/notifications/notificationSettings';
 import { useThemeStore } from '@/lib/theme';
 import { server } from './server';
@@ -42,6 +43,7 @@ afterEach(() => {
   useTextSearchSession.getState().clear();
   useNotificationSettings.setState({ remindersEnabled: false, promptDismissed: false });
   useThemeStore.setState({ preference: 'system' });
+  useLanguageStore.getState().setLanguage('en');
   window.localStorage.clear();
 });
 afterAll(() => server.close());

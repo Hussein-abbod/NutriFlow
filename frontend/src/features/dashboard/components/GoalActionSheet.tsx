@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { BottomSheet, Button } from '@/components';
 import styles from './GoalActionSheet.module.css';
 
@@ -27,6 +28,7 @@ export function GoalActionSheet({
   destructive = false,
   onConfirm,
 }: GoalActionSheetProps) {
+  const { t } = useTranslation();
   return (
     <BottomSheet open={open} onClose={onClose} label={label}>
       <div className={styles.sheet}>
@@ -34,7 +36,7 @@ export function GoalActionSheet({
         <p className={styles.text}>{description}</p>
         <div className={styles.actions}>
           <Button variant="text" onClick={onClose} disabled={loading}>
-            Cancel
+            {t('actions.cancel')}
           </Button>
           <Button
             variant={destructive ? 'text' : 'primary'}

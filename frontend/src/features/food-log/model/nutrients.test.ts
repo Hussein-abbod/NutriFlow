@@ -42,7 +42,6 @@ describe('summarizeNutrition', () => {
 describe('progressOf / percentOf', () => {
   const nutrient = (eaten: number, target: number) => ({
     key: 'calories' as const,
-    label: 'Calories',
     unit: 'kcal' as const,
     eaten,
     target,

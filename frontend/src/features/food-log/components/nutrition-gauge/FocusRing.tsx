@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { useCountUp } from '@/hooks/useCountUp';
 import { useTweenedValue } from '@/hooks/useTweenedValue';
 import { percentOf, progressOf, type NutrientSummary } from '../../model/nutrients';
@@ -26,6 +27,7 @@ const TRACK = arcPath(CX, CY, RADIUS, GAUGE_START, GAUGE_END);
 
 /** The big 270° ring: fills to the share eaten, with the amount left in the middle. */
 export function FocusRing({ nutrient }: { nutrient: NutrientSummary }) {
+  const { t } = useTranslation(['foodLog', 'common']);
   const progress = useTweenedValue(progressOf(nutrient), GAUGE_ANIMATION_MS);
   const left = useCountUp(nutrient.target - nutrient.eaten, GAUGE_ANIMATION_MS);
   const over = nutrient.eaten > nutrient.target;
@@ -35,6 +37,8 @@ export function FocusRing({ nutrient }: { nutrient: NutrientSummary }) {
   const percent = percentOf(nutrient);
   const eaten = Math.round(nutrient.eaten);
   const target = Math.round(nutrient.target);
+  const unit = t(`common:units.${nutrient.unit}`);
+  const eatenOf = t('gauge.eatenOf', { eaten, target, unit });
 
   return (
     <div className={styles.ring} data-nutrient={nutrient.key} data-over={over || undefined}>
@@ -43,11 +47,11 @@ export function FocusRing({ nutrient }: { nutrient: NutrientSummary }) {
           className={styles.graphic}
           viewBox={VIEW_BOX}
           role="progressbar"
-          aria-label={`${nutrient.label} eaten`}
+          aria-label={t('gauge.eatenLabel', { nutrient: t(`common:nutrients.${nutrient.key}`) })}
           aria-valuemin={0}
           aria-valuemax={100}
           aria-valuenow={Math.min(100, percent)}
-          aria-valuetext={`${eaten} of ${target} ${nutrient.unit} eaten`}
+          aria-valuetext={eatenOf}
         >
           <path className={styles.track} d={TRACK} />
           <path className={styles.fill} d={arcPath(CX, CY, RADIUS, GAUGE_START, end)} />
@@ -66,14 +70,12 @@ export function FocusRing({ nutrient }: { nutrient: NutrientSummary }) {
         <p className={styles.readout}>
           <span className={styles.value}>{Math.abs(left)}</span>
           <span className={styles.unit}>
-            {nutrient.unit} {over ? 'over' : 'left'}
+            {over ? t('gauge.over', { unit }) : t('gauge.left', { unit })}
           </span>
         </p>
         <p className={styles.badge}>{percent}%</p>
       </div>
-      <p className={styles.detail}>
-        {eaten} of {target} {nutrient.unit} eaten
-      </p>
+      <p className={styles.detail}>{eatenOf}</p>
     </div>
   );
 }

@@ -1,0 +1,110 @@
+{
+  "header": {
+    "foodLog": "سجل الطعام",
+    "initialFallback": "م"
+  },
+  "dayStrip": {
+    "label": "اختر يومًا",
+    "today": "، اليوم"
+  },
+  "pages": {
+    "addFood": "إضافة طعام",
+    "barcode": "مسح الباركود",
+    "photo": "تصوير الطعام",
+    "confirm": "تأكيد {{meal}}",
+    "loadingMeals": "جارٍ تحميل الوجبات"
+  },
+  "macroLetters": {
+    "protein": "ب",
+    "carbs": "ك",
+    "fat": "د"
+  },
+  "amount": {
+    "kcal": "{{value}} سعرة",
+    "grams": "{{value}} غ",
+    "withUnit": "{{nutrient}} ({{unit}})"
+  },
+  "meal": {
+    "items_zero": "لا عناصر",
+    "items_one": "عنصر واحد",
+    "items_two": "عنصران",
+    "items_few": "{{count}} عناصر",
+    "items_many": "{{count}} عنصرًا",
+    "items_other": "{{count}} عنصر",
+    "nothingLogged": "لم تُسجَّل أي أطعمة بعد",
+    "logYour": "سجّل {{meal}}",
+    "addFoodTo": "أضف طعامًا إلى {{meal}}",
+    "foodsCaption": "أطعمة {{meal}}",
+    "food": "الطعام",
+    "total": "المجموع",
+    "editItem": "تعديل {{name}}",
+    "editItemPortion": "تعديل {{name}}: {{portion}}",
+    "removeItem": "إزالة {{name}}",
+    "updated": "تم تحديث {{name}}"
+  },
+  "gauge": {
+    "remaining": "المتبقي من {{nutrient}}",
+    "showCalories": "عرض السعرات",
+    "macros": "المغذيات الكبرى",
+    "eatenLabel": "المتناوَل من {{nutrient}}",
+    "eatenOf": "تناولت {{eaten}} من {{target}} {{unit}}",
+    "left": "{{unit}} متبقية",
+    "over": "{{unit}} زائدة",
+    "dialLabel": "{{nutrient}}: {{eaten}} من {{target}} {{unit}}"
+  },
+  "stepper": {
+    "amountOf": "كمية {{food}}",
+    "less": "إنقاص {{food}}",
+    "more": "زيادة {{food}}"
+  },
+  "advice": {
+    "title": "نصيحة NutriFlow",
+    "thisMeal": "هذه الوجبة",
+    "remaining": "المتبقي",
+    "discuss": "ناقشها مع المدرب الذكي",
+    "gotIt": "حسنًا!"
+  },
+  "confirm": {
+    "totalNutrition": "إجمالي القيم الغذائية",
+    "foodsInMeal": "أطعمة هذه الوجبة",
+    "empty": "لم يبقَ أي طعام. ارجع لإضافة المزيد.",
+    "logging": "جارٍ تسجيل الوجبة…",
+    "logMeal": "سجّل الوجبة"
+  },
+  "edit": {
+    "title": "تعديل {{name}}",
+    "titleFallback": "تعديل الطعام",
+    "preview": "{{kcal}} سعرة · {{quantity}} {{unit}}",
+    "quantity": "الكمية",
+    "unit": "الوحدة",
+    "update": "تحديث"
+  },
+  "remove": {
+    "title": "إزالة العنصر؟",
+    "question": "إزالة {{name}}؟",
+    "removing": "جارٍ الإزالة"
+  },
+  "reminder": {
+    "title": "هل تريد تذكيرات بالوجبات؟",
+    "body": "تذكير في {{times}} لتسجيل وجباتك، وتشجيع عندما تبلغ هدفك.",
+    "notNow": "ليس الآن",
+    "turnOn": "تفعيل",
+    "turningOn": "جارٍ تفعيل التذكيرات",
+    "on": "تم تفعيل تذكيرات الوجبات",
+    "blocked": "الإشعارات محظورة في متصفحك"
+  },
+  "retry": "إعادة المحاولة",
+  "tooManyFoods": "يمكنك تسجيل {{max}} طعامًا كحد أقصى في المرة الواحدة.",
+  "errors": {
+    "searchRequired": "اكتب اسم طعام للبحث عنه.",
+    "searchTooLong": "اجعله أقل من {{max}} حرف.",
+    "barcode": "أدخل الأرقام الموجودة أسفل الباركود (من 8 إلى 14 رقمًا).",
+    "quantity": "أدخل كمية من {{min}} إلى {{max}}.",
+    "unit": "اختر وحدة من القائمة.",
+    "portionTooLarge": "هذه الحصة كبيرة جدًا (الحد الأقصى {{max}} كغ).",
+    "photoRequired": "اختر صورة لوجبتك.",
+    "photoType": "اختر صورة بصيغة JPEG أو PNG أو WebP.",
+    "fileEmpty": "هذا الملف فارغ.",
+    "photoTooLarge": "هذه الصورة كبيرة جدًا (الحد الأقصى {{max}} ميغابايت)."
+  }
+}

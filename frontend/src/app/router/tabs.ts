@@ -1,8 +1,11 @@
 import type { IconName } from '@/components/Icon/icons';
 
+/** Bottom-nav labels in the `common` translations. */
+export type TabLabelKey = 'nav.foodLog' | 'nav.dashboard' | 'nav.coach' | 'nav.profile';
+
 export interface AppTab {
   path: string;
-  label: string;
+  labelKey: TabLabelKey;
   icon: IconName;
   activeIcon: IconName;
 }
@@ -11,13 +14,18 @@ export interface AppTab {
 export const APP_TABS = [
   {
     path: '/food-log',
-    label: 'Food Log',
+    labelKey: 'nav.foodLog',
     icon: 'restaurantMenuOutlined',
     activeIcon: 'restaurantMenu',
   },
-  { path: '/dashboard', label: 'Dashboard', icon: 'dashboardOutlined', activeIcon: 'dashboard' },
-  { path: '/coach', label: 'AI Coach', icon: 'smartToyOutlined', activeIcon: 'smartToy' },
-  { path: '/profile', label: 'Profile', icon: 'personOutline', activeIcon: 'person' },
+  {
+    path: '/dashboard',
+    labelKey: 'nav.dashboard',
+    icon: 'dashboardOutlined',
+    activeIcon: 'dashboard',
+  },
+  { path: '/coach', labelKey: 'nav.coach', icon: 'smartToyOutlined', activeIcon: 'smartToy' },
+  { path: '/profile', labelKey: 'nav.profile', icon: 'personOutline', activeIcon: 'person' },
 ] as const satisfies readonly AppTab[];
 
 export const tabPaths = {

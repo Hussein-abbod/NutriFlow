@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { useRouteError } from 'react-router';
 import { Button, Icon } from '@/components';
 import styles from './OfflineScreen.module.css';
@@ -17,6 +18,7 @@ function isChunkLoadError(error: unknown): boolean {
  * shown to the user; reloading fetches the current version of the app.
  */
 export function RouteErrorScreen() {
+  const { t } = useTranslation();
   const error = useRouteError();
   const chunkError = isChunkLoadError(error);
   return (
@@ -25,19 +27,17 @@ export function RouteErrorScreen() {
         <Icon name={chunkError ? 'cloudOff' : 'errorOutline'} size={40} />
       </span>
       <h1 className={styles.title}>
-        {chunkError ? "This screen couldn't load" : 'Something went wrong'}
+        {t(chunkError ? 'routeError.chunkTitle' : 'routeError.title')}
       </h1>
       <p className={styles.message}>
-        {chunkError
-          ? 'Check your connection, then reload. If NutriFlow was just updated, reloading gets the new version.'
-          : 'Sorry, NutriFlow ran into a problem. Reloading usually fixes it; your data is safe.'}
+        {t(chunkError ? 'routeError.chunkMessage' : 'routeError.message')}
       </p>
       <Button
         variant="primary"
         leadingIcon={<Icon name="refresh" size={20} />}
         onClick={() => window.location.reload()}
       >
-        Reload
+        {t('actions.reload')}
       </Button>
     </main>
   );

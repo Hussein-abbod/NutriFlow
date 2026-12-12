@@ -32,6 +32,28 @@ Use them; never hard-code colours or sizes.
 - **Tests:** Vitest + Testing Library + MSW, Playwright for E2E.
 - **Native later:** Capacitor. Platform-specific code stays behind adapters in `src/lib/platform/`; no hard-coded `localhost`.
 
+## 2a. Languages (English + Arabic)
+
+The app is fully bilingual. Setup lives in `frontend/src/lib/i18n/` (i18next + react-i18next),
+texts in `frontend/src/locales/<en|ar>/<namespace>.json`, one namespace per feature
+(`common`, `auth`, `onboarding`, `dashboard`, `foodLog`, `addFood`, `coach`, `profile`).
+
+- **No user-visible text in code.** Labels, aria-labels, placeholders, alt text, toasts, errors,
+  notifications: all go through `t()`. Data from the API or the AI (food names, coach replies) is shown as is.
+- English is the source: every key in `en/*.json` must exist in `ar/*.json` (a test enforces it).
+- Shared words (Save, Cancel, meals, nutrients, units, errors) come from `common`; don't copy them.
+- Components: `const { t } = useTranslation('foodLog')`; for two namespaces `useTranslation(['foodLog', 'common'])`.
+- Code outside React: `i18n.t('foodLog:key')` when the text is needed, never at module load.
+  Constants hold keys (`labelKey`), components translate them.
+- zod messages: `translated('auth:errors.emailInvalid')`, never a plain string.
+- Plurals: English `_one`/`_other`; Arabic `_zero`/`_one`/`_two`/`_few`/`_many`/`_other` as needed.
+- Numbers and dates: `useIntlLocale()` (or `intlLocaleOf(currentLanguage())`), never `'en-US'`.
+  Arabic keeps Western digits.
+- RTL: `<html dir>` follows the language. CSS uses logical properties (`margin-inline-start`,
+  `padding-inline`, `inset-inline-end`, `border-inline-start`, `text-align: start`), never left/right.
+  Arrows flip by themselves through `DIRECTIONAL_ICONS` in `components/Icon/icons.ts`.
+- The API client sends `Accept-Language`; the backend answers errors, coach and advice in that language.
+
 ## 3. Folder structure (frontend)
 
 Feature-based structure. Keep it consistent:
@@ -52,6 +74,7 @@ frontend/
     components/       # shared, reusable UI (Button, Card, BottomSheet, Dialog, TextField…)
     lib/              # api client, platform adapters, theme, notifications, utils
     hooks/            # shared hooks
+    locales/          # en/ and ar/ translation files, one JSON per namespace
     styles/           # tokens.css, global.css, typography.css
     types/            # shared types (API DTOs that mirror backend schemas)
     test/             # test setup, MSW handlers, test utils

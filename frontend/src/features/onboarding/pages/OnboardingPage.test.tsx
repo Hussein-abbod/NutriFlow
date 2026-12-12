@@ -2,6 +2,7 @@ import { screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
 import { describe, expect, it } from 'vitest';
+import { useLanguageStore } from '@/lib/i18n';
 import { sessionHandlers } from '@/test/authHandlers';
 import { buildUser, TEST_API } from '@/test/fixtures';
 import { renderApp } from '@/test/renderApp';
@@ -126,7 +127,7 @@ describe('OnboardingPage', () => {
     // Step 6: summary → POST /onboarding/complete → app
     expect(await screen.findByRole('heading', { name: 'Your Plan is Ready!' })).toBeInTheDocument();
     expect(requests.allergies).toEqual([{ food_allergies: ['Peanuts'] }]);
-    expect(screen.getByText('1651 kcal')).toBeInTheDocument();
+    expect(screen.getByText('1,651 kcal')).toBeInTheDocument();
     expect(screen.getByText('12 weeks to reach your goal')).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Confirm & Finish' }));
 
@@ -151,6 +152,28 @@ describe('OnboardingPage', () => {
       await screen.findByRole('heading', { name: 'Welcome back, Alice!' }),
     ).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Back' })).not.toBeInTheDocument();
+  });
+
+  it('runs in Arabic and still sends the English enum values', async () => {
+    useLanguageStore.getState().setLanguage('ar');
+    const requests = onboardingHandlers([feasible]);
+    const user = userEvent.setup();
+    renderApp('/onboarding');
+
+    expect(await screen.findByRole('heading', { name: 'أهلًا بعودتك، Alice!' })).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'متابعة' }));
+    expect(await screen.findByRole('progressbar', { name: 'تقدّم التسجيل' })).toHaveAttribute(
+      'aria-valuetext',
+      'الخطوة 2 من 6',
+    );
+    await user.click(screen.getByRole('button', { name: 'التالي' }));
+    await user.click(await screen.findByRole('radio', { name: 'نشاط متوسط' }));
+    await user.click(screen.getByRole('button', { name: 'التالي' }));
+
+    expect(await screen.findByRole('heading', { name: 'هدفك' })).toBeInTheDocument();
+    expect(requests.profile).toEqual([
+      expect.objectContaining({ gender: 'male', activity_level: 'moderately_active' }),
+    ]);
   });
 
   it('shows the server error and stays on the step when saving fails', async () => {

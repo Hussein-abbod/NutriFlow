@@ -1,6 +1,7 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useId, type KeyboardEvent } from 'react';
 import { useForm } from 'react-hook-form';
+import { useTranslation } from 'react-i18next';
 import { Icon } from '@/components';
 import {
   COACH_MESSAGE_MAX_LENGTH,
@@ -22,6 +23,7 @@ export interface MessageComposerProps {
 
 /** Input area of coach_ai_tab.dart: rounded field + send button. Enter sends. */
 export function MessageComposer({ busy, onSend }: MessageComposerProps) {
+  const { t } = useTranslation('coach');
   const errorId = useId();
   const { register, handleSubmit, reset, setValue, getValues, watch, formState } = useForm<
     CoachMessageForm,
@@ -50,13 +52,14 @@ export function MessageComposer({ busy, onSend }: MessageComposerProps) {
     <form className={styles.composer} onSubmit={(event) => void submit(event)} noValidate>
       <div className={styles.fieldWrap}>
         <label className="visually-hidden" htmlFor={`${errorId}-input`}>
-          Message Coach AI
+          {t('composer.label')}
         </label>
         <textarea
           id={`${errorId}-input`}
           className={styles.field}
           rows={1}
-          placeholder="Ask about nutrition, meals, goals..."
+          dir="auto"
+          placeholder={t('composer.placeholder')}
           autoCapitalize="sentences"
           enterKeyHint="send"
           aria-invalid={error ? true : undefined}
@@ -71,7 +74,7 @@ export function MessageComposer({ busy, onSend }: MessageComposerProps) {
         )}
         {length >= COUNTER_FROM && !error && (
           <p className={styles.counter} aria-live="polite">
-            {length} / {COACH_MESSAGE_MAX_LENGTH}
+            {t('composer.counter', { length, max: COACH_MESSAGE_MAX_LENGTH })}
           </p>
         )}
       </div>
@@ -79,7 +82,7 @@ export function MessageComposer({ busy, onSend }: MessageComposerProps) {
         type="submit"
         className={styles.send}
         disabled={busy || length === 0}
-        aria-label="Send message"
+        aria-label={t('composer.send')}
       >
         <Icon name="sendRounded" size={20} />
       </button>

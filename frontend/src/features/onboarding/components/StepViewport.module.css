@@ -1,8 +1,15 @@
+/* "Forward" slides toward the reading start: right to left in English, left to right in Arabic. */
 .viewport {
+  --page-offset: 100%;
+
   position: relative;
   flex: 1;
   min-height: 0;
   overflow: hidden;
+}
+
+:global([dir='rtl']) .viewport {
+  --page-offset: -100%;
 }
 
 .slot {
@@ -24,41 +31,41 @@
 }
 
 .enter-forward {
-  animation-name: from-right;
+  animation-name: from-end;
 }
 
 .leave-forward {
-  animation-name: to-left;
+  animation-name: to-start;
 }
 
 .enter-back {
-  animation-name: from-left;
+  animation-name: from-start;
 }
 
 .leave-back {
-  animation-name: to-right;
+  animation-name: to-end;
 }
 
-@keyframes from-right {
+@keyframes from-end {
   from {
-    transform: translateX(100%);
+    transform: translateX(var(--page-offset));
   }
 }
 
-@keyframes from-left {
+@keyframes from-start {
   from {
-    transform: translateX(-100%);
+    transform: translateX(calc(-1 * var(--page-offset)));
   }
 }
 
-@keyframes to-left {
+@keyframes to-start {
   to {
-    transform: translateX(-100%);
+    transform: translateX(calc(-1 * var(--page-offset)));
   }
 }
 
-@keyframes to-right {
+@keyframes to-end {
   to {
-    transform: translateX(100%);
+    transform: translateX(var(--page-offset));
   }
 }

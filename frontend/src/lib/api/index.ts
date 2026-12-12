@@ -5,7 +5,7 @@ export { AI_REQUEST_TIMEOUT_MS } from './config';
 import { platform } from '@/lib/platform';
 
 export { ApiError } from './ApiError';
-export { getErrorMessage, UNKNOWN_ERROR_MESSAGE } from './errorMessage';
+export { getErrorMessage, unknownErrorMessage } from './errorMessage';
 export type { ApiErrorKind } from './ApiError';
 export { tokenStore } from './tokenStore';
 export type { ApiClient, RefreshOutcome, RequestOptions } from './client';

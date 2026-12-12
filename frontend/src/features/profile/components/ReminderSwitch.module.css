@@ -24,14 +24,14 @@
 .thumb {
   position: absolute;
   top: 50%;
-  left: 6px;
+  inset-inline-start: 6px;
   width: 16px;
   height: 16px;
   border-radius: var(--radius-full);
   background: var(--color-outline);
   transform: translateY(-50%);
   transition:
-    left var(--duration-fast) var(--ease-smooth-decelerate),
+    inset-inline-start var(--duration-fast) var(--ease-smooth-decelerate),
     width var(--duration-fast) var(--ease-smooth-decelerate),
     height var(--duration-fast) var(--ease-smooth-decelerate);
 }
@@ -42,7 +42,7 @@
 }
 
 .switch[aria-checked='true'] .thumb {
-  left: 22px;
+  inset-inline-start: 22px;
   width: 24px;
   height: 24px;
   background: var(--color-on-primary);

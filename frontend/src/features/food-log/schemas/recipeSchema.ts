@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { translated } from '@/lib/i18n';
 import type { CustomFoodDto, CustomFoodRecipeRequestDto } from '@/types/api';
 import {
   ingredientFromDto,
@@ -6,7 +7,7 @@ import {
   toIngredientRequest,
   type RecipeIngredient,
 } from '../model/recipe';
-import { amountField, foodNameField } from './foodFields';
+import { amountField, foodNameField, limitError } from './foodFields';
 import { CUSTOM_FOOD_LIMITS } from './limits';
 
 const { ingredientsMax, ingredientGramsMax, servingGramsMax, caloriesMax, macroGramsMax } =
@@ -14,7 +15,7 @@ const { ingredientsMax, ingredientGramsMax, servingGramsMax, caloriesMax, macroG
 
 const ingredientAmount = amountField(
   ingredientGramsMax,
-  `Enter 1 to ${ingredientGramsMax.toLocaleString('en')}.`,
+  limitError('addFood:errors.ingredientAmount', { max: ingredientGramsMax }),
   { required: true, positive: true },
 );
 
@@ -24,8 +25,10 @@ export const recipeSchema = z
     name: foodNameField,
     ingredients: z
       .array(z.object({ ingredient: z.custom<RecipeIngredient>(), amount: ingredientAmount }))
-      .min(1, 'Add at least one ingredient from the food database.')
-      .max(ingredientsMax, `A recipe can have up to ${ingredientsMax} ingredients.`),
+      .min(1, translated('addFood:errors.noIngredients'))
+      .max(ingredientsMax, {
+        error: limitError('addFood:errors.tooManyIngredients', { max: ingredientsMax }),
+      }),
   })
   .superRefine(({ ingredients }, context) => {
     // An amount out of range already has its own message on the field.
@@ -42,7 +45,10 @@ export const recipeSchema = z
       context.addIssue({
         code: 'custom',
         path: ['ingredients'],
-        message: `The recipe is too large: keep it under ${servingGramsMax.toLocaleString('en')} g and ${caloriesMax.toLocaleString('en')} kcal.`,
+        message: limitError('addFood:errors.recipeTooLarge', {
+          grams: servingGramsMax,
+          calories: caloriesMax,
+        })(),
       });
     }
   });

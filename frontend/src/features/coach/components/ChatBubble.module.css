@@ -16,6 +16,15 @@
   justify-content: flex-start;
 }
 
+/* Right to left the sides swap, and so does the direction each bubble slides in from. */
+:global([dir='rtl']) .user {
+  --bubble-from: -20px;
+}
+
+:global([dir='rtl']) .coach {
+  --bubble-from: 20px;
+}
+
 @keyframes bubble-in {
   from {
     opacity: 0;
@@ -23,7 +32,7 @@
   }
 }
 
-/* radius 18 with the corner next to the avatar at 4; soft drop shadow */
+/* radius 18 with the corner next to the avatar at 4 (on the inline side); soft drop shadow */
 .bubble {
   min-width: 0;
   max-width: min(85%, 560px);
@@ -36,13 +45,13 @@
 }
 
 .user .bubble {
-  border-bottom-right-radius: var(--space-1);
+  border-end-end-radius: var(--space-1);
   background: var(--gradient-theme-primary);
   color: var(--color-on-theme-gradient);
 }
 
 .coach .bubble {
-  border-bottom-left-radius: var(--space-1);
+  border-end-start-radius: var(--space-1);
   background: var(--color-chat-bubble);
   color: var(--color-on-surface);
 }

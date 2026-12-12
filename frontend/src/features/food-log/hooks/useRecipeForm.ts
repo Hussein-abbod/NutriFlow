@@ -1,5 +1,6 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useFieldArray, useForm, useWatch } from 'react-hook-form';
+import { useTranslation } from 'react-i18next';
 import { showSnackbar } from '@/components';
 import type { CustomFoodDto } from '@/types/api';
 import type { FoodItem } from '../model/foodItem';
@@ -9,7 +10,7 @@ import {
   recipeTotals,
   type RecipeLine,
 } from '../model/recipe';
-import { parseAmount } from '../schemas/foodFields';
+import { formatLimit, parseAmount } from '../schemas/foodFields';
 import { CUSTOM_FOOD_LIMITS } from '../schemas/limits';
 import {
   recipeFormValues,
@@ -29,6 +30,7 @@ const readAmount = (text: string) => {
  * totals follow every keystroke.
  */
 export function useRecipeForm(food: CustomFoodDto | null) {
+  const { t } = useTranslation('addFood');
   const form = useForm<RecipeForm, unknown, RecipeValues>({
     resolver: zodResolver(recipeSchema),
     defaultValues: recipeFormValues(food),
@@ -55,7 +57,7 @@ export function useRecipeForm(food: CustomFoodDto | null) {
     }
     if (watchedLines.length >= CUSTOM_FOOD_LIMITS.ingredientsMax) {
       showSnackbar(
-        `A recipe can have up to ${CUSTOM_FOOD_LIMITS.ingredientsMax} ingredients.`,
+        t('errors.tooManyIngredients', { max: formatLimit(CUSTOM_FOOD_LIMITS.ingredientsMax) }),
         'error',
       );
       return;

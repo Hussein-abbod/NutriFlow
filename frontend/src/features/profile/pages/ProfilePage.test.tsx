@@ -195,6 +195,19 @@ describe('ProfilePage', () => {
     expect(screen.getByRole('radio', { name: 'Light' })).toBeChecked();
   });
 
+  it('switches the whole app to Arabic, right to left, and back', async () => {
+    const { userEvents } = renderProfile();
+    await userEvents.click(await screen.findByRole('radio', { name: 'العربية' }));
+
+    expect(document.documentElement).toHaveAttribute('lang', 'ar');
+    expect(document.documentElement).toHaveAttribute('dir', 'rtl');
+    expect(screen.getByRole('group', { name: 'اللغة' })).toBeInTheDocument();
+
+    await userEvents.click(screen.getByRole('radio', { name: 'English' }));
+    expect(document.documentElement).toHaveAttribute('dir', 'ltr');
+    expect(screen.getByRole('group', { name: 'Language' })).toBeInTheDocument();
+  });
+
   it('explains when the browser cannot show reminders', async () => {
     renderProfile();
     const reminders = await screen.findByRole('switch', { name: 'Meal reminders' });

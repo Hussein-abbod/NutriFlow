@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { showSnackbar } from '@/components';
 import { getErrorMessage } from '@/lib/api';
 import { GOAL_EXTENSION_WEEKS, useExtendGoal } from '../api/useGoalActions';
@@ -13,11 +14,13 @@ export interface ExtendGoalSheetProps {
  * daily calorie and macro targets. Used by Dashboard and Profile.
  */
 export function ExtendGoalSheet({ open, onClose }: ExtendGoalSheetProps) {
+  const { t } = useTranslation('dashboard');
   const extendGoal = useExtendGoal();
+  const weeks = t('goal.weeks', { count: GOAL_EXTENSION_WEEKS });
   const extend = () =>
     extendGoal.mutate(undefined, {
       onSuccess: () => {
-        showSnackbar(`Goal extended by ${GOAL_EXTENSION_WEEKS} weeks.`);
+        showSnackbar(t('goal.extend.done', { weeks }));
         onClose();
       },
       onError: (error) => showSnackbar(getErrorMessage(error), 'error'),
@@ -27,11 +30,11 @@ export function ExtendGoalSheet({ open, onClose }: ExtendGoalSheetProps) {
     <GoalActionSheet
       open={open}
       onClose={onClose}
-      label="Extend goal"
-      title={`Extend your goal by ${GOAL_EXTENSION_WEEKS} weeks?`}
-      description={`Your target date moves back by ${GOAL_EXTENSION_WEEKS} weeks and your daily calorie and macro targets adjust to match the gentler pace.`}
-      confirmLabel="Extend Goal"
-      loadingLabel="Extending goal"
+      label={t('goal.extend.label')}
+      title={t('goal.extend.title', { weeks })}
+      description={t('goal.extend.description', { weeks })}
+      confirmLabel={t('goal.extend.confirm')}
+      loadingLabel={t('goal.extend.loading')}
       loading={extendGoal.isPending}
       onConfirm={extend}
     />

@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { i18n, translated } from '@/lib/i18n';
 import { COMMON_ALLERGIES, type CommonAllergy } from '../constants';
 import { MAX_ALLERGIES, MAX_ALLERGY_LENGTH, MAX_OTHER_ALLERGIES_INPUT } from './limits';
 
@@ -31,7 +32,12 @@ export const allergiesSchema = z
   .object({
     selected: z.array(z.enum(COMMON_VALUES)),
     none: z.boolean(),
-    other: z.string().max(MAX_OTHER_ALLERGIES_INPUT, `Max ${MAX_OTHER_ALLERGIES_INPUT} characters`),
+    other: z
+      .string()
+      .max(
+        MAX_OTHER_ALLERGIES_INPUT,
+        translated('onboarding:errors.otherTooLong', { max: MAX_OTHER_ALLERGIES_INPUT }),
+      ),
   })
   .transform(({ selected, none, other }, ctx): string[] => {
     if (none) return [];
@@ -40,7 +46,7 @@ export const allergiesSchema = z
       ctx.addIssue({
         code: 'custom',
         path: ['other'],
-        message: `Each allergy can be at most ${MAX_ALLERGY_LENGTH} characters`,
+        message: i18n.t('onboarding:errors.allergyTooLong', { max: MAX_ALLERGY_LENGTH }),
       });
       return z.NEVER;
     }
@@ -50,7 +56,7 @@ export const allergiesSchema = z
       ctx.addIssue({
         code: 'custom',
         path: ['other'],
-        message: `You can list up to ${MAX_ALLERGIES} allergies`,
+        message: i18n.t('onboarding:errors.tooManyAllergies', { max: MAX_ALLERGIES }),
       });
       return z.NEVER;
     }

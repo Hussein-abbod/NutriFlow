@@ -1,6 +1,8 @@
+/* The fill grows from the start side: the range input runs right to left in Arabic. */
 .slider {
+  --fill-direction: to right;
   --track: linear-gradient(
-    to right,
+    var(--fill-direction),
     var(--color-white) var(--slider-fill),
     rgb(255 255 255 / 0.2) var(--slider-fill)
   );
@@ -11,6 +13,10 @@
   background: transparent;
   cursor: pointer;
   appearance: none;
+}
+
+:global([dir='rtl']) .slider {
+  --fill-direction: to left;
 }
 
 .slider::-webkit-slider-runnable-track {

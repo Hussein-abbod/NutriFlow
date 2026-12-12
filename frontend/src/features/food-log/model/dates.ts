@@ -1,3 +1,5 @@
+import { currentLanguage, intlLocaleOf } from '@/lib/i18n';
+
 /** Local calendar days as `YYYY-MM-DD` (the backend's `log_date`). */
 
 const ISO_DAY = /^(\d{4})-(\d{2})-(\d{2})$/;
@@ -32,8 +34,25 @@ export function dayStrip(today: Date): string[] {
   return DAY_STRIP_OFFSETS.map((offset) => toIsoDay(addDays(today, offset)));
 }
 
-const weekdayShort = new Intl.DateTimeFormat('en-US', { weekday: 'short' });
-const monthLong = new Intl.DateTimeFormat('en-US', { month: 'long' });
+interface DayFormats {
+  weekday: Intl.DateTimeFormat;
+  month: Intl.DateTimeFormat;
+}
+
+/** One pair of formatters per locale, made on first use so they follow a language change. */
+const formatsByLocale = new Map<string, DayFormats>();
+
+function dayFormats(locale: string): DayFormats {
+  let formats = formatsByLocale.get(locale);
+  if (!formats) {
+    formats = {
+      weekday: new Intl.DateTimeFormat(locale, { weekday: 'short' }),
+      month: new Intl.DateTimeFormat(locale, { month: 'long' }),
+    };
+    formatsByLocale.set(locale, formats);
+  }
+  return formats;
+}
 
 export interface DayLabel {
   weekday: string;
@@ -42,11 +61,13 @@ export interface DayLabel {
   month: string;
 }
 
-export function dayLabel(isoDay: string): DayLabel {
+/** Weekday and month names in `locale` (default: the app's current language). */
+export function dayLabel(isoDay: string, locale = intlLocaleOf(currentLanguage())): DayLabel {
   const date = parseIsoDay(isoDay) ?? new Date(Number.NaN);
+  const formats = dayFormats(locale);
   return {
-    weekday: weekdayShort.format(date),
+    weekday: formats.weekday.format(date),
     dayOfMonth: date.getDate(),
-    month: monthLong.format(date),
+    month: formats.month.format(date),
   };
 }

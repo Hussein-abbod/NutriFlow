@@ -55,7 +55,7 @@
 
 .counter {
   color: var(--color-text-secondary);
-  text-align: right;
+  text-align: end;
 }
 
 /* padding 12, radius 16, primary; grey 30 % while the coach is answering */

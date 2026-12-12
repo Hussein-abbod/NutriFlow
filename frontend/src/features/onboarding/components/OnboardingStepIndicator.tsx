@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { cn } from '@/lib/utils/cn';
 import styles from './OnboardingStepIndicator.module.css';
 
@@ -9,15 +10,16 @@ export interface OnboardingStepIndicatorProps {
 
 /** The segmented progress bar at the top of onboarding_screen.dart. */
 export function OnboardingStepIndicator({ current, total }: OnboardingStepIndicatorProps) {
+  const { t } = useTranslation('onboarding');
   return (
     <div
       className={styles.indicator}
       role="progressbar"
-      aria-label="Sign-up progress"
+      aria-label={t('progress.label')}
       aria-valuemin={1}
       aria-valuemax={total}
       aria-valuenow={current + 1}
-      aria-valuetext={`Step ${current + 1} of ${total}`}
+      aria-valuetext={t('progress.step', { current: current + 1, total })}
     >
       {Array.from({ length: total }, (_, index) => (
         <span

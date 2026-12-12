@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { Icon, TextField } from '@/components';
 import { cn } from '@/lib/utils/cn';
 import { COMMON_ALLERGIES, STEP, stepFormId } from '../../constants';
@@ -18,6 +19,7 @@ export interface AllergiesStepProps {
 
 /** step_allergies.dart: common allergy chips, "None", and an optional free-text field. */
 export function AllergiesStep({ defaultValues, onDraftChange, onSubmit }: AllergiesStepProps) {
+  const { t } = useTranslation('onboarding');
   const { form, isNone, isSelected, toggleAllergy, toggleNone, selectedName, noneField } =
     useAllergiesForm(defaultValues);
   const {
@@ -33,16 +35,16 @@ export function AllergiesStep({ defaultValues, onDraftChange, onSubmit }: Allerg
       className={stepStyles.step}
       onSubmit={handleSubmit(onSubmit)}
       noValidate
-      aria-label="Food allergies"
+      aria-label={t('allergies.formLabel')}
     >
       <StepHeader
         icon="healthAndSafetyOutlined"
-        title="Food Allergies"
-        subtitle="Select any food allergies or intolerances"
+        title={t('allergies.title')}
+        subtitle={t('allergies.subtitle')}
       />
 
       <fieldset className={cn(stepStyles.fieldset, stepStyles.afterHeader)}>
-        <legend className="visually-hidden">Common allergies</legend>
+        <legend className="visually-hidden">{t('allergies.legend')}</legend>
         <div className={styles.chips}>
           {COMMON_ALLERGIES.map((allergy) => {
             const checked = isSelected(allergy.value);
@@ -60,7 +62,7 @@ export function AllergiesStep({ defaultValues, onDraftChange, onSubmit }: Allerg
               >
                 <Icon name={allergy.icon} size={18} />
                 <span className={cn(styles.chipLabel, checked && stepStyles.selectedText)}>
-                  {allergy.value}
+                  {t(allergy.labelKey)}
                 </span>
                 {checked && <Icon name="checkCircle" size={16} />}
               </ChoiceTile>
@@ -80,15 +82,17 @@ export function AllergiesStep({ defaultValues, onDraftChange, onSubmit }: Allerg
         onBlur={noneField.onBlur}
       >
         <Icon name="checkCircleOutline" size={18} />
-        <span className={cn(styles.chipLabel, isNone && stepStyles.selectedText)}>None</span>
+        <span className={cn(styles.chipLabel, isNone && stepStyles.selectedText)}>
+          {t('allergies.none')}
+        </span>
       </ChoiceTile>
 
       {!isNone && (
         <TextField
           className={styles.other}
           variant="glass"
-          label="Other allergies (optional)"
-          helperText="e.g. Strawberries, kiwi (separate with commas)"
+          label={t('allergies.other')}
+          helperText={t('allergies.otherHelp')}
           autoComplete="off"
           error={errors.other?.message}
           {...register('other')}

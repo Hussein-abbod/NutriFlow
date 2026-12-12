@@ -54,11 +54,11 @@
 }
 
 .withPrefix {
-  padding-left: 48px;
+  padding-inline-start: 48px;
 }
 
 .withSuffix {
-  padding-right: 0;
+  padding-inline-end: 0;
 }
 
 /* The outline border (fieldset) is the focus indicator. */
@@ -74,7 +74,7 @@
 
 .prefixIcon {
   position: absolute;
-  left: 12px;
+  inset-inline-start: 12px;
   color: var(--tf-icon);
   pointer-events: none;
 }
@@ -82,14 +82,18 @@
 .suffix {
   display: flex;
   align-items: center;
-  padding-right: var(--space-1);
+  padding-inline-end: var(--space-1);
   color: var(--tf-icon);
 }
 
 .label {
+  /* How far the floated label moves back towards the field's start edge. */
+  --tf-float-x: calc(var(--space-5) * -1 + 14px);
+  --tf-inline-dir: 1;
+
   position: absolute;
   top: 50%;
-  left: var(--space-5);
+  inset-inline-start: var(--space-5);
   max-width: calc(100% - 40px);
   overflow: hidden;
   color: var(--tf-label);
@@ -105,20 +109,23 @@
 }
 
 .labelWithPrefix {
-  left: 48px;
+  --tf-float-x: -34px;
+
+  inset-inline-start: 48px;
+}
+
+/* Arabic: the label sits on the right and floats towards the right edge. */
+:global([dir='rtl']) .label {
+  --tf-inline-dir: -1;
+
+  transform-origin: right top;
 }
 
 /* Floated label: focused, has a value, or autofilled */
 .control:focus-within .label,
 .input:not(:placeholder-shown) ~ .label,
 .input:autofill ~ .label {
-  transform: translate(calc(var(--space-5) * -1 + 14px), -38px) scale(0.75);
-}
-
-.control:focus-within .labelWithPrefix,
-.input:not(:placeholder-shown) ~ .labelWithPrefix,
-.input:autofill ~ .labelWithPrefix {
-  transform: translate(-34px, -38px) scale(0.75);
+  transform: translate(calc(var(--tf-float-x) * var(--tf-inline-dir)), -38px) scale(0.75);
 }
 
 .control:focus-within .label {

@@ -1,5 +1,6 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
+import { useTranslation } from 'react-i18next';
 import { Button, GlassCard, Icon, PasswordField, StaggeredEntrance, TextField } from '@/components';
 import {
   OnboardingStepIndicator,
@@ -10,19 +11,21 @@ import { reportFormError } from '@/lib/forms/reportFormError';
 import { useRegister } from '../api/useAuthMutations';
 import { AuthHeader } from '../components/AuthHeader';
 import { AuthSwitchLink } from '../components/AuthSwitchLink';
+import { usePasswordRulesHint } from '../hooks/usePasswordRulesHint';
 import { paths } from '../routing';
 import {
   registerSchema,
   type RegisterFormOutput,
   type RegisterFormValues,
 } from '../schemas/registerSchema';
-import { PASSWORD_RULES_HINT } from '../schemas/fieldRules';
 import styles from './AuthScreen.module.css';
 
 const ENTRANCE = { total: 3, controllerMs: 900 } as const;
 
 /** onboarding/step_welcome.dart — "Create Account", step 1 of the onboarding flow. */
 export function RegisterPage() {
+  const { t } = useTranslation('auth');
+  const passwordHint = usePasswordRulesHint();
   // Like Flutter, a successful sign-up moves straight on to "Basic Information".
   const signUp = useRegister({ onRegistered: startAfterSignUp });
   const {
@@ -61,8 +64,8 @@ export function RegisterPage() {
                   <Icon name="eco" size={48} />
                 </div>
               }
-              title="Create Account"
-              subtitle="Start your nutrition journey today"
+              title={t('register.title')}
+              subtitle={t('register.subtitle')}
             />
           </StaggeredEntrance>
 
@@ -78,11 +81,11 @@ export function RegisterPage() {
                 className={styles.registerForm}
                 onSubmit={onSubmit}
                 noValidate
-                aria-label="Create account"
+                aria-label={t('register.formLabel')}
               >
                 <TextField
                   variant="glass"
-                  label="Full Name"
+                  label={t('fields.fullName')}
                   icon="personOutline"
                   autoComplete="name"
                   error={errors.fullName?.message}
@@ -90,26 +93,29 @@ export function RegisterPage() {
                 />
                 <TextField
                   variant="glass"
-                  label="Email"
+                  label={t('fields.email')}
                   icon="emailOutlined"
                   type="email"
                   inputMode="email"
                   autoComplete="email"
+                  dir="ltr"
                   error={errors.email?.message}
                   {...register('email')}
                 />
                 <PasswordField
                   variant="glass"
-                  label="Password"
+                  label={t('fields.password')}
                   autoComplete="new-password"
-                  helperText={PASSWORD_RULES_HINT}
+                  dir="ltr"
+                  helperText={passwordHint}
                   error={errors.password?.message}
                   {...register('password')}
                 />
                 <PasswordField
                   variant="glass"
-                  label="Confirm Password"
+                  label={t('fields.confirmPassword')}
                   autoComplete="new-password"
+                  dir="ltr"
                   error={errors.confirmPassword?.message}
                   {...register('confirmPassword')}
                 />
@@ -119,9 +125,9 @@ export function RegisterPage() {
                   fullWidth
                   className={styles.registerSubmit}
                   loading={signUp.isPending}
-                  loadingLabel="Creating account"
+                  loadingLabel={t('register.submitting')}
                 >
-                  Sign Up
+                  {t('register.submit')}
                 </Button>
               </form>
             </GlassCard>
@@ -130,8 +136,8 @@ export function RegisterPage() {
           <StaggeredEntrance index={2} {...ENTRANCE}>
             <div className={`${styles.switchRow} ${styles.registerSwitch}`}>
               <AuthSwitchLink
-                prompt="Already have an account?"
-                action="Login"
+                prompt={t('register.haveAccount')}
+                action={t('register.login')}
                 to={paths.login}
                 tone="white"
               />

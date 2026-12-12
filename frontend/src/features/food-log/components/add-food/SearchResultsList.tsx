@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { Icon } from '@/components';
 import { cn } from '@/lib/utils/cn';
 import { formatQuantity, portionNutrition, type FoodItem } from '../../model/foodItem';
@@ -5,7 +6,7 @@ import styles from './SearchResultsList.module.css';
 
 export interface SearchResultsListProps {
   results: readonly FoodItem[];
-  /** Accessible name of the list. */
+  /** Accessible name of the list (default: "Search results"). */
   label?: string;
   isSelected: (item: FoodItem) => boolean;
   /** Pick the food, or put it back when it is already picked. */
@@ -15,8 +16,9 @@ export interface SearchResultsListProps {
   className?: string;
 }
 
-function describe(item: FoodItem): string {
-  const calories = `${Math.round(portionNutrition(item).calories)} kcal / ${formatQuantity(item.quantity)} ${item.unit}`;
+/** "brand · 140 kcal / 85 g": the brand, unit and amount come from the food database. */
+function describe(item: FoodItem, kcal: string): string {
+  const calories = `${Math.round(portionNutrition(item).calories)} ${kcal} / ${formatQuantity(item.quantity)} ${item.unit}`;
   return item.brandName ? `${item.brandName} · ${calories}` : calories;
 }
 
@@ -26,14 +28,16 @@ function describe(item: FoodItem): string {
  */
 export function SearchResultsList({
   results,
-  label = 'Search results',
+  label,
   isSelected,
   onToggle,
   onEdit,
   className,
 }: SearchResultsListProps) {
+  const { t } = useTranslation(['addFood', 'common']);
+  const kcal = t('common:units.kcal');
   return (
-    <ul className={cn(styles.list, className)} aria-label={label}>
+    <ul className={cn(styles.list, className)} aria-label={label ?? t('results.label')}>
       {results.map((item) => {
         const selected = isSelected(item);
         return (
@@ -47,19 +51,23 @@ export function SearchResultsList({
                   <Icon
                     name="verified"
                     size={16}
-                    label="Verified"
+                    label={t('results.verified')}
                     className={styles.verifiedIcon}
                   />
                 )}
-                <p className={styles.name}>{item.foodName}</p>
+                <p className={styles.name} dir="auto">
+                  {item.foodName}
+                </p>
               </div>
-              <p className={styles.detail}>{describe(item)}</p>
+              <p className={styles.detail} dir="auto">
+                {describe(item, kcal)}
+              </p>
             </div>
             {onEdit && (
               <button
                 type="button"
                 className={styles.edit}
-                aria-label={`Edit ${item.foodName}`}
+                aria-label={t('results.edit', { name: item.foodName })}
                 onClick={() => onEdit(item)}
               >
                 <Icon name="edit" size={20} />
@@ -68,7 +76,7 @@ export function SearchResultsList({
             <button
               type="button"
               className={styles.add}
-              aria-label={`Add ${item.foodName}`}
+              aria-label={t('results.add', { name: item.foodName })}
               aria-pressed={selected}
               onClick={() => onToggle(item)}
             >

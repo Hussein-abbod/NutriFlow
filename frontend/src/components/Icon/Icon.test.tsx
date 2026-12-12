@@ -13,4 +13,14 @@ describe('Icon', () => {
     const icon = screen.getByRole('img', { name: 'Error' });
     expect(icon).toHaveAttribute('width', '48');
   });
+
+  it('marks arrows to be mirrored in right-to-left languages', () => {
+    const { container } = render(<Icon name="arrowBack" className="extra" />);
+    expect(container.querySelector('svg')).toHaveClass('flip-in-rtl', 'extra');
+  });
+
+  it('leaves icons without a direction alone', () => {
+    const { container } = render(<Icon name="eco" />);
+    expect(container.querySelector('svg')).not.toHaveAttribute('class');
+  });
 });

@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { useLanguageStore } from '@/lib/i18n';
 import { addDays, dayLabel, dayStrip, isIsoDay, parseIsoDay, toIsoDay } from './dates';
 
 describe('ISO days', () => {
@@ -37,6 +38,15 @@ describe('dayStrip', () => {
       weekday: 'Tue',
       dayOfMonth: 24,
       month: 'November',
+    });
+  });
+
+  it('names the day in the current language, with Western digits', () => {
+    useLanguageStore.getState().setLanguage('ar');
+    expect(dayLabel('2026-11-24')).toEqual({
+      weekday: 'الثلاثاء',
+      dayOfMonth: 24,
+      month: 'نوفمبر',
     });
   });
 });

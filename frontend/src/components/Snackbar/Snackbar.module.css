@@ -2,8 +2,7 @@
 .region {
   position: fixed;
   top: calc(var(--space-3) + var(--safe-top));
-  right: 0;
-  left: 0;
+  inset-inline: 0;
   z-index: 200;
   display: flex;
   justify-content: center;
@@ -13,6 +12,8 @@
 
 .toast {
   --toast-accent: var(--color-toast-success);
+  /* Slides in from, and out to, the reading start (left in English, right in Arabic). */
+  --toast-offset: calc(-100% - var(--space-6));
 
   position: relative;
   display: flex;
@@ -21,7 +22,8 @@
   width: 100%;
   max-width: 480px;
   min-height: 56px;
-  padding: var(--space-2) var(--space-1) var(--space-2) var(--space-3);
+  padding-block: var(--space-2);
+  padding-inline: var(--space-3) var(--space-1);
   overflow: hidden;
   border: 1px solid color-mix(in srgb, var(--toast-accent) 30%, transparent);
   border-radius: var(--radius-snackbar);
@@ -36,7 +38,8 @@
 .toast::before {
   content: '';
   position: absolute;
-  inset: 0 auto 0 0;
+  inset-block: 0;
+  inset-inline-start: 0;
   width: 4px;
   background: var(--toast-accent);
 }
@@ -52,6 +55,10 @@
 
 .error {
   --toast-accent: var(--color-toast-error);
+}
+
+:global([dir='rtl']) .toast {
+  --toast-offset: calc(100% + var(--space-6));
 }
 
 .leaving {
@@ -105,14 +112,17 @@
 /* Time left: shrinks from full width to nothing, stops while the toast is paused. */
 .progress {
   position: absolute;
-  right: 0;
   bottom: 0;
-  left: 0;
+  inset-inline: 0;
   height: 3px;
   background: var(--toast-accent);
   opacity: 0.55;
   transform-origin: left;
   animation: toast-countdown var(--toast-duration) linear both;
+}
+
+:global([dir='rtl']) .progress {
+  transform-origin: right;
 }
 
 .paused .progress {
@@ -126,14 +136,14 @@
 @keyframes toast-in {
   from {
     opacity: 0;
-    transform: translateX(calc(-100% - var(--space-6)));
+    transform: translateX(var(--toast-offset));
   }
 }
 
 @keyframes toast-out {
   to {
     opacity: 0;
-    transform: translateX(calc(-100% - var(--space-6)));
+    transform: translateX(var(--toast-offset));
   }
 }
 

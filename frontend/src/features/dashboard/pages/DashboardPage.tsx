@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { ErrorState, Spinner, StaggeredEntrance } from '@/components';
 import { useDashboardData, type DashboardData } from '../api/useDashboardData';
 import { DashboardHeader } from '../components/DashboardHeader';
@@ -13,12 +14,13 @@ const ENTRANCE = { step: 0.1, span: 0.5, controllerMs: 1000, slidePercent: 10 } 
 
 /** screens/tabs/dashboard_tab.dart */
 export function DashboardPage() {
+  const { t } = useTranslation('dashboard');
   const data = useDashboardData();
 
   if (data.status === 'pending') {
     return (
       <main className={styles.centered}>
-        <Spinner label="Loading dashboard" />
+        <Spinner label={t('loading')} />
       </main>
     );
   }
@@ -33,6 +35,7 @@ export function DashboardPage() {
 }
 
 function DashboardContent({ data }: { data: Extract<DashboardData, { status: 'success' }> }) {
+  const { t } = useTranslation('dashboard');
   const { today, weekly, goal } = data;
   return (
     <main className={styles.page}>
@@ -44,7 +47,7 @@ function DashboardContent({ data }: { data: Extract<DashboardData, { status: 'su
 
         <section className={styles.section} aria-labelledby="dashboard-meals">
           <StaggeredEntrance index={1} {...ENTRANCE}>
-            <SectionTitle id="dashboard-meals" title="Meal Breakdown" icon="restaurantMenu" />
+            <SectionTitle id="dashboard-meals" title={t('sections.meals')} icon="restaurantMenu" />
           </StaggeredEntrance>
           <StaggeredEntrance index={2} {...ENTRANCE} className={styles.sectionBody}>
             <MealBreakdown meals={today.meals} />
@@ -53,7 +56,7 @@ function DashboardContent({ data }: { data: Extract<DashboardData, { status: 'su
 
         <section className={styles.section} aria-labelledby="dashboard-weekly">
           <StaggeredEntrance index={3} {...ENTRANCE}>
-            <SectionTitle id="dashboard-weekly" title="Weekly Progress" icon="trendingUp" />
+            <SectionTitle id="dashboard-weekly" title={t('sections.weekly')} icon="trendingUp" />
           </StaggeredEntrance>
           <StaggeredEntrance index={4} {...ENTRANCE} className={styles.sectionBody}>
             <WeeklyProgressCard weekly={weekly} calorieTarget={today.calories_target} />
@@ -62,7 +65,7 @@ function DashboardContent({ data }: { data: Extract<DashboardData, { status: 'su
 
         <section className={styles.section} aria-labelledby="dashboard-goal">
           <StaggeredEntrance index={5} {...ENTRANCE}>
-            <SectionTitle id="dashboard-goal" title="Goal Progress" icon="flagOutlined" />
+            <SectionTitle id="dashboard-goal" title={t('sections.goal')} icon="flagOutlined" />
           </StaggeredEntrance>
           <StaggeredEntrance index={6} {...ENTRANCE} className={styles.sectionBody}>
             <GoalProgressCard goal={goal} />

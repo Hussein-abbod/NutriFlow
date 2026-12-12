@@ -1,6 +1,7 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useId, useMemo } from 'react';
 import { useForm } from 'react-hook-form';
+import { useTranslation } from 'react-i18next';
 import type { z } from 'zod';
 import { Button } from '@/components';
 import { cn } from '@/lib/utils/cn';
@@ -11,6 +12,7 @@ import {
   withPortion,
   type FoodItem,
 } from '../../model/foodItem';
+import { unitLabel } from '../../model/units';
 import { portionSchema, type PortionForm } from '../../schemas/foodLogSchemas';
 import styles from './EditPortionForm.module.css';
 
@@ -21,6 +23,7 @@ export interface EditPortionFormProps {
 
 /** Quantity + unit with a live kcal preview; "Update" saves a valid portion. */
 export function EditPortionForm({ item, onSave }: EditPortionFormProps) {
+  const { t } = useTranslation('foodLog');
   const units = useMemo(() => availableUnits(item), [item]);
   const schema = useMemo(() => portionSchema(units, item.portions), [units, item.portions]);
   const form = useForm<PortionForm, unknown, z.output<typeof schema>>({
@@ -50,13 +53,16 @@ export function EditPortionForm({ item, onSave }: EditPortionFormProps) {
       }
     >
       <p className={styles.preview} aria-live="polite">
-        {Math.round(portionNutrition(preview).calories)} kcal · {formatQuantity(preview.quantity)}{' '}
-        {preview.unit}
+        {t('edit.preview', {
+          kcal: Math.round(portionNutrition(preview).calories),
+          quantity: formatQuantity(preview.quantity),
+          unit: unitLabel(preview.unit),
+        })}
       </p>
 
       <div className={styles.fields}>
         <label htmlFor={quantityId} className="visually-hidden">
-          Quantity
+          {t('edit.quantity')}
         </label>
         <input
           id={quantityId}
@@ -69,12 +75,12 @@ export function EditPortionForm({ item, onSave }: EditPortionFormProps) {
           {...form.register('quantity')}
         />
         <label htmlFor={unitId} className="visually-hidden">
-          Unit
+          {t('edit.unit')}
         </label>
         <select id={unitId} className={cn(styles.input, styles.unit)} {...form.register('unit')}>
           {units.map((option) => (
             <option key={option} value={option}>
-              {option}
+              {unitLabel(option)}
             </option>
           ))}
         </select>
@@ -86,7 +92,7 @@ export function EditPortionForm({ item, onSave }: EditPortionFormProps) {
       )}
 
       <Button type="submit" variant="gradient" fullWidth className={styles.update}>
-        Update
+        {t('edit.update')}
       </Button>
     </form>
   );

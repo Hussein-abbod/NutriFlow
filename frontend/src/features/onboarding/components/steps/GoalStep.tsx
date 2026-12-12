@@ -1,6 +1,7 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useMemo, type ChangeEvent } from 'react';
 import { useController, useForm, type FieldErrors } from 'react-hook-form';
+import { useTranslation } from 'react-i18next';
 import { GlassCard, Icon, showSnackbar } from '@/components';
 import { cn } from '@/lib/utils/cn';
 import type { GoalType } from '@/types/api';
@@ -50,6 +51,7 @@ export function GoalStep({
   onDraftChange,
   onSubmit,
 }: GoalStepProps) {
+  const { t } = useTranslation(['onboarding', 'common']);
   const schema = useMemo(() => createGoalSchema(currentWeightKg), [currentWeightKg]);
   const form = useForm<GoalFormValues, unknown, GoalChoice>({
     resolver: zodResolver(schema),
@@ -90,16 +92,12 @@ export function GoalStep({
       className={stepStyles.step}
       onSubmit={handleSubmit(onSubmit, reportMissingGoal)}
       noValidate
-      aria-label="Your goal"
+      aria-label={t('goal.formLabel')}
     >
-      <StepHeader
-        icon="flagOutlined"
-        title="Your Goal"
-        subtitle="What would you like to achieve?"
-      />
+      <StepHeader icon="flagOutlined" title={t('goal.title')} subtitle={t('goal.subtitle')} />
 
       <fieldset className={cn(stepStyles.fieldset, stepStyles.afterHeader)}>
-        <legend className="visually-hidden">Goal</legend>
+        <legend className="visually-hidden">{t('goal.legend')}</legend>
         <div className={styles.goals}>
           {GOAL_OPTIONS.map((option) => {
             const selected = goalType === option.value;
@@ -114,7 +112,7 @@ export function GoalStep({
               >
                 <Icon name={option.icon} size={28} />
                 <span className={cn(styles.goalTitle, selected && stepStyles.selectedText)}>
-                  {option.label}
+                  {t(option.labelKey)}
                 </span>
               </ChoiceTile>
             );
@@ -126,13 +124,13 @@ export function GoalStep({
         <div className={styles.details}>
           <GlassCard padding={20} opacity={0.1} blurAmount={12} tone="onGradient">
             <label htmlFor="onboarding-target-weight" className={cardStyles.label}>
-              Target Weight
+              {t('goal.targetWeight')}
             </label>
             <MeasureField
               id="onboarding-target-weight"
               className={cardStyles.fieldGapLarge}
               valueSize="large"
-              suffix="kg"
+              suffix={t('common:units.kg')}
               inputMode="decimal"
               error={errors.targetWeightKg?.message}
               ref={target.field.ref}
@@ -146,10 +144,10 @@ export function GoalStep({
           <GlassCard padding={20} opacity={0.1} blurAmount={12} tone="onGradient">
             <div className={cardStyles.labelRow}>
               <label htmlFor="onboarding-goal-period" className={cardStyles.label}>
-                Goal Period
+                {t('goal.period')}
               </label>
               <span className={styles.periodPill} aria-hidden="true">
-                {period.field.value} weeks
+                {t('goal.weeks', { count: period.field.value })}
               </span>
             </div>
             <GlassSlider
@@ -163,7 +161,7 @@ export function GoalStep({
               value={period.field.value}
               onChange={(event) => period.field.onChange(Number(event.target.value))}
               onBlur={period.field.onBlur}
-              aria-valuetext={`${period.field.value} weeks`}
+              aria-valuetext={t('goal.weeks', { count: period.field.value })}
             />
           </GlassCard>
         </div>

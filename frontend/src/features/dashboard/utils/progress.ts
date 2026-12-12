@@ -25,25 +25,24 @@ export function weightProgress(goal: GoalProgressDto): number {
   return clamp01(Math.abs(current - start) / Math.abs(target - start));
 }
 
-const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'] as const;
-
-/** "2026-11-23" → "Mon". Parsed as a local calendar day (not UTC midnight). */
-export function weekdayLabel(isoDay: string): string {
+/** "2026-11-23" → "Mon" (or "الاثنين"). Parsed as a local calendar day (not UTC midnight). */
+export function weekdayLabel(isoDay: string, locale: string): string {
   const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(isoDay);
   if (!match) return '';
   const [, year, month, day] = match;
   const date = new Date(Number(year), Number(month) - 1, Number(day));
-  return WEEKDAYS[date.getDay()] ?? '';
+  return new Intl.DateTimeFormat(locale, { weekday: 'short' }).format(date);
 }
 
 export interface GoalPresentation {
-  label: string;
+  /** Key in the `dashboard` namespace. */
+  labelKey: `goal.types.${'lose_weight' | 'gain_weight' | 'maintain_weight'}`;
   icon: IconName;
 }
 
 /** Title and icon of `_GoalProgressCard`. */
 export function goalPresentation(type: GoalType | ''): GoalPresentation {
-  if (type === 'lose_weight') return { label: 'Lose Weight', icon: 'trendingDown' };
-  if (type === 'gain_weight') return { label: 'Gain Weight', icon: 'trendingUp' };
-  return { label: 'Maintain Weight', icon: 'balance' };
+  if (type === 'lose_weight') return { labelKey: 'goal.types.lose_weight', icon: 'trendingDown' };
+  if (type === 'gain_weight') return { labelKey: 'goal.types.gain_weight', icon: 'trendingUp' };
+  return { labelKey: 'goal.types.maintain_weight', icon: 'balance' };
 }

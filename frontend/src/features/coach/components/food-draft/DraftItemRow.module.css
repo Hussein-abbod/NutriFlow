@@ -1,5 +1,6 @@
 .row {
-  padding: var(--space-3) var(--space-1) var(--space-2) var(--space-4);
+  padding-block: var(--space-3) var(--space-2);
+  padding-inline: var(--space-4) var(--space-1);
   border: 1px solid var(--color-card-border);
   border-radius: var(--space-4);
   background: var(--color-card);
@@ -40,7 +41,8 @@
   place-items: center;
   width: 44px;
   height: 44px;
-  margin: calc(-1 * var(--space-2)) 0 calc(-1 * var(--space-2)) calc(-1 * var(--space-1));
+  margin-block: calc(-1 * var(--space-2));
+  margin-inline: calc(-1 * var(--space-1)) 0;
   border: 0;
   border-radius: var(--radius-full);
   background: none;
@@ -78,7 +80,8 @@
 .unit {
   max-width: 100%;
   min-height: 44px;
-  padding: 0 30px 0 var(--space-3);
+  padding-block: 0;
+  padding-inline: var(--space-3) 30px;
   overflow: hidden;
   border: 1px solid var(--color-divider);
   border-radius: var(--radius-chip);
@@ -92,7 +95,7 @@
 
 .chevron {
   position: absolute;
-  right: 10px;
+  inset-inline-end: 10px;
   pointer-events: none;
 }
 

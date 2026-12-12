@@ -1,4 +1,5 @@
 import { useId } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Icon } from '@/components';
 import {
   availableUnits,
@@ -23,6 +24,7 @@ export function DraftItemRow({
   onUnitChange,
   onRemove,
 }: DraftItemRowProps) {
+  const { t } = useTranslation(['coach', 'common']);
   const unitId = useId();
   const amount = portionAmount(item);
   return (
@@ -31,12 +33,12 @@ export function DraftItemRow({
         <p className={styles.name}>{item.foodName}</p>
         <p className={styles.kcal}>
           {formatCalories(portionNutrition(item).calories)}
-          <span className={styles.kcalUnit}> kcal</span>
+          <span className={styles.kcalUnit}>{` ${t('common:units.kcal')}`}</span>
         </p>
         <button
           type="button"
           className={styles.remove}
-          aria-label={`Remove ${item.foodName}`}
+          aria-label={t('draft.remove', { name: item.foodName })}
           onClick={onRemove}
         >
           <Icon name="close" size={18} />
@@ -55,7 +57,7 @@ export function DraftItemRow({
           />
         </span>
         <label htmlFor={unitId} className="visually-hidden">
-          Unit for {item.foodName}
+          {t('draft.unitFor', { name: item.foodName })}
         </label>
         <span className={styles.unitField}>
           <select

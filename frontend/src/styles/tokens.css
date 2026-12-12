@@ -162,8 +162,11 @@
   /* Text of destructive actions (Reset Goal, Logout) */
   --color-destructive-text: var(--brand-coral);
 
-  /* ── Typography (Inter, Material 3 scale from _textTheme) ── */
-  --font-family: 'Inter Variable', Inter, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  /* ── Typography (Inter, Material 3 scale from _textTheme) ──
+     Inter has no Arabic letters, so Arabic text falls through to IBM Plex Sans Arabic. */
+  --font-family:
+    'Inter Variable', Inter, 'IBM Plex Sans Arabic', system-ui, -apple-system, 'Segoe UI', Roboto,
+    sans-serif;
   --font-display-lg: 700 57px/1.12 var(--font-family);
   --font-display-md: 700 45px/1.16 var(--font-family);
   --font-display-sm: 600 36px/1.22 var(--font-family);

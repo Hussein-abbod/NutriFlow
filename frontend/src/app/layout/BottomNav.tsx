@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { NavLink } from 'react-router';
 import { Icon } from '@/components';
 import { useHeightVariable } from '@/hooks/useHeightVariable';
@@ -7,9 +8,10 @@ import styles from './BottomNav.module.css';
 
 /** The custom bottom navigation of home_screen.dart (pill highlight, filled icon when active). */
 export function BottomNav() {
+  const { t } = useTranslation();
   const navRef = useHeightVariable<HTMLElement>('--bottom-nav-height');
   return (
-    <nav ref={navRef} className={styles.nav} aria-label="Main">
+    <nav ref={navRef} className={styles.nav} aria-label={t('a11y.mainNav')}>
       <ul className={styles.list}>
         {APP_TABS.map((tab) => (
           <li key={tab.path} className={styles.cell}>
@@ -24,7 +26,7 @@ export function BottomNav() {
                     size={24}
                     className={styles.icon}
                   />
-                  <span className={styles.label}>{tab.label}</span>
+                  <span className={styles.label}>{t(tab.labelKey)}</span>
                 </>
               )}
             </NavLink>

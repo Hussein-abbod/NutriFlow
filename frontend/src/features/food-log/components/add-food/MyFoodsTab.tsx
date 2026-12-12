@@ -1,4 +1,5 @@
 import { useMemo, useState, type ReactNode } from 'react';
+import { useTranslation } from 'react-i18next';
 import { EmptyState } from '@/components';
 import type { MealType } from '@/types/api';
 import { useCustomFoods } from '../../api/useCustomFoods';
@@ -22,6 +23,7 @@ export interface MyFoodsTabProps {
  * food database, then pick it to log.
  */
 export function MyFoodsTab({ meal, picks }: MyFoodsTabProps) {
+  const { t } = useTranslation('addFood');
   const foods = useCustomFoods();
   const [editing, setEditing] = useState<CustomFoodEditing>(null);
   const entries = useMemo(
@@ -35,18 +37,18 @@ export function MyFoodsTab({ meal, picks }: MyFoodsTabProps) {
   };
 
   const createButton = (
-    <AddTileButton onClick={() => setEditing({ food: null })}>Create a food or meal</AddTileButton>
+    <AddTileButton onClick={() => setEditing({ food: null })}>{t('mine.create')}</AddTileButton>
   );
 
   let content: ReactNode;
   if (foods.isPending || foods.isError) {
-    content = <FoodSourceStatus query={foods} loadingLabel="Loading your foods" />;
+    content = <FoodSourceStatus query={foods} loadingLabel={t('mine.loading')} />;
   } else if (entries.length === 0) {
     content = (
       <EmptyState
         icon="bookmarkBorder"
-        title="No foods of your own yet"
-        message="Save a home-made dish or a meal you eat often with its calories, then log it in one tap."
+        title={t('mine.emptyTitle')}
+        message={t('mine.emptyMessage')}
         action={createButton}
       />
     );
@@ -55,7 +57,7 @@ export function MyFoodsTab({ meal, picks }: MyFoodsTabProps) {
       <>
         <div className={styles.toolbar}>{createButton}</div>
         <SearchResultsList
-          label="My foods"
+          label={t('mine.label')}
           results={entries.map((entry) => entry.item)}
           isSelected={picks.isSelected}
           onToggle={picks.toggle}

@@ -1,4 +1,5 @@
 import type { UseFormReturn } from 'react-hook-form';
+import { useTranslation } from 'react-i18next';
 import { Button } from '@/components';
 import type { PersonalInfo, PersonalInfoForm } from '../schemas/personalInfoSchema';
 import { ProfileField } from './ProfileField';
@@ -23,13 +24,14 @@ export function PersonalInfoCard({
   onSave,
   onCancel,
 }: PersonalInfoCardProps) {
+  const { t } = useTranslation(['profile', 'common']);
   const {
     register,
     formState: { errors },
   } = form;
   const readOnly = !editing || saving;
   return (
-    <SectionCard title="Personal Information" icon="personOutline">
+    <SectionCard title={t('personal.title')} icon="personOutline">
       <form
         id={PERSONAL_INFO_FORM_ID}
         className={styles.form}
@@ -40,7 +42,7 @@ export function PersonalInfoCard({
         }}
       >
         <ProfileField
-          label="Full Name"
+          label={t('personal.fullName')}
           autoComplete="name"
           readOnly={readOnly}
           error={errors.fullName?.message}
@@ -48,14 +50,14 @@ export function PersonalInfoCard({
         />
         <div className={styles.row}>
           <ProfileField
-            label="Age"
+            label={t('personal.age')}
             inputMode="numeric"
             readOnly={readOnly}
             error={errors.age?.message}
             {...register('age')}
           />
           <ProfileField
-            label="Height (cm)"
+            label={t('personal.height', { unit: t('common:units.cm') })}
             inputMode="decimal"
             readOnly={readOnly}
             error={errors.heightCm?.message}
@@ -64,7 +66,7 @@ export function PersonalInfoCard({
         </div>
         <div className={styles.row}>
           <ProfileField
-            label="Weight (kg)"
+            label={t('personal.weight', { unit: t('common:units.kg') })}
             inputMode="decimal"
             readOnly={readOnly}
             error={errors.weightKg?.message}
@@ -74,10 +76,10 @@ export function PersonalInfoCard({
         {editing && (
           <div className={styles.actions}>
             <Button variant="text" onClick={onCancel} disabled={saving}>
-              Cancel
+              {t('common:actions.cancel')}
             </Button>
-            <Button type="submit" loading={saving} loadingLabel="Saving profile">
-              Save changes
+            <Button type="submit" loading={saving} loadingLabel={t('header.saving')}>
+              {t('personal.saveChanges')}
             </Button>
           </div>
         )}

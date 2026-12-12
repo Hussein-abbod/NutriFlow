@@ -1,6 +1,7 @@
 import { screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
+import { useLanguageStore } from '@/lib/i18n';
 import { renderStep } from '@/test/renderStep';
 import { STEP, stepFormId } from '../../constants';
 import { AllergiesStep } from './AllergiesStep';
@@ -48,6 +49,18 @@ describe('AllergiesStep', () => {
 
     await user.click(screen.getByRole('button', { name: 'Next' }));
     await waitFor(() => expect(onSubmit).toHaveBeenCalledWith([], expect.anything()));
+  });
+
+  it('shows Arabic chips but stores the English allergy names', async () => {
+    useLanguageStore.getState().setLanguage('ar');
+    const { onSubmit, user } = setup();
+    await user.click(screen.getByRole('checkbox', { name: 'الفول السوداني' }));
+    await user.click(screen.getByRole('checkbox', { name: 'الحليب/الألبان' }));
+    await user.type(screen.getByLabelText('حساسية أخرى (اختياري)'), 'كيوي');
+    await user.click(screen.getByRole('button', { name: 'Next' }));
+    await waitFor(() =>
+      expect(onSubmit).toHaveBeenCalledWith(['Peanuts', 'Milk/Dairy', 'كيوي'], expect.anything()),
+    );
   });
 
   it('shows an inline error for an overlong allergy', async () => {

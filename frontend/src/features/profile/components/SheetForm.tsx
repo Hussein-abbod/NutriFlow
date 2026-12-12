@@ -1,4 +1,5 @@
 import type { FormEvent, ReactNode } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Button } from '@/components';
 import styles from './SheetForm.module.css';
 
@@ -20,16 +21,17 @@ export function SheetForm({
   savingLabel,
   children,
 }: SheetFormProps) {
+  const { t } = useTranslation('common');
   return (
     <form className={styles.form} onSubmit={onSubmit} noValidate>
       <h2 className={styles.title}>{title}</h2>
       {children}
       <div className={styles.actions}>
         <Button variant="text" onClick={onCancel} disabled={saving}>
-          Cancel
+          {t('actions.cancel')}
         </Button>
         <Button type="submit" loading={saving} loadingLabel={savingLabel}>
-          Save
+          {t('actions.save')}
         </Button>
       </div>
     </form>

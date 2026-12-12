@@ -2,6 +2,7 @@ import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { delay, http, HttpResponse } from 'msw';
 import { describe, expect, it } from 'vitest';
+import { useLanguageStore } from '@/lib/i18n';
 import { sessionHandlers } from '@/test/authHandlers';
 import { buildCoachMessage, coachServer, type CoachServerOptions } from '@/test/coachHandlers';
 import { buildUser, TEST_API } from '@/test/fixtures';
@@ -38,6 +39,24 @@ describe('CoachPage', () => {
     ).toEqual(['Meal ideas', 'Analyze my diet', 'Low calorie snacks']);
     expect(screen.getByRole('button', { name: 'New Chat' })).toBeDisabled();
     expect(sendButton()).toBeDisabled();
+  });
+
+  it('speaks Arabic and lines each message up by its own language', async () => {
+    useLanguageStore.getState().setLanguage('ar');
+    const { coach, userEvents } = renderCoach();
+    expect(await screen.findByRole('heading', { name: 'المدرب الذكي' })).toBeInTheDocument();
+    expect(screen.getByRole('textbox', { name: 'راسل المدرب الذكي' })).toHaveAttribute(
+      'dir',
+      'auto',
+    );
+
+    await userEvents.click(await screen.findByRole('button', { name: 'أفكار للوجبات' }));
+    const list = await screen.findByRole('list', { name: 'المحادثة مع المدرب الذكي' });
+    const question = await within(list).findByText('اقترح عليّ أفكار وجبات صحية لليوم');
+    expect(question).toHaveAttribute('dir', 'auto');
+    expect(coach.requests).toEqual([
+      { message: 'اقترح عليّ أفكار وجبات صحية لليوم', local_hour: expect.any(Number) },
+    ]);
   });
 
   it('shows the stored conversation, oldest first', async () => {

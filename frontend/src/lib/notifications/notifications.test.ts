@@ -1,7 +1,8 @@
 import { act, renderHook } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { useLanguageStore } from '@/lib/i18n';
 import type { NotificationPermissionState } from '@/lib/platform/notifications';
-import { DAILY_REMINDERS, reminderTimesLabel, TARGET_REACHED } from './messages';
+import { dailyReminders, reminderTimesLabel, targetReachedNotification } from './messages';
 import { useNotificationSettings } from './notificationSettings';
 import { notifyTargetReached } from './notifyTargetReached';
 import { useMealReminders } from './useMealReminders';
@@ -76,7 +77,7 @@ describe('useMealReminders', () => {
     adapter.state = 'granted';
     useNotificationSettings.setState({ remindersEnabled: true });
     const { unmount } = renderHook(() => useMealReminders());
-    expect(adapter.scheduleDailyReminders).toHaveBeenCalledWith(DAILY_REMINDERS);
+    expect(adapter.scheduleDailyReminders).toHaveBeenCalledWith(dailyReminders());
     unmount();
     expect(adapter.cancelDailyReminders).toHaveBeenCalled();
   });
@@ -101,7 +102,9 @@ describe('notifyTargetReached', () => {
     notifyTargetReached(2000, 2000, '2026-11-24');
     notifyTargetReached(2400, 2000, '2026-11-24');
     expect(adapter.show).toHaveBeenCalledTimes(1);
-    expect(adapter.show).toHaveBeenCalledWith(TARGET_REACHED);
+    expect(adapter.show).toHaveBeenCalledWith(
+      expect.objectContaining({ title: 'Target Reached!' }),
+    );
     notifyTargetReached(2100, 2000, '2026-11-25');
     expect(adapter.show).toHaveBeenCalledTimes(2);
   });
@@ -116,5 +119,23 @@ describe('notifyTargetReached', () => {
 describe('reminderTimesLabel', () => {
   it('lists the three reminder times', () => {
     expect(reminderTimesLabel('en-GB')).toBe('8:00, 14:00 and 20:00');
+  });
+
+  it('joins the times in Arabic', () => {
+    expect(reminderTimesLabel('ar-u-nu-latn')).toMatch(/ و/);
+  });
+});
+
+describe('notification texts', () => {
+  it('follow the language and reschedule the reminders when it changes', () => {
+    adapter.state = 'granted';
+    useNotificationSettings.setState({ remindersEnabled: true });
+    renderHook(() => useMealReminders());
+    act(() => useLanguageStore.getState().setLanguage('ar'));
+
+    expect(adapter.scheduleDailyReminders).toHaveBeenLastCalledWith(
+      expect.arrayContaining([expect.objectContaining({ title: 'صباح الخير!' })]),
+    );
+    expect(targetReachedNotification().title).toBe('بلغت هدفك!');
   });
 });
