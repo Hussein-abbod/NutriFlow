@@ -20,6 +20,8 @@ TEST_ENV = {
     "GEMINI_API_KEY": "",
     "OPENAI_API_KEY": "",
     "USDA_API_KEY": "test-usda-key",
+    # Never load the real translation models; tests that need one use `fake_translator`.
+    "TRANSLATION_MODELS_DIR": os.path.join(os.path.dirname(__file__), "no-translation-models"),
 }
 os.environ.update(TEST_ENV)
 
@@ -37,6 +39,7 @@ from app.services import (  # noqa: E402
     coach_agent,
     food_report_parser,
     llm_config,
+    machine_translator,
     usda_client,
 )
 from app.utils import security  # noqa: E402
@@ -259,6 +262,31 @@ def mock_external_services(monkeypatch):
 
 
 # ---------- Clients & users ----------
+
+
+# What the fake translation model answers, like the real one: a sentence around the food.
+FAKE_AR_EN = {"كشري": "I ate the koshari."}
+FAKE_EN_AR = {"basmati": "بسمتي.", "roll": "لفة"}
+
+
+@pytest.fixture
+def fake_translator(monkeypatch):
+    """Stands in for the offline translation model and records what it was asked."""
+    calls: list[tuple[str, list[str]]] = []
+
+    def translate(texts, direction):
+        calls.append((direction, list(texts)))
+        table = FAKE_AR_EN if direction == "ar-en" else FAKE_EN_AR
+        return [table.get(text.removeprefix("أكلت "), "") for text in texts]
+
+    monkeypatch.setattr(machine_translator, "translate", translate)
+    return calls
+
+
+@pytest.fixture
+def no_translator(monkeypatch):
+    """No translation model installed: only the dictionaries work."""
+    monkeypatch.setattr(machine_translator, "translate", lambda texts, direction: None)
 
 
 @pytest.fixture

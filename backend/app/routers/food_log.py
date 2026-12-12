@@ -48,8 +48,9 @@ async def lookup_barcode(
     data: BarcodeRequest,
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
+    language: Language = Depends(request_language),
 ):
-    return await food_lookup_service.lookup_barcode(db, data.barcode)
+    return await food_lookup_service.lookup_barcode(db, data.barcode, language)
 
 
 @router.post("/image", response_model=list[FoodItemResult], summary="Identify food from a photo")
@@ -59,8 +60,9 @@ async def identify_image(
     data: ImageRequest,
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
+    language: Language = Depends(request_language),
 ):
-    return await food_lookup_service.identify_image(db, data.image_base64)
+    return await food_lookup_service.identify_image(db, data.image_base64, language)
 
 
 @router.post("/text", response_model=list[FoodItemResult], summary="Search or parse food by text")
@@ -70,8 +72,9 @@ async def search_text(
     data: TextRequest,
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
+    language: Language = Depends(request_language),
 ):
-    return await food_lookup_service.search_text(db, data.query, data.use_ai_parse)
+    return await food_lookup_service.search_text(db, data.query, data.use_ai_parse, language)
 
 
 @router.post("/submit", response_model=FoodLogOut, summary="Log a meal and get AI advice")

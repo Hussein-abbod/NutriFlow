@@ -156,6 +156,23 @@ docker compose exec backend python -m scripts.seed_foods
 
 Run it once. The downloaded files stay in the volume, so a re-run does not download them again.
 
+### Arabic food search (once)
+
+Arabic searches and Arabic food names use two offline translation models (OPUS-MT, run on the CPU
+inside the backend, no external service). Download them into the `translation_models` volume,
+restart the backend so it loads them, then translate the catalog names in advance:
+
+```bash
+docker compose exec backend python -m scripts.download_translation_models
+docker compose restart backend
+docker compose exec backend python -m scripts.translate_foods
+```
+
+The default models take about 500 MB of disk and about as much RAM once loaded, and more while
+the download is being converted. On a server with 1 GB of RAM use the smaller ones (about 160 MB in
+all, slightly less accurate): add `--size small` to the first command. Without the models, Arabic search still
+works for the common foods in the built-in dictionary.
+
 ## 9. Check that it works
 
 - `https://example.com` opens the app.
@@ -163,6 +180,7 @@ Run it once. The downloaded files stay in the volume, so a re-run does not downl
 - `https://api.example.com/health` returns `{"status":"ok"}`.
 - Register an account, log in, refresh the page (you stay logged in: the refresh cookie works),
   search a food, log a meal, and ask the coach a question.
+- Switch the app to Arabic and search "رز": rice appears with its Arabic name.
 - On a phone, open the site and use "Add to Home screen" to install the PWA.
 
 ---

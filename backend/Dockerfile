@@ -13,10 +13,10 @@ RUN pip install -r requirements.txt
 
 COPY . .
 
-# Run as a non-root user; it must own /app so the catalog seed can download into data/raw.
-# data/raw is created here (it is excluded from the build) so the usda_raw volume mounted
-# on it starts out owned by this user instead of root.
-RUN useradd --create-home --uid 1000 nutriflow && mkdir -p /app/data/raw && chown -R nutriflow /app
+# Run as a non-root user; it must own /app so the catalog seed can download into data/raw
+# and the translation models into data/mt. Both folders are created here (they are excluded
+# from the build) so the volumes mounted on them start out owned by this user, not root.
+RUN useradd --create-home --uid 1000 nutriflow && mkdir -p /app/data/raw /app/data/mt && chown -R nutriflow /app
 USER nutriflow
 
 EXPOSE 8000

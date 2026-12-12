@@ -114,6 +114,7 @@ def test_ai_parse_falls_back_to_the_query_and_keeps_unknown_foods(client, auth_h
             "fdc_id": None,
             "food_id": None,
             "food_name": "grandma's dragonfruit stew",
+            "food_name_ar": None,
             "brand_name": None,
             "is_verified": False,
             "is_liquid": False,

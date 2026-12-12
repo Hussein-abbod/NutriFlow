@@ -4,6 +4,8 @@ Food lookups for the food log:
   cleaned, verified local `foods` + `food_portions` database (zero external USDA calls).
 - Barcode lookup checks the local database first; on a cache miss, fetches externally once,
   normalizes to per-100g, caches into `foods`, and serves locally thereafter.
+- Arabic searches are turned into English catalog words first (`food_translation`), and in
+  Arabic the results carry their Arabic names.
 """
 
 from dataclasses import dataclass
@@ -16,8 +18,11 @@ from sqlalchemy.orm import Session
 from tenacity import RetryError
 
 from app.schemas.food_log import QUANTITY_MAX, FoodItemResult
-from app.services import advice_agent, barcode_client, food_catalog_service
+from app.models.food import Food
+from app.services import advice_agent, barcode_client, food_catalog_service, food_translation
+from app.utils.arabic import has_arabic
 from app.utils.image_validation import decode_image
+from app.utils.language import Language
 
 logger = logging.getLogger(__name__)
 
@@ -73,21 +78,38 @@ def _parsed_foods(raw_items: object, quantity_key: str) -> list[ParsedFood]:
     return foods
 
 
-def _match_in_local_catalog(db: Session, foods: list[ParsedFood]) -> list[FoodItemResult]:
+def _with_arabic_names(db: Session, foods: list[Food], language: Language) -> None:
+    if language == "ar":
+        food_translation.fill_arabic_names(db, foods)
+
+
+def _match_in_local_catalog(
+    db: Session, foods: list[ParsedFood], language: Language
+) -> list[FoodItemResult]:
     """Match every AI-named food in the local verified catalog; unknown foods keep 0 nutrients."""
+    matches = [
+        next(iter(food_catalog_service.search_local_foods(db, parsed.name, limit=1)), None)
+        for parsed in foods
+    ]
+    _with_arabic_names(db, [food for food in matches if food is not None], language)
+    unmatched = [parsed.name for parsed, food in zip(foods, matches) if food is None]
+    unmatched_ar = (
+        food_translation.arabic_names(db, unmatched) if language == "ar" and unmatched else {}
+    )
+
     results: list[FoodItemResult] = []
-    for parsed in foods:
-        matches = food_catalog_service.search_local_foods(db, parsed.name, limit=1)
-        if matches:
+    for parsed, food in zip(foods, matches):
+        if food is not None:
             results.append(
                 food_catalog_service.to_food_item_result(
-                    matches[0], serving_size=parsed.quantity, serving_unit=parsed.unit
+                    food, serving_size=parsed.quantity, serving_unit=parsed.unit
                 )
             )
         else:
             results.append(
                 FoodItemResult(
                     food_name=parsed.name,
+                    food_name_ar=unmatched_ar.get(parsed.name),
                     is_verified=False,
                     serving_size=parsed.quantity,
                     serving_unit=parsed.unit,
@@ -96,15 +118,26 @@ def _match_in_local_catalog(db: Session, foods: list[ParsedFood]) -> list[FoodIt
     return results
 
 
-def _search_local_results(db: Session, query: str) -> list[FoodItemResult]:
+def _search_local_results(db: Session, query: str, language: Language) -> list[FoodItemResult]:
+    if has_arabic(query):
+        query = food_translation.english_query(db, query)
+        if not query:
+            return []
+        language = "ar"
     matches = food_catalog_service.search_local_foods(db, query, limit=TEXT_SEARCH_PAGE_SIZE)
+    _with_arabic_names(db, matches, language)
     return [food_catalog_service.to_food_item_result(food) for food in matches]
 
 
-async def lookup_barcode(db: Session, barcode: str) -> FoodItemResult:
+def _barcode_result(db: Session, food: Food, language: Language) -> FoodItemResult:
+    _with_arabic_names(db, [food], language)
+    return food_catalog_service.to_food_item_result(food)
+
+
+async def lookup_barcode(db: Session, barcode: str, language: Language = "en") -> FoodItemResult:
     cached = await run_in_threadpool(food_catalog_service.get_by_barcode, db, barcode)
     if cached is not None:
-        return food_catalog_service.to_food_item_result(cached)
+        return await run_in_threadpool(_barcode_result, db, cached, language)
 
     external = await _from_external(barcode_client.fetch_barcode_food(barcode))
     if not external:
@@ -113,10 +146,12 @@ async def lookup_barcode(db: Session, barcode: str) -> FoodItemResult:
             detail=f"No food found for barcode: {barcode}",
         )
     saved = await run_in_threadpool(food_catalog_service.cache_barcode_food, db, barcode, external)
-    return food_catalog_service.to_food_item_result(saved)
+    return await run_in_threadpool(_barcode_result, db, saved, language)
 
 
-async def identify_image(db: Session, image_base64: str) -> list[FoodItemResult]:
+async def identify_image(
+    db: Session, image_base64: str, language: Language = "en"
+) -> list[FoodItemResult]:
     image = decode_image(image_base64)
     identified = await advice_agent.identify_foods_from_image(image_base64, image.mime_type)
     foods = _parsed_foods(identified, quantity_key="estimated_quantity")
@@ -125,13 +160,17 @@ async def identify_image(db: Session, image_base64: str) -> list[FoodItemResult]
             status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
             detail="Could not identify food items in the image.",
         )
-    return await run_in_threadpool(_match_in_local_catalog, db, foods)
+    return await run_in_threadpool(_match_in_local_catalog, db, foods, language)
 
 
-async def search_text(db: Session, query: str, use_ai_parse: bool) -> list[FoodItemResult]:
+async def search_text(
+    db: Session, query: str, use_ai_parse: bool, language: Language = "en"
+) -> list[FoodItemResult]:
     if not use_ai_parse:
-        return await run_in_threadpool(_search_local_results, db, query)
+        return await run_in_threadpool(_search_local_results, db, query, language)
 
     parsed = _parsed_foods(await advice_agent.parse_food_text(query), quantity_key="quantity")
     items = parsed or [ParsedFood(query[:FOOD_NAME_MAX], DEFAULT_SERVING_G, "g")]
-    return await run_in_threadpool(_match_in_local_catalog, db, items)
+    if has_arabic(query):
+        language = "ar"
+    return await run_in_threadpool(_match_in_local_catalog, db, items, language)

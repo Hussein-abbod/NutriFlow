@@ -150,6 +150,7 @@ def to_food_item_result(
         fdc_id=food.fdc_id,
         food_id=food.id,
         food_name=food.name,
+        food_name_ar=food.name_ar,
         brand_name=food.brand_name,
         is_verified=food.is_verified,
         is_liquid=food.is_liquid,
