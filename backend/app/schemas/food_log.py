@@ -14,6 +14,7 @@ MealTypeName = Literal["breakfast", "lunch", "snack", "dinner"]
 LogMethodName = Literal["text", "barcode", "image"]
 
 TEXT_QUERY_MAX_LENGTH = 500
+TEXT_SEARCH_OFFSET_MAX = 500  # 50 pages of results
 # EAN-8 / UPC-E (8), UPC-A (12), EAN-13 (13) and GTIN-14 (14), digits only.
 BARCODE_PATTERN = r"^\d{8,14}$"
 MAX_ITEMS_PER_LOG = 50
@@ -60,6 +61,10 @@ class TextRequest(BaseModel):
     ]
     meal_type: MealTypeName
     use_ai_parse: bool = Field(False, description="Parse a meal description with AI first")
+    offset: int = Field(
+        0, ge=0, le=TEXT_SEARCH_OFFSET_MAX,
+        description="Catalog search only: results to skip (pages of 10); ignored with AI parse",
+    )
 
 
 class PortionIn(BaseModel):

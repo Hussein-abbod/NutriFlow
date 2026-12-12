@@ -118,13 +118,17 @@ def _match_in_local_catalog(
     return results
 
 
-def _search_local_results(db: Session, query: str, language: Language) -> list[FoodItemResult]:
+def _search_local_results(
+    db: Session, query: str, language: Language, offset: int = 0
+) -> list[FoodItemResult]:
     if has_arabic(query):
         query = food_translation.english_query(db, query)
         if not query:
             return []
         language = "ar"
-    matches = food_catalog_service.search_local_foods(db, query, limit=TEXT_SEARCH_PAGE_SIZE)
+    matches = food_catalog_service.search_local_foods(
+        db, query, limit=TEXT_SEARCH_PAGE_SIZE, offset=offset
+    )
     _with_arabic_names(db, matches, language)
     return [food_catalog_service.to_food_item_result(food) for food in matches]
 
@@ -164,10 +168,10 @@ async def identify_image(
 
 
 async def search_text(
-    db: Session, query: str, use_ai_parse: bool, language: Language = "en"
+    db: Session, query: str, use_ai_parse: bool, language: Language = "en", offset: int = 0
 ) -> list[FoodItemResult]:
     if not use_ai_parse:
-        return await run_in_threadpool(_search_local_results, db, query, language)
+        return await run_in_threadpool(_search_local_results, db, query, language, offset)
 
     parsed = _parsed_foods(await advice_agent.parse_food_text(query), quantity_key="quantity")
     items = parsed or [ParsedFood(query[:FOOD_NAME_MAX], DEFAULT_SERVING_G, "g")]

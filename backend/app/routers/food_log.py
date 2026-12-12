@@ -74,7 +74,9 @@ async def search_text(
     db: Session = Depends(get_db),
     language: Language = Depends(request_language),
 ):
-    return await food_lookup_service.search_text(db, data.query, data.use_ai_parse, language)
+    return await food_lookup_service.search_text(
+        db, data.query, data.use_ai_parse, language, offset=data.offset
+    )
 
 
 @router.post("/submit", response_model=FoodLogOut, summary="Log a meal and get AI advice")

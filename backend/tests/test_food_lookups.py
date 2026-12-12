@@ -151,6 +151,8 @@ def test_barcode_external_outage_is_a_503_with_a_friendly_message(client, auth_h
         {"query": "rice", "meal_type": "brunch"},
         {"query": "rice"},
         {"query": "rice", "meal_type": "lunch", "use_ai_parse": "maybe"},
+        {"query": "rice", "meal_type": "lunch", "offset": -1},
+        {"query": "rice", "meal_type": "lunch", "offset": 501},
     ],
 )
 def test_text_search_validation(client, auth_headers, body):
@@ -346,7 +348,7 @@ def test_upce_lookup_also_searches_usda_with_the_upca_form(monkeypatch):
 
 
 def test_programming_errors_in_catalog_lookups_are_not_reported_as_503(client, auth_headers, monkeypatch):
-    def broken(db, query, limit=10):
+    def broken(db, query, limit=10, offset=0):
         raise KeyError("search_text")
 
     monkeypatch.setattr(food_catalog_service, "search_local_foods", broken)
