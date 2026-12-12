@@ -19,9 +19,10 @@ export default defineConfig({
         description: 'Smart nutrition tracking with an AI coach',
         lang: 'en',
         categories: ['health', 'food', 'lifestyle'],
-        // --brand-on-primary-container / --color-background (tokens.css)
+        // theme_color: --brand-on-primary-container (tokens.css). background_color is the
+        // launch screen behind the icon: the maskable icon's own green, so no square shows.
         theme_color: '#005E2D',
-        background_color: '#F8F9FF',
+        background_color: '#006D36',
         display: 'standalone',
         orientation: 'portrait',
         start_url: '/',
