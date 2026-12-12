@@ -51,7 +51,6 @@ describe('FoodLogPage', () => {
     renderFoodLog();
 
     expect(await screen.findByRole('heading', { name: 'NutriFlow food log' })).toBeInTheDocument();
-    expect(screen.getByText('D')).toBeInTheDocument(); // avatar initial
     const days = within(screen.getByRole('group', { name: 'Choose a day' })).getAllByRole('button');
     expect(days).toHaveLength(7);
     expect(days[3]).toHaveAttribute('aria-pressed', 'true');

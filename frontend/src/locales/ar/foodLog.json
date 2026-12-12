@@ -1,7 +1,6 @@
 {
   "header": {
-    "foodLog": "سجل الطعام",
-    "initialFallback": "م"
+    "foodLog": "سجل الطعام"
   },
   "dayStrip": {
     "label": "اختر يومًا",

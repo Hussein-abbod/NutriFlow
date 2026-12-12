@@ -1,7 +1,6 @@
 {
   "header": {
-    "foodLog": "food log",
-    "initialFallback": "U"
+    "foodLog": "food log"
   },
   "dayStrip": {
     "label": "Choose a day",
