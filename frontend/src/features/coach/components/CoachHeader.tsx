@@ -1,5 +1,4 @@
 import { useTranslation } from 'react-i18next';
-import { Icon } from '@/components';
 import { CoachAvatar } from './CoachAvatar';
 import styles from './CoachHeader.module.css';
 
@@ -8,12 +7,12 @@ export interface CoachHeaderProps {
   newChatDisabled: boolean;
 }
 
-/** Header of coach_ai_tab.dart: robot badge, title, subtitle and the "New Chat" pill. */
+/** App bar of the coach tab: round robot avatar, title and subtitle next to it, "New chat" at the end. */
 export function CoachHeader({ onNewChat, newChatDisabled }: CoachHeaderProps) {
   const { t } = useTranslation('coach');
   return (
     <header className={styles.header}>
-      <CoachAvatar kind="coach" size="large" />
+      <CoachAvatar kind="coach" size="header" />
       <div className={styles.titles}>
         <h1 className={styles.title}>{t('header.title')}</h1>
         <p className={styles.subtitle}>{t('header.subtitle')}</p>
@@ -24,10 +23,7 @@ export function CoachHeader({ onNewChat, newChatDisabled }: CoachHeaderProps) {
         onClick={onNewChat}
         disabled={newChatDisabled}
       >
-        <span className={styles.pill}>
-          <Icon name="refresh" size={14} />
-          {t('header.newChat')}
-        </span>
+        {t('header.newChat')}
       </button>
     </header>
   );
