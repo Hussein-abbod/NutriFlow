@@ -12,6 +12,8 @@ from slowapi.errors import RateLimitExceeded
 from slowapi.util import get_remote_address
 
 from app.config import get_settings
+from app.utils.language import request_language
+from app.utils.translations import translate
 
 # Endpoints that call Groq / Gemini / USDA (paid or quota-limited services).
 AI_RATE_LIMIT = "20/minute"
@@ -26,5 +28,5 @@ def rate_limit_exceeded_handler(request: Request, exc: RateLimitExceeded) -> JSO
     """Return 429 in the same `{"detail": ...}` shape as every other API error."""
     return JSONResponse(
         status_code=429,
-        content={"detail": "Too many requests. Please try again later."},
+        content={"detail": translate("Too many requests. Please try again later.", request_language(request))},
     )

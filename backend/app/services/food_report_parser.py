@@ -24,15 +24,19 @@ _FOOD_REPORT_HINT = re.compile(
     r"finished|breakfast|lunch|dinner|supper|snack|\d+(\.\d+)?)\b",
     re.IGNORECASE,
 )
+# Arabic words take prefixes ("وأكلت", "بالفطور"), so these match anywhere in a word.
+_FOOD_REPORT_HINT_AR = re.compile(r"أكل|اكل|تناول|شرب|فطور|فطرت|غدا|تغد|عشا|تعش|سناك|وجبة|سجل|سجّل|أضف|اضف|[٠-٩]")
+QUESTION_MAX_LENGTH = 300
 
-SYSTEM_PROMPT = """You read one chat message sent to a nutrition coach and decide whether the
+SYSTEM_PROMPT = """You read one chat message (in English or Arabic) sent to a nutrition coach and decide whether the
 user is REPORTING food or drink they already had (or asking to log it). Questions, plans and
 wishes ("what should I eat?", "I want to eat less sugar", "can I have pizza tonight?") are NOT
 reports.
 
 Return ONLY a JSON object, no markdown, no explanation:
 {"is_food_log": true|false, "meal": "breakfast"|"lunch"|"dinner"|"snack"|null,
- "items": [{"food_name": "...", "quantity": <number>, "unit": "..."}]}
+ "items": [{"food_name": "...", "said_as": "...", "quantity": <number>, "unit": "..."}],
+ "question": null | "..."}
 
 Rules for items:
 1. One item per distinct food or drink. Keep the amount EXACTLY as the user said it:
@@ -46,9 +50,16 @@ Rules for items:
    "egg, whole, cooked, hard-boiled" (eggs with no method; "fried egg" -> "egg, whole, cooked,
    fried") | "milk, whole" | "bread, white, toasted" | "rice, white, cooked" |
    "chicken breast, cooked, roasted" | "banana, raw".
+   food_name is ALWAYS English, also for an Arabic message ("أكلت بيضتين" -> "egg, whole, cooked,
+   hard-boiled", 2 egg | "كوب حليب" -> "milk, whole", 1 cup | "رز" -> "rice, white, cooked").
+   said_as: the food as the user wrote it, in their words and language ("بيضتين" -> "بيض").
 5. "meal": only when the user names it ("for lunch", "at breakfast", "supper" = dinner);
    otherwise null. Never guess it.
-6. Not a report: {"is_food_log": false, "meal": null, "items": []}."""
+6. question: when the user clearly reports eating but a food is too vague to look up
+   ("something", "some food", "a snack", "شي", "أكل"), leave that food out and ask ONE short
+   question about what it was, in the language of the message. Never ask about amounts (rule 3).
+   Otherwise null.
+7. Not a report: {"is_food_log": false, "meal": null, "items": [], "question": null}."""
 
 
 @dataclass(frozen=True)
@@ -56,16 +67,20 @@ class ReportedFood:
     name: str
     quantity: float
     unit: str
+    # The user's own words for the food (shown when it is not in the catalog).
+    said_as: str = ""
 
 
 @dataclass(frozen=True)
 class FoodReport:
     meal: str | None
     foods: list[ReportedFood]
+    # One short question when a reported food was too vague to look up.
+    question: str | None = None
 
 
 def might_report_food(message: str) -> bool:
-    return bool(_FOOD_REPORT_HINT.search(message))
+    return bool(_FOOD_REPORT_HINT.search(message) or _FOOD_REPORT_HINT_AR.search(message))
 
 
 def _json_object(text: str) -> dict | None:
@@ -92,8 +107,9 @@ def _foods(raw_items: object, max_items: int) -> list[ReportedFood]:
             quantity = float(raw.get("quantity"))
         except (TypeError, ValueError):
             continue
+        said_as = str(raw.get("said_as") or "").strip()[:255]
         if name and unit and quantity > 0:
-            foods.append(ReportedFood(name=name, quantity=quantity, unit=unit))
+            foods.append(ReportedFood(name=name, quantity=quantity, unit=unit, said_as=said_as))
     return foods
 
 
@@ -102,10 +118,11 @@ def to_report(parsed: dict | None, max_items: int) -> FoodReport | None:
     if not parsed or parsed.get("is_food_log") is not True:
         return None
     foods = _foods(parsed.get("items"), max_items)
-    if not foods:
+    question = str(parsed.get("question") or "").strip()[:QUESTION_MAX_LENGTH] or None
+    if not foods and not question:
         return None
     meal = str(parsed.get("meal") or "").strip().lower()
-    return FoodReport(meal=meal if meal in MEAL_NAMES else None, foods=foods)
+    return FoodReport(meal=meal if meal in MEAL_NAMES else None, foods=foods, question=question)
 
 
 async def parse_food_report(message: str, max_items: int) -> FoodReport | None:

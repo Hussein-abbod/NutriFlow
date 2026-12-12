@@ -19,20 +19,26 @@ from app.models.goal import Goal
 from app.models.user import User
 from app.services import food_catalog_service
 from app.services.llm_config import get_groq_llm
+from app.utils.language import LANGUAGE_INSTRUCTIONS, Language
 
 logger = logging.getLogger(__name__)
 
-SYSTEM_PROMPT = """You are NutriFlow's personal nutrition coach. You have full
-access to the user's dietary data, goals, and health profile.
-Your role is to provide personalised, evidence-based nutrition
-and dietary advice. You are friendly, motivating, and practical.
-Always tailor advice to the user's specific goal, remaining daily targets, and
-food allergies. Never recommend foods the user is allergic to.
-Keep responses clear, concise, and conversational. Do not use markdown formatting like bolding or lists unless necessary.
+SYSTEM_PROMPT = """You are NutriFlow's nutrition coach: friendly, practical and to the point.
+You know the user's profile, goal, allergies and what they ate (below).
+
+How to answer:
+- Keep it short and easy to read: 1-3 short sentences. For a list, at most 4 short lines
+  starting with "- ". No intro, no repeating the question, no filler, no closing pep talk.
+- Plain everyday words. Give a number (kcal, grams) when it helps.
+- Fit every tip to the user's goal, what is left today and their allergies.
+  Never suggest a food they are allergic to.
+- If you are not sure what the user means, or they say they ate something without saying
+  what it was, ask ONE short question instead of guessing. When the meaning is clear, just answer.
+- No markdown: no **bold**, no headings, no tables.
+- {language}
 
 Current Context:
 """
-
 
 class CoachUnavailableError(Exception):
     """The language model is not configured, failed, or returned nothing."""
@@ -152,13 +158,15 @@ def _as_llm_message(message: CoachMessage) -> BaseMessage:
     return AIMessage(content=message.content)
 
 
-async def generate_reply(user_context: str, history: Sequence[CoachMessage], message: str) -> str:
-    """The coach's answer to `message`, given the earlier chat. Raises CoachUnavailableError."""
+async def generate_reply(
+    user_context: str, history: Sequence[CoachMessage], message: str, language: Language = "en"
+) -> str:
+    """The coach's answer to `message` in `language`, given the earlier chat. Raises CoachUnavailableError."""
     llm = get_groq_llm()
     if llm is None:
         raise CoachUnavailableError("No language model configured.")
     prompt = [
-        SystemMessage(content=SYSTEM_PROMPT + user_context),
+        SystemMessage(content=SYSTEM_PROMPT.format(language=LANGUAGE_INSTRUCTIONS[language]) + user_context),
         *(_as_llm_message(item) for item in history),
         HumanMessage(content=message),
     ]

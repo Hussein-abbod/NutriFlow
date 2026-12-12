@@ -121,7 +121,7 @@ def fake_meal_advice(**kwargs) -> str:
     )
 
 
-async def fake_coach_reply(user_context: str, history, message: str) -> str:
+async def fake_coach_reply(user_context: str, history, message: str, language: str = "en") -> str:
     if message.startswith("The user wants to discuss this meal advice"):
         return "Happy to talk about this meal. What would you like to know?"
     return f"Coach says: try more vegetables with \"{message[:60]}\"."

@@ -35,6 +35,7 @@ from app.schemas.food_log import (
     TodayLogsOut,
 )
 from app.services import food_log_service, food_lookup_service
+from app.utils.language import Language, request_language
 from app.utils.security import get_current_user
 
 router = APIRouter(prefix="/food-log", tags=["Food Log"])
@@ -80,8 +81,9 @@ def submit_food_log(
     data: FoodSubmitRequest,
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
+    language: Language = Depends(request_language),
 ):
-    return food_log_service.submit_log(db, current_user, data)
+    return food_log_service.submit_log(db, current_user, data, language)
 
 
 @router.get("/today", response_model=TodayLogsOut, summary="Today's food logs")

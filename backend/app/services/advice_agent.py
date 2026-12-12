@@ -1,10 +1,28 @@
 """
 Post-meal AI advice agent for NutriFlow.
 Uses LangChain + Groq (GROQ_MODEL) to generate
-personalised 3-4 sentence feedback about a logged meal.
+short, personalised feedback about a logged meal, in the user's language.
 """
 
+from langchain_core.messages import HumanMessage, SystemMessage
+
 from app.services.llm_config import get_groq_llm
+from app.utils.language import LANGUAGE_INSTRUCTIONS, Language
+from app.utils.translations import meal_name
+
+
+def _fallback_advice(meal_type: str, calories: float, remaining_calories: float, language: Language) -> str:
+    """Advice without the model: what was logged and what is left today."""
+    if language == "ar":
+        return (
+            f"سجّلت {meal_name(meal_type, language)} بـ {round(calories)} سعرة. "
+            f"تبقّى لك اليوم {round(remaining_calories)} سعرة. استمر في تسجيل وجباتك!"
+        )
+    return (
+        f"You logged {meal_type} with {round(calories)} kcal. "
+        f"You have {round(remaining_calories)} kcal remaining today. "
+        "Keep tracking your meals to stay on target!"
+    )
 
 
 def generate_meal_advice(
@@ -18,25 +36,23 @@ def generate_meal_advice(
     remaining_protein: float,
     goal_type: str,
     allergies: list[str],
+    language: Language = "en",
 ) -> str:
     """
-    Generate concise post-meal AI advice.
-    Falls back to a static message if LLM is unavailable.
+    Short post-meal advice in `language`.
+    Falls back to a static message if the LLM is unavailable.
     """
     llm = get_groq_llm()
     if llm is None:
-        return (
-            f"You logged {meal_type} with {round(calories)} kcal. "
-            f"You have {round(remaining_calories)} kcal remaining today. "
-            "Keep tracking your meals to stay on target!"
-        )
+        return _fallback_advice(meal_type, calories, remaining_calories, language)
 
     system_prompt = (
-        "You are NutriFlow's nutrition advisor. Your role is to give users "
-        "immediate, friendly, and practical feedback about their meals. "
-        "Always consider their health goal, remaining daily targets, and food allergies. "
-        "Be encouraging but honest. Keep advice concise (3-4 sentences max). "
-        "Never recommend foods the user is allergic to."
+        "You are NutriFlow's nutrition advisor. Give quick, friendly, practical feedback on the "
+        "meal the user just logged, based on their goal, what is left today and their allergies. "
+        "Be encouraging but honest. At most 3 short sentences in plain words: one about this "
+        "meal, one idea for the next meal. No markdown, no greetings, no filler. "
+        "Never recommend foods the user is allergic to. "
+        f"{LANGUAGE_INSTRUCTIONS[language]}"
     )
 
     allergies_str = ", ".join(allergies) if allergies else "None"
@@ -52,18 +68,13 @@ def generate_meal_advice(
     )
 
     try:
-        from langchain_core.messages import SystemMessage, HumanMessage
         response = llm.invoke([
             SystemMessage(content=system_prompt),
             HumanMessage(content=user_prompt),
         ])
         return response.content.strip()
     except Exception:
-        return (
-            f"You logged {meal_type} with {round(calories)} kcal. "
-            f"You have {round(remaining_calories)} kcal remaining today. "
-            "Keep up the great work!"
-        )
+        return _fallback_advice(meal_type, calories, remaining_calories, language)
 
 
 async def identify_foods_from_image(image_base64: str, mime_type: str = "image/jpeg") -> list[dict]:
