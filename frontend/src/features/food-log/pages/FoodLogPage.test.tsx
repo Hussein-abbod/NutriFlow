@@ -46,6 +46,12 @@ function renderFoodLog(days = { [today]: todayLogs }, path = '/food-log') {
 
 const section = (name: string) => screen.getByRole('region', { name }) as HTMLElement;
 
+/** Meals start folded: open one from its arrow to see its foods. */
+async function openMeal(name: string) {
+  const meal = await screen.findByRole('region', { name });
+  await userEvent.click(within(meal).getByRole('button', { name: new RegExp(`^${name}`) }));
+}
+
 describe('FoodLogPage', () => {
   it('shows the header, the week strip, calories left and every meal', async () => {
     renderFoodLog();
@@ -58,14 +64,14 @@ describe('FoodLogPage', () => {
 
     const remaining = await screen.findByRole('region', { name: 'Calories remaining' });
     await waitFor(() => expect(remaining).toHaveTextContent('1568kcal left'));
-    expect(remaining).toHaveTextContent('432 of 2000 kcal eaten');
-    expect(within(remaining).getByRole('progressbar', { name: 'Calories eaten' })).toHaveAttribute(
-      'aria-valuenow',
-      '22',
-    );
+    const ring = within(remaining).getByRole('progressbar', { name: 'Calories eaten' });
+    expect(ring).toHaveAttribute('aria-valuenow', '22');
+    expect(ring).toHaveAttribute('aria-valuetext', '432 of 2000 kcal eaten');
 
     const breakfastSection = section('Breakfast');
     expect(breakfastSection).toHaveTextContent('432 / 500 kcal');
+    expect(within(breakfastSection).queryByText('Rice, white, cooked')).not.toBeInTheDocument();
+    await openMeal('Breakfast');
     expect(within(breakfastSection).getByText('Rice, white, cooked')).toBeInTheDocument();
     expect(within(breakfastSection).getByText('200 g')).toBeInTheDocument();
     expect(within(breakfastSection).getByText('2 large egg')).toBeInTheDocument();
@@ -82,7 +88,9 @@ describe('FoodLogPage', () => {
   it('uses the 2000 kcal default when the user has no target', async () => {
     server.use(...sessionHandlers({ ...user, daily_calories_target: null }), ...foodLogHandlers());
     renderApp('/food-log');
-    expect(await screen.findByRole('region', { name: 'Calories remaining' })).toHaveTextContent(
+    const remaining = await screen.findByRole('region', { name: 'Calories remaining' });
+    expect(within(remaining).getByRole('progressbar', { name: 'Calories eaten' })).toHaveAttribute(
+      'aria-valuetext',
       '0 of 2000 kcal eaten',
     );
   });
@@ -101,11 +109,14 @@ describe('FoodLogPage', () => {
         ],
       }),
     });
+    await openMeal('Breakfast');
     await screen.findByText('Rice, white, cooked');
 
     const days = within(screen.getByRole('group', { name: 'Choose a day' })).getAllByRole('button');
     await userEvents.click(days[2] as HTMLElement);
 
+    await waitFor(() => expect(section('Dinner')).toHaveTextContent('150 / 600 kcal'));
+    await openMeal('Dinner');
     expect(await screen.findByText('Soup')).toBeInTheDocument();
     expect(screen.queryByText('Rice, white, cooked')).not.toBeInTheDocument();
     expect(days[2]).toHaveAttribute('aria-pressed', 'true');
@@ -129,7 +140,9 @@ describe('FoodLogPage', () => {
     expect(await screen.findByRole('progressbar', { name: 'Loading meals' })).toBeInTheDocument();
     expect(await screen.findByRole('alert')).toHaveTextContent('Logs unavailable');
     await userEvents.click(screen.getByRole('button', { name: 'Retry' }));
-    expect(await screen.findByText('Rice, white, cooked')).toBeInTheDocument();
+    expect(await screen.findByRole('region', { name: 'Breakfast' })).toHaveTextContent(
+      '432 / 500 kcal',
+    );
   });
 
   it('changes the amount of a logged food and reloads the day', async () => {
@@ -149,7 +162,7 @@ describe('FoodLogPage', () => {
     );
     const userEvents = userEvent.setup();
     renderApp('/food-log');
-
+    await openMeal('Breakfast');
     await userEvents.click(
       await screen.findByRole('button', { name: 'Edit Rice, white, cooked: 200 g' }),
     );
@@ -187,7 +200,7 @@ describe('FoodLogPage', () => {
     );
     const userEvents = userEvent.setup();
     renderApp('/food-log');
-
+    await openMeal('Breakfast');
     await userEvents.click(
       await screen.findByRole('button', { name: 'Remove Rice, white, cooked' }),
     );
@@ -215,7 +228,7 @@ describe('FoodLogPage', () => {
     );
     const userEvents = userEvent.setup();
     renderFoodLog();
-
+    await openMeal('Breakfast');
     await userEvents.click(await screen.findByRole('button', { name: 'Remove Egg, whole' }));
     await userEvents.click(screen.getByRole('button', { name: 'Remove' }));
 
@@ -280,6 +293,7 @@ describe('FoodLogPage', () => {
 
   it('falls back to today for an invalid date in the URL', async () => {
     renderFoodLog(undefined, '/food-log?date=2026-02-31');
+    await openMeal('Breakfast');
     expect(await screen.findByText('Rice, white, cooked')).toBeInTheDocument();
   });
 });

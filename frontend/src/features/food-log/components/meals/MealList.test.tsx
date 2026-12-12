@@ -49,12 +49,10 @@ function renderList() {
 const meal = (name: string) => screen.getByRole('region', { name });
 
 describe('MealList', () => {
-  it('shows every meal on one line with its calories and macro summary', () => {
+  it('shows every meal on one line with its calories and nothing else', () => {
     renderList();
-    expect(meal('Breakfast')).toHaveTextContent('2 items');
-    expect(meal('Breakfast')).toHaveTextContent('303 / 500 kcal');
-    expect(meal('Lunch')).toHaveTextContent('Nothing logged yet');
-    expect(meal('Lunch')).toHaveTextContent('0 / 700 kcal');
+    expect(meal('Breakfast')).toHaveTextContent(/^Breakfast303 \/ 500 kcal$/);
+    expect(meal('Lunch')).toHaveTextContent(/^Lunch0 \/ 700 kcal$/);
     expect(meal('Snack')).toHaveTextContent('0 / 200 kcal');
     expect(meal('Dinner')).toHaveTextContent('0 / 600 kcal');
     expect(
@@ -64,8 +62,9 @@ describe('MealList', () => {
     expect(screen.getByRole('heading', { name: 'Snack' })).toBeInTheDocument();
   });
 
-  it('lists the foods of a logged meal with protein, carbs and fat', () => {
-    renderList();
+  it('lists the foods of a logged meal with protein, carbs and fat', async () => {
+    const { user } = renderList();
+    await user.click(within(meal('Breakfast')).getByRole('button', { name: /Breakfast/ }));
     const table = within(meal('Breakfast')).getByRole('table', { name: 'Breakfast foods' });
     const rows = within(table).getAllByRole('row');
     expect(rows).toHaveLength(4); // header, egg, toast, total
@@ -83,18 +82,18 @@ describe('MealList', () => {
     expect(cells(3)).toEqual(['21', '29', '9.5', '303', '']);
   });
 
-  it('folds and unfolds a meal', async () => {
+  it('starts every meal folded and opens it from its arrow', async () => {
     const { user } = renderList();
     const toggle = within(meal('Breakfast')).getByRole('button', { name: /Breakfast/ });
-    expect(toggle).toHaveAttribute('aria-expanded', 'true');
-
-    await user.click(toggle);
     expect(toggle).toHaveAttribute('aria-expanded', 'false');
-    expect(meal('Breakfast')).toHaveTextContent('P 21 · C 29 · F 9.5');
     expect(within(meal('Breakfast')).queryByRole('table')).not.toBeInTheDocument();
 
     await user.click(toggle);
+    expect(toggle).toHaveAttribute('aria-expanded', 'true');
     expect(within(meal('Breakfast')).getByRole('table')).toBeInTheDocument();
+
+    await user.click(toggle);
+    expect(within(meal('Breakfast')).queryByRole('table')).not.toBeInTheDocument();
   });
 
   it('adds to and removes from a meal', async () => {
@@ -102,6 +101,7 @@ describe('MealList', () => {
     await user.click(screen.getByRole('button', { name: 'Log your lunch' }));
     expect(onAdd).toHaveBeenLastCalledWith('lunch');
 
+    await user.click(within(meal('Breakfast')).getByRole('button', { name: /Breakfast/ }));
     await user.click(screen.getByRole('button', { name: 'Add food to breakfast' }));
     expect(onAdd).toHaveBeenLastCalledWith('breakfast');
 
@@ -117,6 +117,7 @@ describe('MealList', () => {
 
   it('opens the editor from a food’s name and shows fractional amounts', async () => {
     const { user, onEdit } = renderList();
+    await user.click(within(meal('Breakfast')).getByRole('button', { name: /Breakfast/ }));
     await user.click(screen.getByRole('button', { name: 'Edit Egg, whole, boiled: 2 large egg' }));
     expect(onEdit).toHaveBeenCalledWith(egg);
   });

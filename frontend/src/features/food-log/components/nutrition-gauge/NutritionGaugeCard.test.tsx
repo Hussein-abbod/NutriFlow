@@ -34,7 +34,11 @@ describe('NutritionGaugeCard', () => {
     );
     expect(calories).toHaveTextContent('1500kcal left');
     expect(within(calories).getByText('25%')).toBeInTheDocument();
-    expect(calories).toHaveTextContent('500 of 2000 kcal eaten');
+    expect(calories).not.toHaveTextContent('500 of 2000 kcal eaten');
+    expect(within(calories).getByRole('progressbar')).toHaveAttribute(
+      'aria-valuetext',
+      '500 of 2000 kcal eaten',
+    );
 
     const macros = within(screen.getByRole('group', { name: 'Macros' })).getAllByRole('button');
     expect(macros.map((dial) => dial.getAttribute('aria-label'))).toEqual([

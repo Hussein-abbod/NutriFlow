@@ -38,6 +38,7 @@ test('tell the coach what you ate → check the found food → add it to a meal'
 
   await expect(page).toHaveURL(/\/food-log$/);
   const dinner = page.getByRole('region', { name: 'Dinner' });
+  await dinner.getByRole('button', { name: /^Dinner/ }).click(); // meals start folded
   await expect(dinner).toContainText(EGG);
   await expect(dinner).toContainText(RICE);
 });

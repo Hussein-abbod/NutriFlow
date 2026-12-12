@@ -46,12 +46,17 @@ test('log a food by text → confirm → it shows in the log and the dashboard t
   await expect(page).toHaveURL(/\/food-log$/);
 
   const lunch = page.getByRole('region', { name: 'Lunch' });
+  await expect(lunch).toContainText('260 / 578 kcal');
+  // Meals start folded: open lunch to see its foods.
+  await lunch.getByRole('button', { name: /^Lunch/ }).click();
   await expect(lunch).toContainText(RICE);
   await expect(lunch).toContainText('200 g');
-  await expect(lunch).toContainText('260 / 578 kcal');
   const calories = page.getByRole('region', { name: 'Calories remaining' });
   await expect(calories).toContainText(`${DAILY - 260}kcal left`);
-  await expect(calories).toContainText(`260 of ${DAILY} kcal eaten`);
+  await expect(calories.getByRole('progressbar', { name: 'Calories eaten' })).toHaveAttribute(
+    'aria-valuetext',
+    `260 of ${DAILY} kcal eaten`,
+  );
 
   // The dashboard has the new totals
   await page.getByRole('link', { name: 'Dashboard' }).click();
@@ -103,8 +108,8 @@ test.describe('barcode scanner', () => {
       .getByRole('dialog', { name: 'NutriFlow Advice' })
       .getByRole('button', { name: 'Got it!' })
       .click();
-    await expect(page.getByRole('region', { name: 'Snack' })).toContainText(
-      'Grilled Chicken Strips',
-    );
+    const snack = page.getByRole('region', { name: 'Snack' });
+    await snack.getByRole('button', { name: /^Snack/ }).click(); // meals start folded
+    await expect(snack).toContainText('Grilled Chicken Strips');
   });
 });
