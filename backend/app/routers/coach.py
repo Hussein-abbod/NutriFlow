@@ -9,6 +9,7 @@ from app.models.user import User
 from app.schemas.coach import HISTORY_DEFAULT_LIMIT, HISTORY_MAX_LIMIT, CoachMessageOut, CoachMessageRequest
 from app.schemas.food_log import FoodSubmitRequest
 from app.services import coach_food_service, coach_service
+from app.utils.language import Language, request_language
 from app.utils.security import get_current_user
 
 router = APIRouter(prefix="/coach", tags=["Coach AI"])
@@ -21,9 +22,10 @@ async def send_message(
     data: CoachMessageRequest,
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
+    language: Language = Depends(request_language),
 ):
     """Send a message (or open a chat about a meal's advice) and get the coach's reply."""
-    return await coach_service.send_message(db, current_user, data)
+    return await coach_service.send_message(db, current_user, data, language)
 
 
 @router.get("/history", response_model=list[CoachMessageOut], summary="Recent chat history")
@@ -56,6 +58,7 @@ def log_food_draft(
     message_id: int = Path(..., ge=1),
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
+    language: Language = Depends(request_language),
 ):
     """Save the confirmed (possibly edited) food draft as a meal; it comes back linked to it."""
-    return coach_food_service.log_draft(db, current_user, message_id, data)
+    return coach_food_service.log_draft(db, current_user, message_id, data, language)

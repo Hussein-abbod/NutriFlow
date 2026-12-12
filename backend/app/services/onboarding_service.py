@@ -22,6 +22,8 @@ from app.utils.calorie_calculator import (
     calculate_nutrition_plan,
     validate_goal_feasibility,
 )
+from app.utils.language import Language
+from app.utils.translations import translate
 
 MAINTAIN_DEFAULT_WEEKS = 12
 
@@ -68,8 +70,8 @@ def save_profile(db: Session, user: User, data: ProfileData) -> User:
     return user
 
 
-def save_goal(db: Session, user: User, data: GoalData) -> GoalResponse:
-    """Step 4: validate goal feasibility and calculate daily targets."""
+def save_goal(db: Session, user: User, data: GoalData, language: Language = "en") -> GoalResponse:
+    """Step 4: validate goal feasibility and calculate daily targets (the message in `language`)."""
     if not all([user.age, user.gender, user.height_cm, user.weight_kg, user.activity_level]):
         raise _bad_request("Please complete your profile information first.")
 
@@ -91,7 +93,7 @@ def save_goal(db: Session, user: User, data: GoalData) -> GoalResponse:
         db.commit()
         return GoalResponse(
             is_feasible=True,
-            message="Maintain your current weight — great choice!",
+            message=translate("Maintain your current weight — great choice!", language),
             targets=targets,
         )
 
@@ -107,7 +109,7 @@ def save_goal(db: Session, user: User, data: GoalData) -> GoalResponse:
     if not validation.is_feasible:
         return GoalResponse(
             is_feasible=False,
-            message=validation.message,
+            message=translate(validation.message, language),
             suggested_weeks=validation.suggested_weeks,
         )
 
@@ -124,7 +126,7 @@ def save_goal(db: Session, user: User, data: GoalData) -> GoalResponse:
         ),
     )
     db.commit()
-    return GoalResponse(is_feasible=True, message=validation.message, targets=targets)
+    return GoalResponse(is_feasible=True, message=translate(validation.message, language), targets=targets)
 
 
 def save_allergies(db: Session, user: User, allergies: list[str]) -> User:

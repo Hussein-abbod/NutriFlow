@@ -11,6 +11,7 @@ from app.models.user import User
 from app.schemas.onboarding import AllergiesData, GoalData, GoalResponse, ProfileData
 from app.schemas.user import UserOut
 from app.services import onboarding_service
+from app.utils.language import Language, request_language
 from app.utils.security import get_current_user
 
 router = APIRouter(prefix="/onboarding", tags=["Onboarding"])
@@ -30,8 +31,9 @@ def save_goal(
     data: GoalData,
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
+    language: Language = Depends(request_language),
 ):
-    return onboarding_service.save_goal(db, current_user, data)
+    return onboarding_service.save_goal(db, current_user, data, language)
 
 
 @router.post("/allergies", response_model=UserOut, summary="Save food allergies")

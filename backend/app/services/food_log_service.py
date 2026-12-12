@@ -20,6 +20,7 @@ from app.schemas.food_log import (
     TodayLogsOut,
 )
 from app.services import advice_agent
+from app.utils.language import Language
 
 # Fallbacks for users without calculated targets (same values the Flutter app assumed).
 DEFAULT_CALORIES_TARGET = 2000
@@ -61,7 +62,7 @@ def _allergies(user: User) -> list[str]:
     return [str(allergy) for allergy in allergies] if isinstance(allergies, list) else []
 
 
-def _meal_advice(db: Session, user: User, log: FoodLog) -> str:
+def _meal_advice(db: Session, user: User, log: FoodLog, language: Language) -> str:
     day_logs = _day_logs(db, user, log.log_date)
     eaten_calories = sum(day_log.total_calories or 0 for day_log in day_logs)
     eaten_protein = sum(day_log.total_protein or 0 for day_log in day_logs)
@@ -76,11 +77,12 @@ def _meal_advice(db: Session, user: User, log: FoodLog) -> str:
         remaining_protein=max(0, (user.daily_protein_target or DEFAULT_PROTEIN_TARGET) - eaten_protein),
         goal_type=_enum_value(user.goal_type or "maintain_weight"),
         allergies=_allergies(user),
+        language=language,
     )
 
 
-def submit_log(db: Session, user: User, data: FoodSubmitRequest) -> FoodLog:
-    """Save the meal first, then add the AI advice (a slow AI call never loses the meal)."""
+def submit_log(db: Session, user: User, data: FoodSubmitRequest, language: Language = "en") -> FoodLog:
+    """Save the meal first, then add the AI advice in `language` (a slow AI call never loses the meal)."""
     log = FoodLog(
         user_id=user.id,
         meal_type=MealType(data.meal_type),
@@ -93,7 +95,7 @@ def submit_log(db: Session, user: User, data: FoodSubmitRequest) -> FoodLog:
     db.add(log)
     db.commit()
 
-    log.ai_advice = _meal_advice(db, user, log)
+    log.ai_advice = _meal_advice(db, user, log, language)
     db.commit()
     db.refresh(log)
     return log

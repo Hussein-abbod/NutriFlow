@@ -17,8 +17,9 @@ from app.models.coach_message import CoachMessage, MessageRole
 from app.models.food import Food
 from app.models.user import User
 from app.schemas.food_log import FoodSubmitRequest
-from app.services import food_catalog_service, food_log_service, food_report_parser
+from app.services import coach_replies, food_catalog_service, food_log_service, food_report_parser
 from app.services.food_report_parser import FoodReport, ReportedFood
+from app.utils.language import Language, message_language
 
 MAX_DRAFT_ITEMS = 10
 
@@ -60,30 +61,9 @@ def _verified_unit(food: Food, unit: str) -> str:
     return counted[0] if counted else resolved
 
 
-def _names(foods: list[ReportedFood]) -> str:
-    names = [f'"{food.name}"' for food in foods]
-    return names[0] if len(names) == 1 else ", ".join(names[:-1]) + " and " + names[-1]
-
-
-def _reply_text(found: int, meal: str | None, missing: list[ReportedFood]) -> str:
-    if found == 0:
-        return (
-            f"I couldn't find {_names(missing)} in the food database. "
-            "Try Search in the Food Log with another name."
-        )
-    items = "1 item" if found == 1 else f"{found} items"
-    text = (
-        f"Found {items} for {meal}. Check the amounts, then add them."
-        if meal
-        else f"Found {items}. Which meal was this? Pick it below, then add them."
-    )
-    if missing:
-        left_out = "it" if len(missing) == 1 else "them"
-        text += f" I couldn't find {_names(missing)} in the food database, so I left {left_out} out."
-    return text
-
-
-def build_draft(db: Session, report: FoodReport, local_hour: int | None) -> DraftReply:
+def build_draft(
+    db: Session, report: FoodReport, local_hour: int | None, language: Language = "en"
+) -> DraftReply:
     items = []
     missing: list[ReportedFood] = []
     for reported in report.foods:
@@ -97,22 +77,34 @@ def build_draft(db: Session, report: FoodReport, local_hour: int | None) -> Draf
         )
         items.append(result.model_dump())
 
+    if not items and report.question:  # nothing to show yet: just ask what the food was
+        return DraftReply(reply=report.question, draft=None)
+
     meal = report.meal or meal_for_hour(local_hour)
     draft = {"meal_type": meal, "items": items} if items else None
-    return DraftReply(reply=_reply_text(len(items), meal, missing), draft=draft)
+    missing_names = [food.said_as or food.name for food in missing]
+    reply = coach_replies.draft_reply(len(items), meal, missing_names, language)
+    if report.question:
+        reply = f"{reply} {report.question}"
+    return DraftReply(reply=reply, draft=draft)
 
 
-async def find_food_draft(db: Session, message: str, local_hour: int | None) -> DraftReply | None:
+async def find_food_draft(
+    db: Session, message: str, local_hour: int | None, app_language: Language = "en"
+) -> DraftReply | None:
     """The coach's draft for a food report, or None when the message is not one."""
     if not food_report_parser.might_report_food(message):
         return None
     report = await food_report_parser.parse_food_report(message, MAX_DRAFT_ITEMS)
     if report is None:
         return None
-    return await run_in_threadpool(build_draft, db, report, local_hour)
+    language = message_language(message, app_language)
+    return await run_in_threadpool(build_draft, db, report, local_hour, language)
 
 
-def log_draft(db: Session, user: User, message_id: int, data: FoodSubmitRequest) -> CoachMessage:
+def log_draft(
+    db: Session, user: User, message_id: int, data: FoodSubmitRequest, language: Language = "en"
+) -> CoachMessage:
     """
     Save the confirmed (and possibly edited) draft of one of the user's coach messages as a
     meal. Another user's message answers 404 like a missing one; a draft is logged once.
@@ -131,7 +123,7 @@ def log_draft(db: Session, user: User, message_id: int, data: FoodSubmitRequest)
     if message.food_log_id is not None:
         raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="This food is already logged.")
 
-    log = food_log_service.submit_log(db, user, data)
+    log = food_log_service.submit_log(db, user, data, language)
     message.food_log_id = log.id
     db.commit()
     db.refresh(message)

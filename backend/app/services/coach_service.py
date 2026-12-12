@@ -12,6 +12,7 @@ from app.models.food_log import FoodLog
 from app.models.user import User
 from app.schemas.coach import CoachMessageRequest
 from app.services import coach_agent, coach_food_service
+from app.utils.language import Language, message_language
 
 # Earlier messages the model sees (10 exchanges), like the old window memory.
 MEMORY_WINDOW = 20
@@ -70,7 +71,9 @@ def _store(
     return reply
 
 
-async def send_message(db: Session, user: User, data: CoachMessageRequest) -> CoachMessage:
+async def send_message(
+    db: Session, user: User, data: CoachMessageRequest, app_language: Language = "en"
+) -> CoachMessage:
     """
     Ask the coach and store the exchange. Nothing is stored when the model fails (503), so
     a retry does not duplicate the question.
@@ -81,15 +84,19 @@ async def send_message(db: Session, user: User, data: CoachMessageRequest) -> Co
 
     A message that reports food the user ate ("I had 2 eggs") is answered with a food draft
     for the user to confirm (coach_food_service) instead of a model reply.
+
+    The coach answers in the language the message is written in; a message without words
+    (or a meal to discuss) gets the app's language.
     """
     if data.message is not None:
-        found = await coach_food_service.find_food_draft(db, data.message, data.local_hour)
+        found = await coach_food_service.find_food_draft(db, data.message, data.local_hour, app_language)
         if found is not None:
             opening = CoachMessage(user_id=user.id, role=MessageRole.USER, content=data.message)
             return await run_in_threadpool(_store, db, user, opening, found.reply, found.draft)
     context, history, prompt, opening = await run_in_threadpool(_prepare, db, user, data)
     try:
-        reply_text = await coach_agent.generate_reply(context, history, prompt)
+        language = message_language(data.message, app_language) if data.message else app_language
+        reply_text = await coach_agent.generate_reply(context, history, prompt, language)
     except coach_agent.CoachUnavailableError as exc:
         raise HTTPException(status_code=status.HTTP_503_SERVICE_UNAVAILABLE, detail=COACH_UNAVAILABLE) from exc
     return await run_in_threadpool(_store, db, user, opening, reply_text)
