@@ -164,9 +164,9 @@
   --color-destructive-text: var(--brand-coral);
 
   /* ── Typography (Inter, Material 3 scale from _textTheme) ──
-     Inter has no Arabic letters, so Arabic text falls through to Cairo. */
+     Inter has no Arabic letters, so Arabic text falls through to Tajawal. */
   --font-family:
-    'Inter Variable', Inter, 'Cairo Variable', system-ui, -apple-system, 'Segoe UI', Roboto,
+    'Inter Variable', Inter, Tajawal, system-ui, -apple-system, 'Segoe UI', Roboto,
     sans-serif;
   --font-display-lg: 700 57px/1.12 var(--font-family);
   --font-display-md: 700 45px/1.16 var(--font-family);

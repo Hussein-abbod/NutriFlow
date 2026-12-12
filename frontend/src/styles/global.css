@@ -1,7 +1,9 @@
 @import '@fontsource-variable/inter';
-/* Cairo for Arabic, one variable file for every weight. Inter comes first in --font-family, so the
-   browser only downloads Cairo's Arabic part (unicode-range), and only when Arabic is shown. */
-@import '@fontsource-variable/cairo/wght.css';
+/* Tajawal for Arabic: only its Arabic files, as Inter covers Latin. Each file has a unicode-range,
+   so the browser downloads them only when Arabic is shown. Tajawal has no 600: the browser uses 700. */
+@import '@fontsource/tajawal/arabic-400.css';
+@import '@fontsource/tajawal/arabic-500.css';
+@import '@fontsource/tajawal/arabic-700.css';
 @import './tokens.css';
 @import './typography.css';
 
