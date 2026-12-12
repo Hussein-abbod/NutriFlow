@@ -152,7 +152,10 @@ def test_ranking_prefers_verified_primary_staples_and_cooked_grains(db_session):
     egg_results = food_catalog_service.search_local_foods(db_session, "egg", limit=5)
     assert egg_results[0].is_primary is True
     assert egg_results[0].name in ("Egg, whole, raw", "Egg, whole, cooked, hard-boiled")
-    assert egg_results[-1].name == "Egg, pickled, commercial"
+    names = [food.name for food in egg_results]
+    assert "Egg, pickled, commercial" in names
+    # Eggs are eaten cooked: the raw egg comes after every other egg.
+    assert names[-1] == "Egg, whole, raw"
 
     rice_results = food_catalog_service.search_local_foods(db_session, "rice", limit=5)
     assert rice_results[0].name == "Rice, white, long-grain, cooked"

@@ -125,3 +125,76 @@ def test_text_search_endpoint_uses_the_new_ranking(client, auth_headers, produce
     foods = [item["food_name"] for item in response.json()]
     assert foods[0] == "Tomatoes, red, ripe, cooked"
     assert not any(name.startswith(("Egg", "Rice")) for name in foods)
+
+
+@pytest.fixture
+def meats(db_session):
+    """Raw first by id and by name length: the order a plain search used to show."""
+    db_session.add_all(
+        [
+            _food("Chicken, meat only, raw", 710001),
+            _food("Chicken, leg, meat only, raw", 710002),
+            _food("Chicken, meat only, cooked, roasted", 710003),
+            _food("Fish, cod, raw", 710004),
+            _food("Fish, cod, cooked, dry heat", 710005),
+            _food("Fish, tuna, light, canned in water", 710006),
+        ]
+    )
+    db_session.commit()
+
+
+
+def _cooked_before_raw(results: list[str]) -> bool:
+    kinds = ["raw" if "raw" in name else "cooked" for name in results if "canned" not in name]
+    return kinds == sorted(kinds)  # every "cooked" before every "raw"
+
+
+def test_foods_eaten_cooked_list_cooked_versions_before_raw(db_session, meats):
+    chicken = names(db_session, "chicken")
+    assert "cooked" in chicken[0]
+    assert _cooked_before_raw(chicken)
+    fish = names(db_session, "fish")
+    assert fish[0] == "Fish, cod, cooked, dry heat"
+    assert fish[-1] == "Fish, cod, raw"  # neither cooked nor raw (canned) sits between
+
+
+def test_cooked_first_also_applies_with_other_descriptive_words(db_session, meats):
+    results = names(db_session, "boneless chicken")
+    assert "cooked" in results[0]
+    assert _cooked_before_raw(results)
+
+
+def test_asking_for_raw_still_lists_raw_first(db_session, meats):
+    assert names(db_session, "raw chicken")[0].endswith("raw")
+    assert names(db_session, "fish cod raw")[0] == "Fish, cod, raw"
+
+
+def test_foods_not_eaten_cooked_keep_their_order(db_session, produce):
+    assert names(db_session, "tomato")[0] == "Tomatoes, red, ripe, raw"
+
+
+def test_offset_pages_through_the_same_ranking(db_session, meats):
+    every = names(db_session, "chicken")
+    assert len(every) >= 4
+    first = [food.name for food in search_local_foods(db_session, "chicken", limit=2)]
+    second = [
+        food.name for food in search_local_foods(db_session, "chicken", limit=2, offset=2)
+    ]
+    assert first + second == every[:4]
+    assert search_local_foods(db_session, "chicken", limit=2, offset=40) == []
+
+
+def test_text_search_endpoint_pages_with_offset(client, auth_headers, meats):
+    def page(offset: int) -> list[str]:
+        response = client.post(
+            "/food-log/text",
+            json={"query": "fish", "meal_type": "lunch", "offset": offset},
+            headers=auth_headers,
+        )
+        assert response.status_code == 200
+        return [item["food_name"] for item in response.json()]
+
+    everything = page(0)
+    assert everything[0] == "Fish, cod, cooked, dry heat"
+    assert page(1) == everything[1:]
+    assert page(10) == []

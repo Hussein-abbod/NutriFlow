@@ -8,7 +8,9 @@ How a query is read:
   the order, so "tomatoes cooked" lists tomatoes (cooked first) and never other cooked foods;
 - a food word the catalog has never seen is corrected to the closest known word
   ("brocoli" -> "broccoli");
-- when no food has every food word, the foods with the most of them are shown instead.
+- when no food has every food word, the foods with the most of them are shown instead;
+- foods people nearly always eat cooked (chicken, beef, fish, rice, eggs...) list the cooked
+  versions first and the raw ones last, unless the query asks for "raw".
 """
 
 import difflib
@@ -49,10 +51,26 @@ ALIASES: dict[str, str] = {
     "skim milk": "milk nonfat",
 }
 
-_COOKED_BY_DEFAULT = ("egg", "rice", "pasta", "spaghetti", "noodle", "macaroni", "lentil", "quinoa")
+# Foods eaten cooked: a plain search for them puts the cooked versions first.
+COOKED_BY_DEFAULT = frozenset(
+    {"egg", "rice", "pasta", "spaghetti", "noodle", "macaroni", "lentil", "quinoa", "potato",
+     "chicken", "beef", "lamb", "mutton", "veal", "goat", "pork", "turkey", "duck", "meat",
+     "steak", "liver", "kidney", "sausage", "bacon", "burger", "hamburger", "kebab", "fish",
+     "salmon", "tuna", "cod", "tilapia", "haddock", "trout", "mackerel", "sardine", "hamour",
+     "shrimp", "prawn", "crab", "lobster", "squid", "octopus", "mussel", "clam", "oyster",
+     "scallop", "seafood", "crustacean", "mollusk"}
+)
+COOKED_WORDS = frozenset(
+    {"cooked", "boiled", "fried", "grilled", "baked", "roasted", "steamed", "stewed", "poached",
+     "scrambled", "broiled", "braised", "sauteed", "simmered", "microwaved", "heated", "omelet",
+     "hardboiled", "panbroiled", "panfried", "barbecued", "smoked"}
+)
 _UNWANTED = ("dried", "powder", "dehydrated", "imitation", "substitute", "pickled", "canned")
 _EVERYDAY = ("cooked", "boiled", "roasted", "toasted", "raw", "whole", "fresh")
 _RAW_WORDS = ("raw", "dry", "uncooked", "dried", "powder")
+_RAW_NAME_WORDS = frozenset({"raw", "uncooked", "dry"})
+# A query with one of these asks for the uncooked food: no cooked-first order then.
+_UNCOOKED_REQUEST = frozenset({"raw", "uncooked", "dry", "dried", "frozen", "canned"})
 
 
 def stem(word: str) -> str:
@@ -165,16 +183,20 @@ def _quality(food: Food, raw_query: str) -> int:
     if food.is_primary:
         score += 350
     if not any(word in query for word in _RAW_WORDS):
-        if any(word in query for word in _COOKED_BY_DEFAULT):
-            if "cooked" in name:
-                score += 260
-            elif any(word in name for word in ("raw", "dry", "uncooked")):
-                score -= 220
         if any(word in name for word in _UNWANTED):
             score -= 260
         if any(word in name for word in _EVERYDAY):
             score += 60
     return score - min(len(food.name), 120)
+
+
+def _cooked_preference(parsed: ParsedQuery, food_words: set[str]) -> int:
+    """1 cooked, -1 raw, 0 neither: only for foods eaten cooked, unless raw is asked for."""
+    if _UNCOOKED_REQUEST.intersection(parsed.modifiers) or not any(word in COOKED_BY_DEFAULT for word in parsed.food_words):
+        return 0
+    if food_words & COOKED_WORDS:
+        return 1
+    return -1 if food_words & _RAW_NAME_WORDS else 0
 
 
 def _ranked(
@@ -192,12 +214,15 @@ def _ranked(
         first = _WORD.findall(food.name.lower())
         leads = 2 if first and stem(first[0]) in parsed.food_words else 0
         # Most important first: food words found, verified data, whole-word matches, the
-        # preparation asked for ("cooked"), named after the food, then everyday staples.
+        # preparation asked for ("cooked") or usual (cooked chicken before raw), named after
+        # the food, then everyday staples.
+        name_words = words_of(food.name)
         key = (
             hits,
             food.is_verified,
             sum(matches),
             sum(1 for word in parsed.modifiers if word in food_words),
+            _cooked_preference(parsed, name_words),
             leads + sum(1 for word in parsed.food_words if word in head),
             _quality(food, raw_query),
         )
@@ -206,8 +231,9 @@ def _ranked(
     return [food for _, food in scored]
 
 
-def search_foods(db: Session, query: str, limit: int = 10) -> list[Food]:
-    """The best catalog matches for a typed query, most relevant first."""
+def search_foods(db: Session, query: str, limit: int = 10, offset: int = 0) -> list[Food]:
+    """The best catalog matches for a typed query, most relevant first; `offset` skips the
+    matches of earlier pages."""
     parsed = parse_query(query)
     if not parsed.food_words:
         return []
@@ -220,16 +246,17 @@ def search_foods(db: Session, query: str, limit: int = 10) -> list[Food]:
     if not ranked and len(parsed.food_words) > 1:
         ranked = _ranked(_candidates(db, parsed.food_words, False), parsed, query, False)
 
-    results: list[Food] = []
+    unique: list[Food] = []
     seen: set[tuple[str, str]] = set()
     for food in ranked:
         label = (food.name.lower(), (food.brand_name or "").lower())
         if label in seen:
             continue
         seen.add(label)
-        results.append(food)
-        if len(results) >= limit:
+        unique.append(food)
+        if len(unique) >= offset + limit:
             break
+    results = unique[offset:]
 
     if results:  # load the portions of the few foods shown, in one query
         db.query(Food).options(selectinload(Food.portions)).filter(

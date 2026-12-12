@@ -18,9 +18,11 @@ from app.utils.food_cleaner import (
 )
 
 
-def search_local_foods(db: Session, query: str, limit: int = 10) -> list[Food]:
+def search_local_foods(
+    db: Session, query: str, limit: int = 10, offset: int = 0
+) -> list[Food]:
     """Search the catalog; see `food_search` for how a query is read and ranked."""
-    return food_search.search_foods(db, query, limit)
+    return food_search.search_foods(db, query, limit, offset)
 
 
 def _barcode_variants(barcode: str) -> list[str]:
