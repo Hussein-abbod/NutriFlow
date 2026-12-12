@@ -7,15 +7,16 @@ import { useNotificationSettings } from './notificationSettings';
 /**
  * NotificationService.init: while the signed-in app is open and the user turned reminders
  * on, the daily meal reminders are scheduled. Leaving the app (logout) cancels them.
- * A language change schedules them again, so they arrive in the new language.
+ * A new time or language schedules them again, so they arrive when and how the user chose.
  */
 export function useMealReminders() {
   const remindersEnabled = useNotificationSettings((state) => state.remindersEnabled);
+  const reminderTimes = useNotificationSettings((state) => state.reminderTimes);
   const language = useLanguageStore((state) => state.language);
 
   useEffect(() => {
     if (!remindersEnabled || notifications.permission() !== 'granted') return;
-    notifications.scheduleDailyReminders(dailyReminders());
+    notifications.scheduleDailyReminders(dailyReminders(reminderTimes));
     return () => notifications.cancelDailyReminders();
-  }, [remindersEnabled, language]);
+  }, [remindersEnabled, reminderTimes, language]);
 }

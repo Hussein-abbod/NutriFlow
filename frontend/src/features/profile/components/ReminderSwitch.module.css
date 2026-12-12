@@ -1,3 +1,8 @@
+.group {
+  display: grid;
+  gap: var(--space-3);
+}
+
 /* Material 3 switch: 52 × 32 track inside a 48px touch target */
 .switch {
   position: relative;

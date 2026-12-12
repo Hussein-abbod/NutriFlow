@@ -16,6 +16,7 @@ export function ReminderPrompt() {
   const { canAsk, asking, enable } = useReminderSettings();
   const dismissed = useNotificationSettings((state) => state.promptDismissed);
   const dismiss = useNotificationSettings((state) => state.dismissPrompt);
+  const times = useNotificationSettings((state) => state.reminderTimes);
   if (!canAsk || dismissed) return null;
 
   const turnOn = async () => {
@@ -34,7 +35,7 @@ export function ReminderPrompt() {
         <h2 id="reminder-prompt-title" className={styles.title}>
           {t('reminder.title')}
         </h2>
-        <p className={styles.body}>{t('reminder.body', { times: reminderTimesLabel() })}</p>
+        <p className={styles.body}>{t('reminder.body', { times: reminderTimesLabel(times) })}</p>
         <div className={styles.actions}>
           <Button variant="text" onClick={dismiss} disabled={asking}>
             {t('reminder.notNow')}

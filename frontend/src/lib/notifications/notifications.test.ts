@@ -3,7 +3,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { useLanguageStore } from '@/lib/i18n';
 import type { NotificationPermissionState } from '@/lib/platform/notifications';
 import { dailyReminders, reminderTimesLabel, targetReachedNotification } from './messages';
-import { useNotificationSettings } from './notificationSettings';
+import { resetNotificationSettings, useNotificationSettings } from './notificationSettings';
+import { DEFAULT_REMINDER_TIMES, parseReminderTimes } from './reminderTimes';
 import { notifyTargetReached } from './notifyTargetReached';
 import { useMealReminders } from './useMealReminders';
 import { useReminderSettings } from './useReminderSettings';
@@ -33,7 +34,11 @@ beforeEach(() => {
 
 afterEach(() => {
   window.localStorage.clear();
-  useNotificationSettings.setState({ remindersEnabled: false, promptDismissed: false });
+  useNotificationSettings.setState({
+    remindersEnabled: false,
+    promptDismissed: false,
+    reminderTimes: DEFAULT_REMINDER_TIMES,
+  });
 });
 
 describe('useReminderSettings', () => {
@@ -77,9 +82,26 @@ describe('useMealReminders', () => {
     adapter.state = 'granted';
     useNotificationSettings.setState({ remindersEnabled: true });
     const { unmount } = renderHook(() => useMealReminders());
-    expect(adapter.scheduleDailyReminders).toHaveBeenCalledWith(dailyReminders());
+    expect(adapter.scheduleDailyReminders).toHaveBeenCalledWith(
+      dailyReminders(DEFAULT_REMINDER_TIMES),
+    );
     unmount();
     expect(adapter.cancelDailyReminders).toHaveBeenCalled();
+  });
+
+  it('schedules the reminders again at the times the user picks', () => {
+    adapter.state = 'granted';
+    useNotificationSettings.setState({ remindersEnabled: true });
+    renderHook(() => useMealReminders());
+    act(() => useNotificationSettings.getState().setReminderTime('lunch', '12:30'));
+
+    expect(adapter.scheduleDailyReminders).toHaveBeenLastCalledWith(
+      expect.arrayContaining([
+        expect.objectContaining({ tag: 'reminder-breakfast', hour: 8, minute: 0 }),
+        expect.objectContaining({ tag: 'reminder-lunch', hour: 12, minute: 30 }),
+        expect.objectContaining({ tag: 'reminder-dinner', hour: 20, minute: 0 }),
+      ]),
+    );
   });
 
   it('schedules nothing without permission', () => {
@@ -118,11 +140,48 @@ describe('notifyTargetReached', () => {
 
 describe('reminderTimesLabel', () => {
   it('lists the three reminder times', () => {
-    expect(reminderTimesLabel('en-GB')).toBe('8:00, 14:00 and 20:00');
+    expect(reminderTimesLabel(DEFAULT_REMINDER_TIMES, 'en-GB')).toBe('8:00, 14:00 and 20:00');
+    expect(
+      reminderTimesLabel({ breakfast: '07:15', lunch: '13:00', dinner: '19:45' }, 'en-GB'),
+    ).toBe('7:15, 13:00 and 19:45');
   });
 
   it('joins the times in Arabic', () => {
-    expect(reminderTimesLabel('ar-u-nu-latn')).toMatch(/ و/);
+    expect(reminderTimesLabel(DEFAULT_REMINDER_TIMES, 'ar-u-nu-latn')).toMatch(/ و/);
+  });
+});
+
+describe('reminder times', () => {
+  it('remembers a valid time on this device and ignores an emptied field', () => {
+    const { setReminderTime } = useNotificationSettings.getState();
+    setReminderTime('breakfast', '06:45');
+    setReminderTime('dinner', '');
+    setReminderTime('dinner', '25:00');
+
+    expect(useNotificationSettings.getState().reminderTimes).toEqual({
+      ...DEFAULT_REMINDER_TIMES,
+      breakfast: '06:45',
+    });
+    expect(parseReminderTimes(window.localStorage.getItem('nutriflow.reminderTimes'))).toEqual({
+      ...DEFAULT_REMINDER_TIMES,
+      breakfast: '06:45',
+    });
+  });
+
+  it('falls back to the default for missing or broken stored times', () => {
+    expect(parseReminderTimes(null)).toEqual(DEFAULT_REMINDER_TIMES);
+    expect(parseReminderTimes('not json')).toEqual(DEFAULT_REMINDER_TIMES);
+    expect(parseReminderTimes('{"lunch":"12:00","dinner":"9pm"}')).toEqual({
+      ...DEFAULT_REMINDER_TIMES,
+      lunch: '12:00',
+    });
+  });
+
+  it('go back to the defaults on logout', () => {
+    useNotificationSettings.getState().setReminderTime('lunch', '12:00');
+    resetNotificationSettings();
+    expect(useNotificationSettings.getState().reminderTimes).toEqual(DEFAULT_REMINDER_TIMES);
+    expect(window.localStorage.getItem('nutriflow.reminderTimes')).toBeNull();
   });
 });
 
