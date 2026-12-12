@@ -43,7 +43,7 @@ export function FoodLogPage() {
 
   return (
     <main className={styles.page}>
-      <FoodLogHeader fullName={user?.full_name} />
+      <FoodLogHeader />
       <DayStrip today={today} selectedDay={selectedDay} onSelect={selectDay} />
       <NutritionGaugeCard summary={nutrition} />
       {loadedToday && consumed > 0 && <ReminderPrompt />}
