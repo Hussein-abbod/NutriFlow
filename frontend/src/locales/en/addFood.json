@@ -35,6 +35,8 @@
   },
   "results": {
     "label": "Search results",
+    "loadingMore": "Loading more foods",
+    "loadMoreFailed": "Couldn’t load more foods.",
     "verified": "Verified",
     "add": "Add {{name}}",
     "edit": "Edit {{name}}",

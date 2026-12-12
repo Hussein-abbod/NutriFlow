@@ -163,6 +163,8 @@ export interface TextSearchRequestDto {
   query: string;
   meal_type: MealType;
   use_ai_parse: boolean;
+  /** Catalog search only: results to skip (pages of 10). */
+  offset?: number;
 }
 
 /** backend: schemas.food_log.BarcodeRequest */

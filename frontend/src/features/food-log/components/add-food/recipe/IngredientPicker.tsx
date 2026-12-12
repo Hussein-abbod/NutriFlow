@@ -6,6 +6,7 @@ import { useIngredientSearch } from '../../../hooks/useIngredientSearch';
 import type { FoodItem } from '../../../model/foodItem';
 import { FOOD_LIMITS } from '../../../schemas/limits';
 import { ErrorBanner } from '../../ErrorBanner';
+import { SearchMoreFooter } from '../SearchMoreFooter';
 import { SearchResultsList } from '../SearchResultsList';
 import styles from './IngredientPicker.module.css';
 
@@ -28,7 +29,8 @@ export function IngredientPicker({
   onDone,
 }: IngredientPickerProps) {
   const { t } = useTranslation(['addFood', 'common']);
-  const { form, search, hasSearched, lastQuery, submit, retry, clear } = useIngredientSearch(meal);
+  const { form, search, searching, hasSearched, lastQuery, submit, retry, clear } =
+    useIngredientSearch(meal);
   const query = form.watch('query');
 
   return (
@@ -66,31 +68,39 @@ export function IngredientPicker({
           type="submit"
           className={styles.search}
           aria-label={t('common:actions.search')}
-          disabled={search.isFetching}
+          disabled={searching}
         >
           <Icon name="search" />
         </button>
       </form>
 
       <div className={styles.results} aria-live="polite">
-        {search.isFetching && <Spinner size={32} label={t('search.searching')} />}
-        {!search.isFetching && search.isError && (
+        {searching && <Spinner size={32} label={t('search.searching')} />}
+        {!searching && search.isError && !search.isFetchNextPageError && (
           <ErrorBanner
             className={styles.error}
             message={getErrorMessage(search.error)}
             onRetry={retry}
           />
         )}
-        {!search.isFetching && search.isSuccess && search.data.length > 0 && (
-          <SearchResultsList
-            label={t('ingredientPicker.results')}
-            className={styles.list}
-            results={search.data}
-            isSelected={isAdded}
-            onToggle={onToggle}
-          />
+        {!searching && search.data && search.data.length > 0 && (
+          <>
+            <SearchResultsList
+              label={t('ingredientPicker.results')}
+              className={styles.list}
+              results={search.data}
+              isSelected={isAdded}
+              onToggle={onToggle}
+            />
+            <SearchMoreFooter
+              hasNextPage={search.hasNextPage}
+              isFetchingNextPage={search.isFetchingNextPage}
+              isFetchNextPageError={search.isFetchNextPageError}
+              fetchNextPage={search.fetchNextPage}
+            />
+          </>
         )}
-        {!search.isFetching && search.isSuccess && search.data.length === 0 && (
+        {!searching && search.isSuccess && search.data.length === 0 && (
           <p className={styles.status}>{t('ingredientPicker.noResults', { query: lastQuery })}</p>
         )}
         {!hasSearched && <p className={styles.status}>{t('ingredientPicker.prompt')}</p>}

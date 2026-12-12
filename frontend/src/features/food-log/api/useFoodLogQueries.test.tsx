@@ -137,4 +137,49 @@ describe('food-log query hooks', () => {
     expect(again.current.data).toHaveLength(1);
     expect(calls).toBe(1);
   });
+
+  it('loads catalog results page by page and stops at a short page', async () => {
+    const offsets: (number | undefined)[] = [];
+    server.use(
+      http.post(`${TEST_API}/food-log/text`, async ({ request }) => {
+        const body = (await request.json()) as { offset?: number };
+        offsets.push(body.offset);
+        const size = body.offset === undefined ? 10 : 3;
+        return HttpResponse.json(
+          Array.from({ length: size }, (_, index) =>
+            buildFoodResult({ food_name: `Food ${(body.offset ?? 0) + index}` }),
+          ),
+        );
+      }),
+    );
+    const { wrapper } = setup();
+    const { result } = renderHook(
+      () => useFoodSearch({ query: 'chicken', meal: 'lunch', useAiParse: false }),
+      { wrapper },
+    );
+    await waitFor(() => expect(result.current.isSuccess).toBe(true));
+    expect(result.current.data).toHaveLength(10);
+    expect(result.current.hasNextPage).toBe(true);
+
+    await act(() => result.current.fetchNextPage());
+    await waitFor(() => expect(result.current.data).toHaveLength(13));
+    expect(result.current.data?.[10]?.foodName).toBe('Food 10');
+    expect(result.current.hasNextPage).toBe(false);
+    expect(offsets).toEqual([undefined, 10]);
+  });
+
+  it('never pages an AI parse', async () => {
+    server.use(
+      http.post(`${TEST_API}/food-log/text`, () =>
+        HttpResponse.json(Array.from({ length: 10 }, () => buildFoodResult())),
+      ),
+    );
+    const { wrapper } = setup();
+    const { result } = renderHook(
+      () => useFoodSearch({ query: 'rice and eggs', meal: 'lunch', useAiParse: true }),
+      { wrapper },
+    );
+    await waitFor(() => expect(result.current.isSuccess).toBe(true));
+    expect(result.current.hasNextPage).toBe(false);
+  });
 });
