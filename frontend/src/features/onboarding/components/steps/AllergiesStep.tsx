@@ -17,11 +17,20 @@ export interface AllergiesStepProps {
   onSubmit: (allergies: string[]) => void;
 }
 
-/** step_allergies.dart: common allergy chips, "None", and an optional free-text field. */
+/** step_allergies.dart: common allergy chips, "Custom" with a free-text field, and "None". */
 export function AllergiesStep({ defaultValues, onDraftChange, onSubmit }: AllergiesStepProps) {
   const { t } = useTranslation('onboarding');
-  const { form, isNone, isSelected, toggleAllergy, toggleNone, selectedName, noneField } =
-    useAllergiesForm(defaultValues);
+  const {
+    form,
+    isNone,
+    isCustom,
+    isSelected,
+    toggleAllergy,
+    toggleCustom,
+    toggleNone,
+    selectedName,
+    noneField,
+  } = useAllergiesForm(defaultValues);
   const {
     register,
     handleSubmit,
@@ -57,7 +66,6 @@ export function AllergiesStep({ defaultValues, onDraftChange, onSubmit }: Allerg
                 value={allergy.value}
                 checked={checked}
                 selected={checked}
-                disabled={isNone}
                 onChange={() => toggleAllergy(allergy.value)}
               >
                 <Icon name={allergy.icon} size={18} />
@@ -68,6 +76,19 @@ export function AllergiesStep({ defaultValues, onDraftChange, onSubmit }: Allerg
               </ChoiceTile>
             );
           })}
+          <ChoiceTile
+            type="checkbox"
+            layout="chip"
+            checked={isCustom}
+            selected={isCustom}
+            onChange={toggleCustom}
+          >
+            <Icon name="edit" size={18} />
+            <span className={cn(styles.chipLabel, isCustom && stepStyles.selectedText)}>
+              {t('allergies.custom')}
+            </span>
+            {isCustom && <Icon name="checkCircle" size={16} />}
+          </ChoiceTile>
         </div>
       </fieldset>
 
@@ -87,7 +108,7 @@ export function AllergiesStep({ defaultValues, onDraftChange, onSubmit }: Allerg
         </span>
       </ChoiceTile>
 
-      {!isNone && (
+      {isCustom && (
         <TextField
           className={styles.other}
           variant="glass"

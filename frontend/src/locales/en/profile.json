@@ -22,8 +22,10 @@
     "empty": "No allergies listed",
     "sheetTitle": "Edit Allergies",
     "common": "Common allergies",
+    "why": "Your coach and meal advice read this list, so they never suggest foods you're allergic to.",
+    "custom": "Custom",
     "none": "None",
-    "other": "Other allergies (optional)",
+    "other": "Your other allergies",
     "otherHint": "Separate with commas, e.g. Strawberries, kiwi",
     "saving": "Saving allergies",
     "saved": "Allergies updated"
@@ -58,9 +60,9 @@
     "themes": { "system": "System", "light": "Light", "dark": "Dark" },
     "reminders": {
       "label": "Meal reminders",
+      "timesLabel": "Remind me at",
       "description": "At {{times}} while NutriFlow is open, and when you reach your daily target.",
       "blocked": "Notifications are blocked. Allow them for this site in your browser settings.",
-      "timesLabel": "Remind me at",
       "unsupported": "This browser can't show notifications. On iPhone or iPad, add NutriFlow to your Home Screen first.",
       "turnedOn": "Meal reminders are on",
       "blockedToast": "Notifications are blocked in your browser"

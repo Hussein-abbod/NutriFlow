@@ -12,7 +12,7 @@ export interface EditAllergiesSheetProps {
   onClose: () => void;
 }
 
-/** `_editAllergiesDialog`: the common allergies as filter chips, "None", and any others. */
+/** `_editAllergiesDialog`: the common allergies as filter chips, "Custom" for any other, "None". */
 export function EditAllergiesSheet({ open, allergies, onClose }: EditAllergiesSheetProps) {
   const { t } = useTranslation('profile');
   return (
@@ -32,10 +32,11 @@ function AllergiesForm({
 }) {
   const { t } = useTranslation(['profile', 'onboarding']);
   const updateAllergies = useUpdateAllergies();
-  const { form, isNone, isSelected, toggleAllergy, toggleNone } = useAllergiesForm({
-    ...allergiesFormValuesFrom(allergies),
-    none: allergies.length === 0,
-  });
+  const { form, isNone, isCustom, isSelected, toggleAllergy, toggleCustom, toggleNone } =
+    useAllergiesForm({
+      ...allergiesFormValuesFrom(allergies),
+      none: allergies.length === 0,
+    });
   const errors = form.formState.errors;
 
   const save = form.handleSubmit((list) =>
@@ -56,6 +57,7 @@ function AllergiesForm({
       saving={updateAllergies.isPending}
       savingLabel={t('allergies.saving')}
     >
+      <p className={styles.why}>{t('allergies.why')}</p>
       <fieldset className={styles.chips}>
         <legend className="visually-hidden">{t('allergies.common')}</legend>
         {COMMON_ALLERGIES.map(({ value, labelKey }) => (
@@ -63,13 +65,13 @@ function AllergiesForm({
             key={value}
             label={t(`onboarding:${labelKey}`)}
             checked={isSelected(value)}
-            disabled={isNone}
             onChange={() => toggleAllergy(value)}
           />
         ))}
+        <Chip label={t('allergies.custom')} checked={isCustom} onChange={toggleCustom} />
         <Chip label={t('allergies.none')} checked={isNone} onChange={toggleNone} />
       </fieldset>
-      {!isNone && (
+      {isCustom && (
         <TextField
           label={t('allergies.other')}
           helperText={t('allergies.otherHint')}
@@ -85,21 +87,14 @@ function AllergiesForm({
 interface ChipProps {
   label: string;
   checked: boolean;
-  disabled?: boolean;
   onChange: () => void;
 }
 
 /** Material FilterChip: a checkbox that shows a tick when selected. */
-function Chip({ label, checked, disabled, onChange }: ChipProps) {
+function Chip({ label, checked, onChange }: ChipProps) {
   return (
     <label className={styles.chip} data-checked={checked || undefined}>
-      <input
-        type="checkbox"
-        className="visually-hidden"
-        checked={checked}
-        disabled={disabled}
-        onChange={onChange}
-      />
+      <input type="checkbox" className="visually-hidden" checked={checked} onChange={onChange} />
       {checked && <Icon name="check" size={18} />}
       {label}
     </label>
