@@ -9,6 +9,7 @@ import { useOnboardingStore } from '@/features/onboarding/store/onboardingStore'
 import { tokenStore } from '@/lib/api';
 import { useLanguageStore } from '@/lib/i18n';
 import { useNotificationSettings } from '@/lib/notifications/notificationSettings';
+import { DEFAULT_REMINDER_TIMES } from '@/lib/notifications/reminderTimes';
 import { useThemeStore } from '@/lib/theme';
 import { server } from './server';
 
@@ -41,7 +42,11 @@ afterEach(() => {
   useOnboardingStore.setState({ userId: null, drafts: null, completed: false });
   useAdviceStore.setState({ lastSubmittedLog: null });
   useTextSearchSession.getState().clear();
-  useNotificationSettings.setState({ remindersEnabled: false, promptDismissed: false });
+  useNotificationSettings.setState({
+    remindersEnabled: false,
+    promptDismissed: false,
+    reminderTimes: DEFAULT_REMINDER_TIMES,
+  });
   useThemeStore.setState({ preference: 'system' });
   useLanguageStore.getState().setLanguage('en');
   window.localStorage.clear();

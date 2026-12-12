@@ -60,6 +60,7 @@
       "label": "Meal reminders",
       "description": "At {{times}} while NutriFlow is open, and when you reach your daily target.",
       "blocked": "Notifications are blocked. Allow them for this site in your browser settings.",
+      "timesLabel": "Remind me at",
       "unsupported": "This browser can't show notifications. On iPhone or iPad, add NutriFlow to your Home Screen first.",
       "turnedOn": "Meal reminders are on",
       "blockedToast": "Notifications are blocked in your browser"
