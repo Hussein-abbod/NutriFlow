@@ -1,17 +1,28 @@
+import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Spinner } from '@/components';
 import { LogoBadge } from '../components/LogoBadge';
 import { SPLASH_MIN_DURATION_MS, useSessionBootstrap } from '../hooks/useSessionBootstrap';
+import { hasSeenSplash, markSplashSeen } from '../model/splashSeen';
 import styles from './SplashPage.module.css';
 
 export interface SplashPageProps {
   minDurationMs?: number;
 }
 
-/** splash_screen.dart: animated logo + title while the session is restored. */
+/**
+ * splash_screen.dart: animated logo + title while the session is restored. Only on the first
+ * open of the tab; after a refresh the session is restored behind a plain screen, with no wait.
+ */
 export function SplashPage({ minDurationMs = SPLASH_MIN_DURATION_MS }: SplashPageProps) {
   const { t } = useTranslation(['auth', 'common']);
-  useSessionBootstrap(minDurationMs);
+  const [quiet] = useState(hasSeenSplash);
+  useSessionBootstrap(quiet ? 0 : minDurationMs);
+  useEffect(markSplashSeen, []);
+
+  if (quiet) {
+    return <main className={styles.restoring} aria-busy="true" aria-label={t('splash.loading')} />;
+  }
 
   return (
     <main className={styles.splash} aria-busy="true">
