@@ -1,69 +1,112 @@
-/* surface colour, 1px outlineVariant top border, top radius 16, padding 8 */
+/*
+ * A floating dock: the bar stays out of the page's way (only the dock takes clicks), with room
+ * below it for the phone's home indicator.
+ */
 .nav {
   position: sticky;
   bottom: 0;
   z-index: 10;
-  padding: var(--space-2) calc(var(--space-2) + var(--safe-right))
-    calc(var(--space-2) + var(--safe-bottom)) calc(var(--space-2) + var(--safe-left));
-  border-top: 1px solid var(--color-card-border);
-  border-radius: 16px 16px 0 0;
-  background: var(--color-surface);
+  padding: var(--space-2) calc(var(--space-4) + var(--safe-right))
+    calc(var(--space-3) + var(--safe-bottom)) calc(var(--space-4) + var(--safe-left));
+  pointer-events: none;
 }
 
-.list {
+.dock {
   display: flex;
+  gap: var(--space-1);
   max-width: var(--content-max-width);
   margin: 0 auto;
-  padding: 0;
+  padding: 6px;
+  border: 1px solid var(--color-card-border);
+  border-radius: var(--radius-full);
+  background: var(--color-nav);
+  box-shadow: var(--shadow-toast);
   list-style: none;
+  pointer-events: auto;
 }
 
+/* Every tab is at least a 48px circle; the open one takes the rest of the width. */
 .cell {
-  flex: 1;
-  min-width: 0;
+  display: flex;
+  flex: 0 1 48px;
+  min-width: 48px;
+  transition: flex-grow var(--duration-normal) var(--ease-smooth-decelerate);
 }
 
-/* AnimatedContainer(250ms, easeOutCubic): transparent → primaryContainer pill, radius 24 */
+.cell:has(.active) {
+  flex-grow: 1;
+}
+
 .item {
   display: flex;
-  flex-direction: column;
+  flex: 1;
   align-items: center;
-  gap: var(--space-1);
-  padding: 6px var(--space-2);
-  border-radius: 24px;
-  color: var(--color-text-secondary);
+  justify-content: center;
+  gap: var(--space-2);
+  min-width: 0;
+  height: 48px;
+  padding: 0 var(--space-3);
+  border-radius: var(--radius-full);
+  color: var(--color-nav-unselected);
   text-decoration: none;
   transition:
-    background-color 250ms var(--ease-smooth-decelerate),
-    color 200ms var(--ease-smooth-decelerate);
+    background-color var(--duration-normal) var(--ease-smooth-decelerate),
+    color var(--duration-fast) var(--ease-smooth-decelerate);
+}
+
+.item:hover:not(.active) {
+  background: color-mix(in srgb, var(--color-on-surface) 6%, transparent);
 }
 
 .item:focus-visible {
-  outline-offset: 0;
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
 }
 
 .active {
-  background: var(--color-primary-container);
-  color: var(--color-on-primary-container);
+  padding: 0 var(--space-4);
+  background: var(--color-primary);
+  color: var(--color-on-primary);
 }
 
-/* AnimatedScale 1.0 → 1.05 (200ms) */
 .icon {
-  transition: transform var(--duration-fast) var(--ease-smooth-decelerate);
-}
-
-.active .icon {
-  transform: scale(1.05);
+  flex-shrink: 0;
 }
 
 .label {
-  max-width: 100%;
+  min-width: 0;
   overflow: hidden;
-  font: 500 11px/1.36 var(--font-family);
+  font: 600 13px/1.3 var(--font-family);
   white-space: nowrap;
   text-overflow: ellipsis;
+  animation: label-in var(--duration-normal) var(--ease-smooth-decelerate) both;
 }
 
-.active .label {
-  font-weight: 600;
+@keyframes label-in {
+  from {
+    opacity: 0;
+    transform: translateX(-6px);
+  }
+}
+
+[dir='rtl'] .label {
+  animation-name: label-in-rtl;
+}
+
+@keyframes label-in-rtl {
+  from {
+    opacity: 0;
+    transform: translateX(6px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cell,
+  .item {
+    transition: none;
+  }
+
+  .label {
+    animation: none;
+  }
 }
