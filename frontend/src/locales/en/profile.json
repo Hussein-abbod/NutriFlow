@@ -60,6 +60,7 @@
     "themes": { "system": "System", "light": "Light", "dark": "Dark" },
     "reminders": {
       "label": "Meal reminders",
+      "times": "Reminder times",
       "timesLabel": "Remind me at",
       "description": "At {{times}} while NutriFlow is open, and when you reach your daily target.",
       "blocked": "Notifications are blocked. Allow them for this site in your browser settings.",
