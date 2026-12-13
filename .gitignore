@@ -35,3 +35,7 @@ out/
 
 # Report and paper drafts (kept local, not published)
 report/
+
+# Private notes (kept local, not published)
+/UPDATE.md
+/deploy/DEPLOYMENT.md
