@@ -4,6 +4,7 @@ import { http, HttpResponse } from 'msw';
 import type { ReactNode } from 'react';
 import { describe, expect, it } from 'vitest';
 import { dashboardKeys } from '@/features/dashboard';
+import { useLanguageStore } from '@/lib/i18n';
 import {
   buildDayLogs,
   buildFoodLog,
@@ -41,6 +42,22 @@ describe('food-log query hooks', () => {
     await waitFor(() => expect(result.current.data).toEqual(day));
   });
 
+  it('loads the day again in Arabic after a language switch (Arabic food names)', async () => {
+    const languages: (string | null)[] = [];
+    server.use(
+      http.get(`${TEST_API}/food-log/history`, ({ request }) => {
+        languages.push(request.headers.get('Accept-Language'));
+        return HttpResponse.json(buildDayLogs('2026-11-20'));
+      }),
+    );
+    const { wrapper } = setup();
+    const { result } = renderHook(() => useDayLogs('2026-11-20'), { wrapper });
+    await waitFor(() => expect(result.current.isSuccess).toBe(true));
+
+    act(() => useLanguageStore.getState().setLanguage('ar'));
+    await waitFor(() => expect(languages).toEqual(['en', 'ar']));
+  });
+
   /** A cached but unmounted day (the tab is hidden behind the confirm screen) + dashboard. */
   async function cachedDayAndDashboard() {
     const counter = { dayRequests: 0 };
@@ -54,7 +71,7 @@ describe('food-log query hooks', () => {
     );
     const { queryClient, wrapper } = setup();
     await queryClient.prefetchQuery({
-      queryKey: foodLogKeys.day('2026-11-24'),
+      queryKey: foodLogKeys.day('2026-11-24', 'en'),
       queryFn: () =>
         fetch(`${TEST_API}/food-log/history?log_date=2026-11-24`).then((r) => r.json()),
     });

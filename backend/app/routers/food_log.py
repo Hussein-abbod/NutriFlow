@@ -95,8 +95,9 @@ def submit_food_log(
 def get_today_logs(
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
+    language: Language = Depends(request_language),
 ):
-    return food_log_service.logs_for_day(db, current_user, date.today())
+    return food_log_service.logs_for_day(db, current_user, date.today(), language)
 
 
 @router.get("/history", response_model=TodayLogsOut, summary="Food logs for one day")
@@ -104,8 +105,9 @@ def get_history(
     log_date: date = Query(..., description="Day in YYYY-MM-DD format"),
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
+    language: Language = Depends(request_language),
 ):
-    return food_log_service.logs_for_day(db, current_user, log_date)
+    return food_log_service.logs_for_day(db, current_user, log_date, language)
 
 
 @router.get(
@@ -115,8 +117,9 @@ def get_recent_foods(
     limit: int = Query(RECENT_FOODS_DEFAULT, ge=1, le=RECENT_FOODS_MAX),
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
+    language: Language = Depends(request_language),
 ):
-    return food_log_service.recent_foods(db, current_user, limit)
+    return food_log_service.recent_foods(db, current_user, limit, language)
 
 
 @router.put("/item/{item_id}", response_model=FoodLogItemOut, summary="Change the amount of a food item")
