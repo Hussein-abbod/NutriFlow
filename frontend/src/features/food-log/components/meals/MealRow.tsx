@@ -1,7 +1,8 @@
 import { useId, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Icon } from '@/components';
+import { Collapse, Icon } from '@/components';
 import type { FoodLogDto, FoodLogItemDto } from '@/types/api';
+import { useScrollToTop } from '../../hooks/useScrollToTop';
 import { mealTotals } from '../../model/mealTotals';
 import type { MealConfig } from '../../model/meals';
 import { MealItemsTable } from './MealItemsTable';
@@ -21,7 +22,8 @@ export interface MealRowProps {
 
 /**
  * One meal on a single line (ring, name, kcal / target). A meal with food opens into a table
- * of its foods; an empty meal has a "+" to log it.
+ * of its foods: the meal glides to the top of the screen as the table slides open, so its foods
+ * and "Add food" button fit below it. An empty meal has a "+" to log it.
  */
 export function MealRow({
   meal,
@@ -36,6 +38,7 @@ export function MealRow({
   const { t } = useTranslation(['foodLog', 'common']);
   const nameId = useId();
   const panelId = useId();
+  const { ref: rowRef, scrollToTop } = useScrollToTop<HTMLElement>();
   const items = logs.flatMap((log) => log.items);
   const totals = mealTotals(logs);
   const hasItems = items.length > 0;
@@ -63,7 +66,7 @@ export function MealRow({
   );
 
   return (
-    <section className={styles.row} data-meal={meal.type} aria-labelledby={nameId}>
+    <section ref={rowRef} className={styles.row} data-meal={meal.type} aria-labelledby={nameId}>
       <div className={styles.headerRow}>
         {/* Named by the meal alone; the line's kcal and summary stay in the button text. */}
         <h2 className={styles.heading} aria-labelledby={nameId}>
@@ -73,7 +76,10 @@ export function MealRow({
               className={styles.toggle}
               aria-expanded={expanded}
               aria-controls={panelId}
-              onClick={onToggle}
+              onClick={() => {
+                if (!expanded) scrollToTop();
+                onToggle();
+              }}
             >
               {header}
               <Icon name="expandMore" size={20} className={styles.chevron} />
@@ -94,20 +100,22 @@ export function MealRow({
         )}
       </div>
 
-      {hasItems && expanded && (
-        <div id={panelId} className={styles.panel}>
-          <MealItemsTable
-            mealLabel={label}
-            items={items}
-            totals={totals}
-            onEdit={onEdit}
-            onRemove={onRemove}
-          />
-          <button type="button" className={styles.addFood} onClick={onAdd}>
-            <Icon name="addCircle" size={18} />
-            {t('meal.addFoodTo', { meal: lowerLabel })}
-          </button>
-        </div>
+      {hasItems && (
+        <Collapse open={expanded} id={panelId} onOpened={scrollToTop}>
+          <div className={styles.panel}>
+            <MealItemsTable
+              mealLabel={label}
+              items={items}
+              totals={totals}
+              onEdit={onEdit}
+              onRemove={onRemove}
+            />
+            <button type="button" className={styles.addFood} onClick={onAdd}>
+              <Icon name="addCircle" size={18} />
+              {t('meal.addFoodTo', { meal: lowerLabel })}
+            </button>
+          </div>
+        </Collapse>
       )}
     </section>
   );
