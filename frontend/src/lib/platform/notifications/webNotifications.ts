@@ -35,25 +35,55 @@ async function show({ title, body, tag }: AppNotification): Promise<void> {
   new Notification(title, { body, tag, icon: ICON });
 }
 
-let timers: ReturnType<typeof setTimeout>[] = [];
+/** How often the clock is checked while reminders are on (background tabs: about once a minute). */
+const CHECK_EVERY_MS = 30_000;
+/** A reminder found late (device asleep, tab frozen) still shows up to this late; older is skipped. */
+const LATE_LIMIT_MS = 60 * 60_000;
+
+interface ArmedReminder {
+  reminder: DailyReminder;
+  /** Wall-clock time (ms) it is due next. */
+  dueAt: number;
+}
+
+let armed: ArmedReminder[] = [];
+let ticker: ReturnType<typeof setInterval> | null = null;
+
+/**
+ * Shows the reminders whose time has come, once each, and moves them to their next day.
+ * Compares the real clock instead of trusting one long timer, which drifts or stops while the
+ * device sleeps and can fire a moment early (which used to show the same reminder twice).
+ */
+function showDueReminders() {
+  const now = Date.now();
+  for (const entry of armed) {
+    if (now < entry.dueAt) continue;
+    if (now - entry.dueAt <= LATE_LIMIT_MS) void show(entry.reminder);
+    entry.dueAt = nextOccurrence(new Date(now), entry.reminder.hour, entry.reminder.minute).getTime();
+  }
+}
+
+function onVisibilityChange() {
+  if (document.visibilityState === 'visible') showDueReminders();
+}
 
 function cancelDailyReminders() {
-  timers.forEach(clearTimeout);
-  timers = [];
+  if (ticker !== null) clearInterval(ticker);
+  ticker = null;
+  armed = [];
+  document.removeEventListener('visibilitychange', onVisibilityChange);
 }
 
 function scheduleDailyReminders(reminders: readonly DailyReminder[]) {
   cancelDailyReminders();
-  const arm = (reminder: DailyReminder) => {
-    const delay = nextOccurrence(new Date(), reminder.hour, reminder.minute).getTime() - Date.now();
-    const timer = setTimeout(() => {
-      timers = timers.filter((other) => other !== timer);
-      void show(reminder);
-      arm(reminder);
-    }, delay);
-    timers.push(timer);
-  };
-  reminders.forEach(arm);
+  const now = new Date();
+  armed = reminders.map((reminder) => ({
+    reminder,
+    dueAt: nextOccurrence(now, reminder.hour, reminder.minute).getTime(),
+  }));
+  if (armed.length === 0) return;
+  ticker = setInterval(showDueReminders, CHECK_EVERY_MS);
+  document.addEventListener('visibilitychange', onVisibilityChange);
 }
 
 export const webNotifications: NotificationAdapter = {

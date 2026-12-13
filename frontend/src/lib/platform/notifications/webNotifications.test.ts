@@ -79,6 +79,45 @@ describe('webNotifications', () => {
     expect(shown).toHaveLength(2);
   });
 
+  it('shows a reminder once even when the timer fires a moment early', async () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date(2026, 10, 24, 19, 59, 59, 990));
+    webNotifications.scheduleDailyReminders([
+      { title: 'Dinner', body: 'Log dinner', tag: 'd', hour: 20, minute: 0 },
+    ]);
+    await vi.advanceTimersByTimeAsync(2 * 60_000);
+    expect(shown).toHaveLength(1);
+  });
+
+  it('shows a reminder missed while the device slept when the app comes back', async () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date(2026, 10, 24, 19, 0));
+    webNotifications.scheduleDailyReminders([
+      { title: 'Dinner', body: 'Log dinner', tag: 'd', hour: 20, minute: 0 },
+    ]);
+    // Asleep: the clock jumps past 20:00 without any timer running.
+    vi.setSystemTime(new Date(2026, 10, 24, 20, 25));
+    document.dispatchEvent(new Event('visibilitychange'));
+    expect(shown.map((notification) => notification.title)).toEqual(['Dinner']);
+
+    await vi.advanceTimersByTimeAsync(10 * 60_000);
+    expect(shown).toHaveLength(1);
+  });
+
+  it('skips a reminder that is hours late and still fires the next day', async () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date(2026, 10, 24, 7, 0));
+    webNotifications.scheduleDailyReminders([
+      { title: 'Morning', body: 'Log breakfast', tag: 'm', hour: 8, minute: 0 },
+    ]);
+    vi.setSystemTime(new Date(2026, 10, 24, 13, 0));
+    document.dispatchEvent(new Event('visibilitychange'));
+    expect(shown).toEqual([]);
+
+    await vi.advanceTimersByTimeAsync(19 * 60 * 60_000 + 60_000);
+    expect(shown.map((notification) => notification.title)).toEqual(['Morning']);
+  });
+
   it('uses the service worker when one is registered', async () => {
     const showNotification = vi.fn(async () => undefined);
     vi.stubGlobal('navigator', {
