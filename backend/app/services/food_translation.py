@@ -19,6 +19,7 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.models.food import Food
+from app.models.food_log import FoodLogItem
 from app.models.translation import SOURCE_TEXT_MAX, TRANSLATED_TEXT_MAX, Translation
 from app.services import food_terms, machine_translator
 from app.services.machine_translator import Direction
@@ -137,16 +138,27 @@ def arabic_names(db: Session, names: Iterable[str]) -> dict[str, str]:
     return result
 
 
-def fill_arabic_names(db: Session, foods: Iterable[Food]) -> None:
-    """Give catalog foods their Arabic name, translating it the first time it is needed."""
-    missing = [food for food in foods if not food.name_ar]
+def _fill(db: Session, records: Iterable[object], name_field: str, arabic_field: str) -> None:
+    """Give records without an Arabic name one, saving it so it is translated only once."""
+    missing = [record for record in records if not getattr(record, arabic_field)]
     if not missing:
         return
-    translated = arabic_names(db, (food.name for food in missing))
+    translated = arabic_names(db, (getattr(record, name_field) for record in missing))
     changed = False
-    for food in missing:
-        if food.name in translated:
-            food.name_ar = translated[food.name]
+    for record in missing:
+        arabic = translated.get(getattr(record, name_field))
+        if arabic:
+            setattr(record, arabic_field, arabic)
             changed = True
     if changed:
         db.commit()
+
+
+def fill_arabic_names(db: Session, foods: Iterable[Food]) -> None:
+    """Give catalog foods their Arabic name, translating it the first time it is needed."""
+    _fill(db, foods, "name", "name_ar")
+
+
+def fill_logged_arabic_names(db: Session, items: Iterable[FoodLogItem]) -> None:
+    """Give logged foods saved without an Arabic name (older logs, typed foods) one."""
+    _fill(db, items, "food_name", "food_name_ar")

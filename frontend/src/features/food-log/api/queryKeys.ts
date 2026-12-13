@@ -1,8 +1,12 @@
+import type { Language } from '@/lib/i18n';
+
+/** Logged foods carry the Arabic names only in Arabic, so a language switch loads them again. */
 export const foodLogKeys = {
   all: ['food-log'] as const,
-  day: (isoDay: string) => [...foodLogKeys.all, 'day', isoDay] as const,
+  day: (isoDay: string, language: Language) =>
+    [...foodLogKeys.all, 'day', isoDay, language] as const,
   /** Under `all`, so logging, editing or deleting a food refreshes the Recent tab too. */
-  recent: () => [...foodLogKeys.all, 'recent'] as const,
+  recent: (language: Language) => [...foodLogKeys.all, 'recent', language] as const,
 };
 
 export const customFoodKeys = {

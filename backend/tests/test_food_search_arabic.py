@@ -6,6 +6,7 @@ import json
 import pytest
 
 from app.models.food import Food
+from app.models.food_log import FoodLogItem
 from app.services import advice_agent, food_report_parser
 from tests.test_coach_food_log import ScriptedLLM
 
@@ -190,3 +191,36 @@ def test_barcode_foods_get_arabic_names_only_in_arabic(
     assert response.status_code == 200, response.text
     # The fake barcode food is "Barcode 012345678905": no glossary entry, no model.
     assert response.json()["food_name_ar"] is None
+
+
+def test_foods_logged_without_an_arabic_name_get_one_in_arabic(
+    client, auth_headers, db_session, no_translator
+):
+    body = {"meal_type": "dinner", "items": [logged_item()]}
+    assert client.post("/food-log/submit", json=body, headers=auth_headers).status_code == 200
+
+    today = client.get("/food-log/today", headers={**auth_headers, **ARABIC}).json()
+    assert today["dinner"][0]["items"][0]["food_name_ar"] == CHICKEN_AR
+    day = today["date"]
+    history = client.get(
+        "/food-log/history", params={"log_date": day}, headers={**auth_headers, **ARABIC}
+    ).json()
+    assert history["dinner"][0]["items"][0]["food_name_ar"] == CHICKEN_AR
+    saved = db_session.query(FoodLogItem).one()
+    db_session.refresh(saved)
+    assert saved.food_name_ar == CHICKEN_AR
+
+
+def test_recent_foods_without_an_arabic_name_get_one_in_arabic(client, auth_headers, no_translator):
+    body = {"meal_type": "lunch", "items": [logged_item()]}
+    client.post("/food-log/submit", json=body, headers=auth_headers)
+    recent = client.get("/food-log/recent", headers={**auth_headers, **ARABIC}).json()
+    assert recent[0]["food_name_ar"] == CHICKEN_AR
+
+
+def test_logged_foods_are_not_translated_in_english(client, auth_headers, fake_translator):
+    body = {"meal_type": "lunch", "items": [logged_item()]}
+    client.post("/food-log/submit", json=body, headers=auth_headers)
+    today = client.get("/food-log/today", headers=auth_headers).json()
+    assert today["lunch"][0]["items"][0]["food_name_ar"] is None
+    assert fake_translator == []

@@ -19,7 +19,7 @@ from app.schemas.food_log import (
     FoodSubmitRequest,
     TodayLogsOut,
 )
-from app.services import advice_agent
+from app.services import advice_agent, food_translation
 from app.utils.language import Language
 
 # Fallbacks for users without calculated targets (same values the Flutter app assumed).
@@ -101,9 +101,16 @@ def submit_log(db: Session, user: User, data: FoodSubmitRequest, language: Langu
     return log
 
 
-def logs_for_day(db: Session, user: User, day: date) -> TodayLogsOut:
+def _with_arabic_names(db: Session, items: list[FoodLogItem], language: Language) -> None:
+    if language == "ar":
+        food_translation.fill_logged_arabic_names(db, items)
+
+
+def logs_for_day(db: Session, user: User, day: date, language: Language = "en") -> TodayLogsOut:
     result = TodayLogsOut(date=day)
-    for log in _day_logs(db, user, day):
+    logs = _day_logs(db, user, day)
+    _with_arabic_names(db, [item for log in logs for item in log.items], language)
+    for log in logs:
         meal = _enum_value(log.meal_type)
         if meal in MEALS:
             getattr(result, meal).append(FoodLogOut.model_validate(log))
@@ -119,7 +126,9 @@ def logs_for_day(db: Session, user: User, day: date) -> TodayLogsOut:
     return result
 
 
-def recent_foods(db: Session, user: User, limit: int) -> list[FoodLogItem]:
+def recent_foods(
+    db: Session, user: User, limit: int, language: Language = "en"
+) -> list[FoodLogItem]:
     """
     The user's distinct foods, most recently logged first. Each food (same name and brand,
     ignoring case) appears once, with the amount it was last logged in.
@@ -142,6 +151,7 @@ def recent_foods(db: Session, user: User, limit: int) -> list[FoodLogItem]:
         recent.append(item)
         if len(recent) == limit:
             break
+    _with_arabic_names(db, recent, language)
     return recent
 
 

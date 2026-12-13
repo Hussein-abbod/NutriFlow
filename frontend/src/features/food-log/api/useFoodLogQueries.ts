@@ -1,5 +1,6 @@
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { dashboardKeys } from '@/features/dashboard';
+import { useLanguageStore } from '@/lib/i18n';
 import type { FoodItemUpdateDto, FoodSubmitRequestDto, MealType } from '@/types/api';
 import { fromFoodResult, type FoodItem } from '../model/foodItem';
 import { fromLoggedItem } from '../model/loggedItem';
@@ -9,16 +10,18 @@ import { foodLogKeys, foodSearchKeys } from './queryKeys';
 
 /** One day's logs grouped by meal (FoodLogProvider.loadDate). */
 export function useDayLogs(isoDay: string) {
+  const language = useLanguageStore((state) => state.language);
   return useQuery({
-    queryKey: foodLogKeys.day(isoDay),
+    queryKey: foodLogKeys.day(isoDay, language),
     queryFn: ({ signal }) => foodLogApi.day(isoDay, signal),
   });
 }
 
 /** GET /food-log/recent: the user's recent foods, ready to pick again. */
 export function useRecentFoods() {
+  const language = useLanguageStore((state) => state.language);
   return useQuery({
-    queryKey: foodLogKeys.recent(),
+    queryKey: foodLogKeys.recent(language),
     queryFn: ({ signal }) => foodLogApi.recent(FOOD_LIMITS.recentFoods, signal),
     select: (items) => items.map(fromLoggedItem),
   });
