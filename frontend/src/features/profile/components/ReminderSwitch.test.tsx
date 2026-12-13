@@ -34,9 +34,27 @@ describe('ReminderSwitch', () => {
     useNotificationSettings.setState({ remindersEnabled: true });
     const userEvents = userEvent.setup();
     render(<ReminderSwitch />);
+    await userEvents.click(screen.getByRole('button', { name: 'Reminder times' }));
     expect(screen.getByLabelText('Dinner')).toHaveValue('20:00');
 
     await userEvents.click(screen.getByRole('switch', { name: 'Meal reminders' }));
     expect(screen.queryByLabelText('Dinner')).not.toBeInTheDocument();
+  });
+
+  it('folds the times away behind an arrow and opens them again', async () => {
+    useNotificationSettings.setState({ remindersEnabled: true });
+    const userEvents = userEvent.setup();
+    render(<ReminderSwitch />);
+    const arrow = screen.getByRole('button', { name: 'Reminder times' });
+    expect(arrow).toHaveAttribute('aria-expanded', 'false');
+    expect(screen.queryByLabelText('Breakfast')).not.toBeInTheDocument();
+
+    await userEvents.click(arrow);
+    expect(arrow).toHaveAttribute('aria-expanded', 'true');
+    expect(screen.getByLabelText('Breakfast')).toHaveValue('08:00');
+
+    await userEvents.click(arrow);
+    expect(arrow).toHaveAttribute('aria-expanded', 'false');
+    expect(screen.queryByLabelText('Breakfast')).not.toBeInTheDocument();
   });
 });
