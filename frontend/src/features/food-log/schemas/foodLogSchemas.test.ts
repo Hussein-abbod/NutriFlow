@@ -122,4 +122,10 @@ describe('route data', () => {
     ).toBe(false);
     expect(confirmStateSchema.safeParse(null).success).toBe(false);
   });
+
+  it('keeps the Arabic name of the foods handed to the confirm screen', () => {
+    const item = fromFoodResult(buildFoodResult({ food_name_ar: 'دجاج، صدر، مشوي' }));
+    const state = confirmStateSchema.parse({ items: [item], method: 'text', returnSteps: 2 });
+    expect(state.items[0]?.foodNameAr).toBe('دجاج، صدر، مشوي');
+  });
 });
