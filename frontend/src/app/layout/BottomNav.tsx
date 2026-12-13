@@ -6,13 +6,16 @@ import { cn } from '@/lib/utils/cn';
 import { APP_TABS } from '../router/tabs';
 import styles from './BottomNav.module.css';
 
-/** The custom bottom navigation of home_screen.dart (pill highlight, filled icon when active). */
+/**
+ * The bottom navigation: a dock floating above the page. Other tabs show only their icon (their
+ * name stays readable to screen readers); the open tab grows into a green pill with its name.
+ */
 export function BottomNav() {
   const { t } = useTranslation();
   const navRef = useHeightVariable<HTMLElement>('--bottom-nav-height');
   return (
     <nav ref={navRef} className={styles.nav} aria-label={t('a11y.mainNav')}>
-      <ul className={styles.list}>
+      <ul className={styles.dock}>
         {APP_TABS.map((tab) => (
           <li key={tab.path} className={styles.cell}>
             <NavLink
@@ -26,7 +29,9 @@ export function BottomNav() {
                     size={24}
                     className={styles.icon}
                   />
-                  <span className={styles.label}>{t(tab.labelKey)}</span>
+                  <span className={isActive ? styles.label : 'visually-hidden'}>
+                    {t(tab.labelKey)}
+                  </span>
                 </>
               )}
             </NavLink>
