@@ -1,0 +1,25 @@
+/* Height 0 → content height through a grid row (0fr → 1fr), with a soft fade. */
+.frame {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition:
+    grid-template-rows var(--duration-normal) var(--ease-smooth-decelerate),
+    opacity var(--duration-normal) var(--ease-smooth-decelerate);
+}
+
+.expanded {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+
+.content {
+  min-height: 0;
+  overflow: hidden;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .frame {
+    transition: none;
+  }
+}

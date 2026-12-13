@@ -96,6 +96,19 @@ describe('MealList', () => {
     expect(within(meal('Breakfast')).queryByRole('table')).not.toBeInTheDocument();
   });
 
+  it('brings an opened meal to the top of the screen, and not a closed one', async () => {
+    const scrollTo = vi.spyOn(window, 'scrollTo');
+    const { user } = renderList();
+    const toggle = within(meal('Breakfast')).getByRole('button', { name: /Breakfast/ });
+
+    await user.click(toggle);
+    expect(scrollTo).toHaveBeenCalledWith(expect.objectContaining({ top: 0 }));
+
+    scrollTo.mockClear();
+    await user.click(toggle);
+    expect(scrollTo).not.toHaveBeenCalled();
+  });
+
   it('adds to and removes from a meal', async () => {
     const { user, onAdd, onRemove } = renderList();
     await user.click(screen.getByRole('button', { name: 'Log your lunch' }));
