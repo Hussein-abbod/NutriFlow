@@ -89,6 +89,7 @@ const foodItemSchema = z.object({
   key: z.string().min(1),
   fdcId: z.number().int().nullable(),
   foodName: z.string().min(1).max(255),
+  foodNameAr: z.string().min(1).max(512).optional(),
   brandName: z.string().max(255).nullable(),
   quantity: z.number().min(FOOD_LIMITS.quantityMin).max(FOOD_LIMITS.quantityMax),
   unit: z.string().min(1).max(50),
