@@ -108,7 +108,7 @@ def test_the_food_itself_comes_before_products_made_from_it(db_session, query, e
     ("query", "expected"),
     [
         ("yellow rice, cooked", "Rice, white, long-grain, cooked"),
-        ("yellow rice", "Yellow rice with seasoning, dry packet mix, unprepared"),
+        ("yellow rice", "Rice, white, long-grain, cooked"),  # eaten cooked; the dry mix comes below
         ("sausage slices, pan-fried", "Pork sausage, link/patty, cooked, pan-fried"),
         ("chicken sausage, sliced, pan-browned", "Sausage, chicken, beef, pork, skinless, smoked"),
         ("wheat noodles, cooked", "Noodles, egg, enriched, cooked"),
