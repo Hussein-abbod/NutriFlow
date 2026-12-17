@@ -38,9 +38,14 @@ def has_arabic(text: str) -> bool:
     return bool(_ARABIC_LETTER.search(text))
 
 
+def fold_letters(text: str) -> str:
+    """Fold spelling variants of the letters; Latin punctuation and spacing stay as they are."""
+    return _DIACRITICS.sub("", text.replace(_TATWEEL, "")).translate(_FOLD)
+
+
 def normalize(text: str) -> str:
     """Lower-case, fold spelling variants and keep only words, separated by single spaces."""
-    folded = _DIACRITICS.sub("", text.replace(_TATWEEL, "")).translate(_FOLD)
+    folded = fold_letters(text)
     folded = folded.translate(_ARABIC_DIGITS).lower()
     return " ".join(_NOT_WORD.sub(" ", folded).split())
 

@@ -4,11 +4,16 @@ Uses LangChain + Groq (GROQ_MODEL) to generate
 short, personalised feedback about a logged meal, in the user's language.
 """
 
+import logging
+
 from langchain_core.messages import HumanMessage, SystemMessage
 
-from app.services.llm_config import get_groq_llm
+from app.services import allergy_guard, food_recognition
+from app.services.llm_config import get_gemini_llm, get_groq_llm
 from app.utils.language import LANGUAGE_INSTRUCTIONS, Language
 from app.utils.translations import meal_name
+
+logger = logging.getLogger(__name__)
 
 
 def _fallback_advice(meal_type: str, calories: float, remaining_calories: float, language: Language) -> str:
@@ -40,7 +45,7 @@ def generate_meal_advice(
 ) -> str:
     """
     Short post-meal advice in `language`.
-    Falls back to a static message if the LLM is unavailable.
+    Falls back to a static message if the LLM is unavailable or suggests an allergen.
     """
     llm = get_groq_llm()
     if llm is None:
@@ -72,120 +77,47 @@ def generate_meal_advice(
             SystemMessage(content=system_prompt),
             HumanMessage(content=user_prompt),
         ])
-        return response.content.strip()
-    except Exception:
+        advice = response.text().strip()
+    except Exception as exc:  # provider/network errors vary by LangChain integration
+        logger.warning("Meal advice failed: %s: %s", type(exc).__name__, exc)
         return _fallback_advice(meal_type, calories, remaining_calories, language)
+    if not advice:
+        return _fallback_advice(meal_type, calories, remaining_calories, language)
+    if allergy_guard.suggested_allergens(advice, allergies):
+        # No food names in the log: the user's allergies are private.
+        logger.warning("Meal advice named a food the user is allergic to; it was replaced.")
+        return _fallback_advice(meal_type, calories, remaining_calories, language)
+    return advice
 
 
 async def identify_foods_from_image(image_base64: str, mime_type: str = "image/jpeg") -> list[dict]:
     """
     Use Gemini to identify food items from a base64 image (already validated by the caller).
-    Returns a list of dicts: [{food_name, estimated_quantity, unit}]
+    Returns a list of dicts: [{food_name, estimated_quantity, unit}], empty when the AI fails.
     """
-    from app.services.llm_config import get_gemini_llm
-    from langchain_core.messages import HumanMessage
-    import json
-    import re
-
     llm = get_gemini_llm()
     if llm is None:
         return []
-
-    prompt = (
-        "You are a food identification expert. Carefully analyze this meal image.\n"
-        "Identify every distinct food item visible. For each item:\n"
-        "1. Give a specific, USDA-style food name that includes the cooking method "
-        "(e.g. 'chicken breast, cooked, roasted' — NOT just 'chicken').\n"
-        "2. Estimate solid food weight in GRAMS (unit 'g') and drinks/beverages in MILLILITERS (unit 'ml'). "
-        "Never use oz, cups, or pieces for photo estimates — use 'g' for solids and 'ml' for liquids.\n"
-        "3. Use these visual references for estimates:\n"
-        "   - 1 chicken breast \u2248 150g, 1 egg \u2248 50g, 1 apple \u2248 180g\n"
-        "   - 1 banana \u2248 120g, 1 cup of rice (cooked) \u2248 160g\n"
-        "   - 1 glass/cup of milk or juice \u2248 240ml, 1 slice of bread \u2248 28g\n"
-        "   - 1 medium potato \u2248 150g, 1 oz of meat \u2248 28g\n\n"
-        "Return ONLY a valid JSON array with no other text:\n"
-        '[{"food_name": "chicken breast, cooked, roasted", "estimated_quantity": 150, "unit": "g"}]\n'
-        "Do not include any explanation or text outside the JSON array."
-    )
-
     try:
-        message = HumanMessage(content=[
-            {"type": "text", "text": prompt},
-            {"type": "image_url", "image_url": {"url": f"data:{mime_type};base64,{image_base64}"}},
-        ])
-        response = await llm.ainvoke([message])
-        text = response.content.strip()
-
-        # Extract JSON from response
-        match = re.search(r'\[.*\]', text, re.DOTALL)
-        if match:
-            return json.loads(match.group())
-        return []
-    except Exception:
+        response = await llm.ainvoke(food_recognition.photo_messages(image_base64, mime_type))
+        return food_recognition.read_photo_answer(response.text())
+    except Exception as exc:  # provider/network errors vary by LangChain integration
+        logger.warning("Photo recognition failed: %s: %s", type(exc).__name__, exc)
         return []
 
 
 async def parse_food_text(text: str) -> list[dict]:
     """
-    Use Groq to parse a free-text meal description into structured food items.
-    Returns: [{food_name, quantity, unit}]  — unit is ALWAYS 'g'.
+    Use Groq to parse a free-text meal description into [{food_name, quantity, unit}].
+    When the AI fails, the whole text comes back as one 100 g food to search for.
     """
-    import json
-    import re
-
+    as_one_food = [{"food_name": text, "quantity": 100.0, "unit": "g"}]
     llm = get_groq_llm()
     if llm is None:
-        return [{"food_name": text, "quantity": 100.0, "unit": "g"}]
-
-    from langchain_core.messages import SystemMessage, HumanMessage
-
-    system = (
-        "You are a nutrition expert that converts meal descriptions into structured data "
-        "for USDA FoodData Central lookup.\n\n"
-        "Rules:\n"
-        "1. Keep the NATURAL unit the user described. Use these units only:\n"
-        "   'g', 'oz', 'lb', 'ml', 'l', 'cup', 'tbsp', 'tsp', 'slice', 'egg', 'piece', 'bowl'\n"
-        "2. Use specific, USDA-style food names that include the cooking method:\n"
-        "   Good: 'egg, whole, raw' | Bad: 'egg'\n"
-        "   Good: 'milk, whole, 3.25% milkfat' | Bad: 'milk'\n"
-        "   Good: 'bread, white, commercially prepared, toasted' | Bad: 'toast'\n"
-        "   Good: 'chicken breast, cooked, roasted' | Bad: 'chicken'\n"
-        "3. Extract the quantity exactly as the user said it:\n"
-        "   '5 eggs' → quantity: 5, unit: 'egg'\n"
-        "   'a cup of milk' → quantity: 1, unit: 'cup'\n"
-        "   '5 toast' → quantity: 5, unit: 'slice'\n"
-        "   '200g rice' → quantity: 200, unit: 'g'\n"
-        "   '2 tbsp olive oil' → quantity: 2, unit: 'tbsp'\n"
-        "4. food_name is ALWAYS in English, also when the description is in Arabic.\n"
-        "5. Return ONLY a valid JSON array — no explanation, no markdown.\n\n"
-        "Example input: 'I had 2 eggs and a cup of milk with 2 slices of toast'\n"
-        'Example output: [{"food_name": "egg, whole, raw", "quantity": 2, "unit": "egg"}, '
-        '{"food_name": "milk, whole, 3.25% milkfat", "quantity": 1, "unit": "cup"}, '
-        '{"food_name": "bread, white, commercially prepared, toasted", "quantity": 2, "unit": "slice"}]'
-    )
-
+        return as_one_food
     try:
-        response = await llm.ainvoke([
-            SystemMessage(content=system),
-            HumanMessage(content=f"Parse this meal description into USDA food items: {text}"),
-        ])
-        raw = response.content.strip()
-        match = re.search(r'\[.*\]', raw, re.DOTALL)
-        if match:
-            items = json.loads(match.group())
-            # Normalise: ensure unit is always 'g' and quantity is a positive float
-            cleaned = []
-            for item in items:
-                food_name = str(item.get("food_name", "")).strip()
-                quantity = float(item.get("quantity", 100))
-                unit = str(item.get("unit", "g")).lower().strip()
-                if not food_name:
-                    continue
-                # Reject zero/negative quantities
-                if quantity <= 0:
-                    quantity = 100.0
-                cleaned.append({"food_name": food_name, "quantity": quantity, "unit": unit})
-            return cleaned if cleaned else [{"food_name": text, "quantity": 100.0, "unit": "g"}]
-        return [{"food_name": text, "quantity": 100.0, "unit": "g"}]
-    except Exception:
-        return [{"food_name": text, "quantity": 100.0, "unit": "g"}]
+        response = await llm.ainvoke(food_recognition.text_messages(text))
+        return food_recognition.read_text_answer(response.text())
+    except Exception as exc:  # provider/network errors vary by LangChain integration
+        logger.warning("Meal text parsing failed: %s: %s", type(exc).__name__, exc)
+        return as_one_food

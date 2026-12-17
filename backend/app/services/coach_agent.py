@@ -17,7 +17,7 @@ from app.models.coach_message import CoachMessage, MessageRole
 from app.models.food_log import FoodLog
 from app.models.goal import Goal
 from app.models.user import User
-from app.services import food_catalog_service
+from app.services import allergy_guard, food_catalog_service
 from app.services.llm_config import get_groq_llm
 from app.utils.language import LANGUAGE_INSTRUCTIONS, Language
 
@@ -48,7 +48,7 @@ def _sum(logs: Sequence[FoodLog], field: str) -> float:
     return sum(getattr(log, field) or 0 for log in logs)
 
 
-def _allergy_list(stored: object) -> list[str]:
+def allergy_list(stored: object) -> list[str]:
     """Allergies as a list; early Flutter rows stored the JSON list as a string."""
     if isinstance(stored, str):
         try:
@@ -73,7 +73,6 @@ _HINT_STOP = frozenset(
 def _catalog_context(db: Session, query_hint: str | None, allergies: list[str]) -> str:
     if not query_hint:
         return ""
-    allergy_low = [a.lower() for a in allergies if a]
     words = [
         w.strip(".,!?;:\"'()").lower()
         for w in query_hint.split()
@@ -89,7 +88,7 @@ def _catalog_context(db: Session, query_hint: str | None, allergies: list[str]) 
         for food in food_catalog_service.search_local_foods(db, kw, limit=2):
             if food.id in seen_ids or not food.is_verified:
                 continue
-            if any(al in food.search_text for al in allergy_low):
+            if allergy_guard.food_has_allergen(f"{food.name} {food.search_text or ''}", allergies):
                 continue
             seen_ids.add(food.id)
             basis = "100ml" if food.is_liquid else "100g"
@@ -138,7 +137,7 @@ def build_user_context(
         else "No log data for the past 7 days."
     )
 
-    allergy_items = _allergy_list(user.food_allergies)
+    allergy_items = allergy_list(user.food_allergies)
     allergies = ", ".join(allergy_items) or "None"
     catalog_text = _catalog_context(db, query_hint, allergy_items)
     return (
@@ -176,7 +175,7 @@ async def generate_reply(
         # The provider's message says why (e.g. model_not_found) and never holds the API key.
         logger.warning("Coach LLM call failed: %s: %s", type(exc).__name__, exc)
         raise CoachUnavailableError("The language model call failed.") from exc
-    reply = str(response.content).strip()
+    reply = response.text().strip()
     if not reply:
         raise CoachUnavailableError("The language model returned an empty reply.")
     return reply

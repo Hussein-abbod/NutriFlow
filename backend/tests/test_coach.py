@@ -226,3 +226,52 @@ def test_allergies_are_read_from_lists_and_legacy_json_strings(stored, expected)
         id=1, age=30, gender="female", height_cm=165, weight_kg=70, food_allergies=stored, daily_calories_target=None
     )
     assert f"Allergies: {expected}\n" in coach_agent.build_user_context(NoRows(), user)
+
+
+# ---------- Allergies ----------
+
+
+def set_allergies(client, headers, *allergies):
+    assert client.put("/users/allergies", json={"allergies": list(allergies)}, headers=headers).status_code == 200
+
+
+def test_an_answer_with_an_allergen_is_asked_for_again(client, auth_headers, llm):
+    set_allergies(client, auth_headers, "Milk/Dairy")
+    llm.replies = ["Try yogurt with fruit.", "Try grilled chicken."]
+
+    assert ask(client, auth_headers).json()["content"] == "Try grilled chicken."
+    assert "your first answer suggested yogurt" in llm.prompts[1][0].content
+    assert [m["content"] for m in history(client, auth_headers).json()][1:] == ["Try grilled chicken."]
+
+
+@pytest.mark.parametrize(
+    "question, unsafe, expected",
+    [
+        ("What should I eat?", "Try yogurt with fruit.", "safe for your allergies"),
+        ("ماذا آكل الآن؟", "جرّب الزبادي مع الفواكه.", "إجابة آمنة"),
+    ],
+)
+def test_an_answer_that_stays_unsafe_is_replaced(client, auth_headers, llm, question, unsafe, expected):
+    set_allergies(client, auth_headers, "Milk/Dairy")
+    llm.replies = [unsafe, unsafe]
+
+    assert expected in ask(client, auth_headers, question).json()["content"]
+    assert len(llm.prompts) == 2
+
+
+def test_warnings_and_users_without_the_allergy_are_left_alone(client, auth_headers, llm):
+    llm.replies = ["Try yogurt with fruit.", "Avoid cheese, it contains milk."]
+    assert ask(client, auth_headers).json()["content"] == "Try yogurt with fruit."
+    set_allergies(client, auth_headers, "Milk/Dairy")
+    assert ask(client, auth_headers).json()["content"] == "Avoid cheese, it contains milk."
+    assert len(llm.prompts) == 2
+
+
+def test_the_catalog_reference_leaves_out_the_users_allergens(client, auth_headers, llm):
+    ask(client, auth_headers, "Is milk or rice better?")
+    set_allergies(client, auth_headers, "Milk/Dairy")
+    ask(client, auth_headers, "Is milk or rice better?")
+
+    assert "- Milk, whole" in llm.prompts[0][0].content
+    assert "- Milk, whole" not in llm.prompts[1][0].content
+    assert "- Rice, white" in llm.prompts[1][0].content

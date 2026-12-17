@@ -11,7 +11,7 @@ from app.models.coach_message import CoachMessage, MessageRole
 from app.models.food_log import FoodLog
 from app.models.user import User
 from app.schemas.coach import CoachMessageRequest
-from app.services import coach_agent, coach_food_service
+from app.services import allergy_guard, coach_agent, coach_food_service, coach_replies
 from app.utils.language import Language, message_language
 
 # Earlier messages the model sees (10 exchanges), like the old window memory.
@@ -71,6 +71,28 @@ def _store(
     return reply
 
 
+async def _safe_reply(
+    user: User, context: str, history: list[CoachMessage], prompt: str, language: Language
+) -> str:
+    """
+    The model's answer, checked against the user's allergies: an answer that suggests an
+    allergen is asked for once more, then replaced by a fixed reply.
+    """
+    allergies = coach_agent.allergy_list(user.food_allergies)
+    reply = await coach_agent.generate_reply(context, history, prompt, language)
+    unsafe = allergy_guard.suggested_allergens(reply, allergies)
+    if not unsafe:
+        return reply
+    correction = (
+        f"\nIMPORTANT: your first answer suggested {', '.join(unsafe)}, but the user is allergic to "
+        f"{', '.join(allergies)}. Answer again without any food that contains these allergens."
+    )
+    reply = await coach_agent.generate_reply(context + correction, history, prompt, language)
+    if allergy_guard.suggested_allergens(reply, allergies):
+        return coach_replies.allergy_reply(language)
+    return reply
+
+
 async def send_message(
     db: Session, user: User, data: CoachMessageRequest, app_language: Language = "en"
 ) -> CoachMessage:
@@ -96,7 +118,7 @@ async def send_message(
     context, history, prompt, opening = await run_in_threadpool(_prepare, db, user, data)
     try:
         language = message_language(data.message, app_language) if data.message else app_language
-        reply_text = await coach_agent.generate_reply(context, history, prompt, language)
+        reply_text = await _safe_reply(user, context, history, prompt, language)
     except coach_agent.CoachUnavailableError as exc:
         raise HTTPException(status_code=status.HTTP_503_SERVICE_UNAVAILABLE, detail=COACH_UNAVAILABLE) from exc
     return await run_in_threadpool(_store, db, user, opening, reply_text)

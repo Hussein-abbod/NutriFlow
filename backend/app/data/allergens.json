@@ -1,0 +1,78 @@
+{
+  "_about": "Words that show a text talks about a food with an allergen, for `allergy_guard`. `names`: how the user may write the allergy. `words`: foods that contain it (singular; plurals, Arabic spelling variants and 'ال' are handled in code). `except`: phrases that contain one of the words but not the allergen.",
+  "eggs": {
+    "names": ["egg", "بيض"],
+    "words": ["egg", "omelet", "omelette", "frittata", "shakshuka", "quiche", "meringue", "mayonnaise", "mayo", "aioli",
+              "بيض", "بيضة", "بيضتين", "بيضتان", "أومليت", "اومليت", "عجة", "شكشوكة", "مايونيز"],
+    "except": ["egg free", "vegan mayo", "vegan mayonnaise"]
+  },
+  "milk": {
+    "names": ["milk", "dairy", "lactose", "casein", "حليب", "ألبان", "لاكتوز", "منتجات الألبان"],
+    "words": ["milk", "dairy", "cheese", "cheesy", "yogurt", "yoghurt", "butter", "buttery", "buttermilk", "cream", "creamy", "ghee", "kefir",
+              "whey", "casein", "labneh", "laban", "feta", "mozzarella", "cheddar", "parmesan", "ricotta", "halloumi", "paneer",
+              "gouda", "brie", "mascarpone", "skyr", "quark", "custard", "latte", "cappuccino", "milkshake", "lassi", "tzatziki",
+              "حليب", "لبن", "ألبان", "جبن", "جبنة", "أجبان", "زبادي", "روب", "زبدة", "سمن", "قشطة", "كريمة", "كريم", "لبنة",
+              "فيتا", "موزاريلا", "شيدر", "بارميزان", "حلوم", "ريكوتا", "لاتيه", "كابتشينو", "مصل اللبن"],
+    "except": ["almond milk", "soy milk", "soya milk", "oat milk", "rice milk", "coconut milk", "cashew milk", "hemp milk",
+               "peanut butter", "almond butter", "cashew butter", "nut butter", "seed butter", "sunflower butter", "apple butter",
+               "cocoa butter", "butter bean", "butter lettuce", "coconut cream", "coconut yogurt", "coconut yoghurt", "soy yogurt",
+               "soy yoghurt", "almond yogurt", "almond yoghurt", "oat yogurt", "vegan cheese", "vegan butter", "vegan yogurt",
+               "dairy free", "lactose free cheese alternative", "milk free", "nondairy", "non dairy",
+               "حليب اللوز", "حليب لوز", "حليب الصويا", "حليب صويا", "حليب الشوفان", "حليب شوفان", "حليب جوز الهند", "حليب الأرز",
+               "زبدة الفول السوداني", "زبدة فول سوداني", "زبدة اللوز", "زبدة لوز", "زبدة الكاجو", "زبادي جوز الهند", "زبادي الصويا"]
+  },
+  "peanuts": {
+    "names": ["peanut", "groundnut", "فول سوداني"],
+    "words": ["peanut", "groundnut", "satay", "nut", "trail mix", "فول سوداني", "مكسرات", "ساتيه"],
+    "except": ["tree nut", "pine nut", "brazil nut", "macadamia nut", "water chestnut", "peanut free", "nut free"]
+  },
+  "tree_nuts": {
+    "names": ["tree nut", "nut", "مكسرات"],
+    "words": ["nut", "almond", "walnut", "cashew", "pistachio", "pecan", "hazelnut", "macadamia", "chestnut", "praline", "marzipan",
+              "nutella", "trail mix", "baklava", "pesto", "مكسرات", "لوز", "جوز", "كاجو", "فستق", "بندق", "كستناء", "صنوبر",
+              "عين الجمل", "بقلاوة", "نوتيلا", "بيستو"],
+    "except": ["water chestnut", "nut free", "جوز الهند", "جوزة الطيب"]
+  },
+  "wheat": {
+    "names": ["wheat", "gluten", "celiac", "coeliac", "قمح", "غلوتين", "جلوتين"],
+    "words": ["wheat", "gluten", "bread", "toast", "pasta", "spaghetti", "macaroni", "noodle", "lasagna", "ravioli", "couscous",
+              "bulgur", "bulghur", "barley", "rye", "semolina", "seitan", "farro", "spelt", "freekeh", "cracker", "bagel", "bun",
+              "croissant", "muffin", "pita", "naan", "baguette", "sandwich", "wrap", "tortilla", "pizza", "burger", "cake",
+              "cookie", "biscuit", "pancake", "waffle", "pastry", "pie", "flour", "crouton", "breadcrumb", "granola", "tabbouleh",
+              "soy sauce", "قمح", "غلوتين", "جلوتين", "خبز", "توست", "معكرونة", "مكرونة", "باستا", "سباغيتي", "نودلز", "شعيرية",
+              "كسكس", "كسكسي", "برغل", "شعير", "سميد", "فريكة", "بسكويت", "كعك", "كيك", "كرواسون", "بيتزا", "ساندويتش",
+              "سندويش", "شطيرة", "تورتيلا", "طحين", "دقيق", "فطيرة", "بانكيك", "وافل", "تبولة"],
+    "except": ["gluten free", "wheat free", "corn tortilla", "rice noodle", "rice cracker", "rice cake", "rice pasta",
+               "glass noodle", "corn bread", "lentil pasta", "chickpea pasta", "lettuce wrap", "lettuce bun", "almond flour",
+               "coconut flour", "rice flour", "corn flour", "تورتيلا الذرة", "نودلز الأرز", "كعك الأرز", "دقيق اللوز",
+               "دقيق الأرز", "طحين الأرز", "طحين اللوز"]
+  },
+  "soy": {
+    "names": ["soy", "soya", "soybean", "صويا"],
+    "words": ["soy", "soya", "soybean", "tofu", "tempeh", "edamame", "miso", "natto", "teriyaki", "صويا", "توفو", "إدامامي",
+              "تمبيه", "ميسو", "ترياكي"],
+    "except": ["soy free", "soya free"]
+  },
+  "fish": {
+    "names": ["fish", "seafood", "سمك", "أسماك", "مأكولات بحرية"],
+    "words": ["fish", "seafood", "salmon", "tuna", "cod", "tilapia", "sardine", "mackerel", "trout", "haddock", "halibut",
+              "anchovy", "herring", "hamour", "snapper", "seabass", "sea bass", "swordfish", "catfish", "mahi", "sushi", "caviar",
+              "سمك", "سمكة", "أسماك", "سلمون", "تونة", "تونا", "سردين", "هامور", "بلطي", "ماكريل", "أنشوجة", "رنجة", "سوشي",
+              "كافيار", "مأكولات بحرية"],
+    "except": ["fish free"]
+  },
+  "shellfish": {
+    "names": ["shellfish", "seafood", "crustacean", "shrimp", "محار", "قشريات", "مأكولات بحرية"],
+    "words": ["shellfish", "seafood", "shrimp", "prawn", "crab", "lobster", "crayfish", "crawfish", "langoustine", "mussel", "clam",
+              "oyster", "scallop", "squid", "calamari", "octopus", "cockle", "paella", "قشريات", "محار", "جمبري", "روبيان",
+              "قريدس", "ربيان", "سلطعون", "كابوريا", "استاكوزا", "كركند", "حبار", "كاليماري", "أخطبوط", "بلح البحر",
+              "مأكولات بحرية"],
+    "except": ["oyster mushroom", "shellfish free"]
+  },
+  "sesame": {
+    "names": ["sesame", "سمسم"],
+    "words": ["sesame", "tahini", "tahina", "hummus", "houmous", "halva", "halwa", "baba ghanoush", "zaatar", "سمسم", "طحينة",
+              "طحينية", "حلاوة", "زعتر", "متبل", "بابا غنوج"],
+    "except": ["sesame free"]
+  }
+}

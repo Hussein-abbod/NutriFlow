@@ -234,6 +234,7 @@ def mock_external_services(monkeypatch):
     monkeypatch.setattr(llm_config, "get_groq_llm", lambda: None)
     monkeypatch.setattr(llm_config, "get_gemini_llm", lambda: None)
     monkeypatch.setattr(advice_agent, "get_groq_llm", lambda: None)
+    monkeypatch.setattr(advice_agent, "get_gemini_llm", lambda: None)
     monkeypatch.setattr(coach_agent, "get_groq_llm", lambda: None)
     monkeypatch.setattr(food_report_parser, "get_groq_llm", lambda: None)
 

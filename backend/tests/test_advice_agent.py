@@ -1,0 +1,108 @@
+"""The AI functions behind meal advice, photo recognition and meal text (models faked)."""
+
+import asyncio
+
+import pytest
+from langchain_core.messages import AIMessage
+
+from app.services import advice_agent, food_recognition
+
+
+class FakeLLM:
+    """Answers every prompt with the same content, or fails."""
+
+    def __init__(self, content="", error: Exception | None = None):
+        self.content = content
+        self.error = error
+
+    def invoke(self, messages):
+        if self.error:
+            raise self.error
+        return AIMessage(content=self.content)
+
+    async def ainvoke(self, messages):
+        return self.invoke(messages)
+
+
+def advice(monkeypatch, llm, allergies=(), language="en") -> str:
+    monkeypatch.setattr(advice_agent, "get_groq_llm", lambda: llm)
+    return advice_agent.generate_meal_advice(
+        meal_type="lunch", food_items_summary="Rice (200g)", calories=260, protein=5, carbs=56, fat=1,
+        remaining_calories=1740, remaining_protein=45, goal_type="lose_weight",
+        allergies=list(allergies), language=language,
+    )
+
+
+# ---------- Meal advice ----------
+
+
+def test_safe_advice_is_returned(monkeypatch):
+    text = "Good meal. Try grilled chicken next."
+    assert advice(monkeypatch, FakeLLM(f"  {text} "), ["Milk/Dairy"]) == text
+
+
+@pytest.mark.parametrize(
+    "unsafe, allergies, language, expected",
+    [
+        ("Nice! Add yogurt to dinner.", ["Milk/Dairy"], "en", "You logged lunch with 260 kcal."),
+        ("وجبة جيدة. أضف الجبن إلى العشاء.", ["Milk/Dairy"], "ar", "260 سعرة"),
+    ],
+)
+def test_advice_with_an_allergen_is_replaced(monkeypatch, unsafe, allergies, language, expected):
+    result = advice(monkeypatch, FakeLLM(unsafe), allergies, language)
+    assert expected in result
+    assert unsafe not in result
+
+
+@pytest.mark.parametrize("llm", [None, FakeLLM("  "), FakeLLM(error=RuntimeError("down"))])
+def test_advice_falls_back_when_the_model_fails(monkeypatch, llm):
+    assert advice(monkeypatch, llm).startswith("You logged lunch with 260 kcal.")
+
+
+# ---------- Photo ----------
+
+
+@pytest.mark.parametrize(
+    "content, expected",
+    [
+        ('```json\n[{"food_name": "rice", "estimated_quantity": 100, "unit": "g"}]\n```',
+         [{"food_name": "rice", "estimated_quantity": 100, "unit": "g"}]),
+        ([{"type": "text", "text": '[{"food_name": "rice"}]'}], [{"food_name": "rice"}]),
+        ("I see no food.", []),
+        ('[{"food_name": "rice", ]', []),
+    ],
+)
+def test_photo_answers(monkeypatch, content, expected):
+    monkeypatch.setattr(advice_agent, "get_gemini_llm", lambda: FakeLLM(content))
+    assert asyncio.run(advice_agent.identify_foods_from_image("aaaa")) == expected
+
+
+def test_a_failed_photo_call_gives_no_foods(monkeypatch):
+    monkeypatch.setattr(advice_agent, "get_gemini_llm", lambda: FakeLLM(error=RuntimeError("down")))
+    assert asyncio.run(advice_agent.identify_foods_from_image("aaaa")) == []
+
+
+# ---------- Meal text ----------
+
+
+def test_text_answer(monkeypatch):
+    answer = '[{"food_name": "egg, whole", "quantity": 2, "unit": "EGG"}, {"food_name": "rice", "quantity": -5}, {"food_name": ""}]'
+    monkeypatch.setattr(advice_agent, "get_groq_llm", lambda: FakeLLM(answer))
+    assert asyncio.run(advice_agent.parse_food_text("2 eggs and rice")) == [
+        {"food_name": "egg, whole", "quantity": 2.0, "unit": "egg"},
+        {"food_name": "rice", "quantity": 100.0, "unit": "g"},
+    ]
+
+
+@pytest.mark.parametrize("llm", [None, FakeLLM("sorry"), FakeLLM("[]"), FakeLLM(error=RuntimeError("down"))])
+def test_unreadable_text_becomes_one_food(monkeypatch, llm):
+    monkeypatch.setattr(advice_agent, "get_groq_llm", lambda: llm)
+    assert asyncio.run(advice_agent.parse_food_text("my lunch")) == [
+        {"food_name": "my lunch", "quantity": 100.0, "unit": "g"}
+    ]
+
+
+@pytest.mark.parametrize("answer", ["none", "[1, 2]", '[{"food_name": "x", "quantity": "two"}]', "[broken]"])
+def test_invalid_text_answers_are_reported(answer):
+    with pytest.raises(food_recognition.InvalidAnswerError):
+        food_recognition.read_text_answer(answer)

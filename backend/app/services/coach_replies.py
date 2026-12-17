@@ -1,6 +1,6 @@
 """
-The coach's fixed replies to a food report ("Found 3 items for lunch..."), in English and
-Arabic. Short on purpose: the draft card under the reply shows the details.
+The coach's fixed replies, in English and Arabic: the answers to a food report ("Found 3 items
+for lunch...") and the one sent instead of an unsafe model answer. Short on purpose: the draft card under the reply shows the details.
 """
 
 from app.utils.language import Language
@@ -28,6 +28,13 @@ def _found_en(found: int, meal: str | None) -> str:
     if meal:
         return f"Found {items} for {meal}. Check the amounts, then add them."
     return f"Found {items}. Which meal was this? Pick it below, then add them."
+
+
+def allergy_reply(language: Language) -> str:
+    """Sent when the model keeps naming foods the user is allergic to."""
+    if language == "ar":
+        return "لم أتمكن من إعداد إجابة آمنة تناسب الحساسية المسجّلة لديك. جرّب السؤال عن طعام محدد."
+    return "I couldn't give an answer that is safe for your allergies. Try asking about a specific food."
 
 
 def draft_reply(found: int, meal: str | None, missing: list[str], language: Language) -> str:
