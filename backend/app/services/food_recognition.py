@@ -39,10 +39,13 @@ TEXT_PROMPT = (
     "1. Keep the NATURAL unit the user described. Use these units only:\n"
     "   'g', 'oz', 'lb', 'ml', 'l', 'cup', 'tbsp', 'tsp', 'slice', 'egg', 'piece', 'bowl'\n"
     "2. Use specific, USDA-style food names that include the cooking method:\n"
-    "   Good: 'egg, whole, raw' | Bad: 'egg'\n"
+    "   Good: 'egg, whole, cooked' | Bad: 'egg'\n"
     "   Good: 'milk, whole, 3.25% milkfat' | Bad: 'milk'\n"
     "   Good: 'bread, white, commercially prepared, toasted' | Bad: 'toast'\n"
-    "   Good: 'chicken breast, cooked, roasted' | Bad: 'chicken'\n"
+    "   Good: 'chicken, cooked, roasted' | Bad: 'chicken'\n"
+    "   Do not add a cut, fat level or brand the user did not mention: 'pork' is 'pork, cooked', "
+    "not 'pork tenderloin, cooked'.\n"
+    "   Grains, pasta, beans, lentils, meat and fish are cooked unless the user says raw or dry.\n"
     "3. Extract the quantity exactly as the user said it:\n"
     "   '5 eggs' → quantity: 5, unit: 'egg'\n"
     "   'a cup of milk' → quantity: 1, unit: 'cup'\n"
@@ -52,7 +55,7 @@ TEXT_PROMPT = (
     "4. food_name is ALWAYS in English, also when the description is in Arabic.\n"
     "5. Return ONLY a valid JSON array — no explanation, no markdown.\n\n"
     "Example input: 'I had 2 eggs and a cup of milk with 2 slices of toast'\n"
-    'Example output: [{"food_name": "egg, whole, raw", "quantity": 2, "unit": "egg"}, '
+    'Example output: [{"food_name": "egg, whole, cooked", "quantity": 2, "unit": "egg"}, '
     '{"food_name": "milk, whole, 3.25% milkfat", "quantity": 1, "unit": "cup"}, '
     '{"food_name": "bread, white, commercially prepared, toasted", "quantity": 2, "unit": "slice"}]'
 )
