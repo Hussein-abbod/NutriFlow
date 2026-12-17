@@ -13,7 +13,9 @@ MAX_MACRO_SUM_PER_100G = 105.0
 MAX_SODIUM_MG_PER_100G = 50_000.0
 
 NUTRIENT_IDS: dict[str, tuple[int, ...]] = {
-    "calories": (1008, 2047, 2048),
+    # Foundation Foods give two energy values: with the factors of the food itself (2048), as in
+    # SR Legacy, or with the general 4-4-9 (2047), up to 28% more for nuts, fruit and vegetables.
+    "calories": (1008, 2048, 2047),
     "protein": (1003,),
     "fat": (1004,),
     "carbs": (1005,),
@@ -45,15 +47,27 @@ _SOLID_KEYWORDS = (
     "cake", "bread", "cookie", "cracker", "chips", "paste", "seed", "nut", "mayonnaise",
     "canned", "drained",
 )
-_LIQUID_KEYWORDS = (
-    "milk", "juice", "water", "coffee, brewed", "tea, brewed", "soda", "cola",
-    "drink", "beverage", "broth", "bouillon", "smoothie", "kefir", "lemonade", "nectar",
+# Whole words: "watermelon" and "chocolate" are not drinks. What a food is made or packed with
+# does not count: "ham, water added", "tuna, canned in water", "waffle, made with milk".
+_LIQUID_WORDS = re.compile(
+    r"\b(?:milk|soymilk|juice|water|coffee, brewed|tea, brewed|soda|cola|drink|beverage|broth|bouillon"
+    r"|smoothie|kefir|lemonade|nectar)s?\b"
+)
+_ADDED_LIQUID = re.compile(
+    r"\b(?:with|in|from)\b.*|\([^)]*\b(?:water|milk|juice)\b[^)]*\)"
+    r"|\b(?:water|juices?) (?:added|pack)\b|\bnatural juices?\b"
 )
 _VOLUME_ML: dict[str, float] = {
     "ml": 1.0, "milliliter": 1.0, "l": 1000.0, "liter": 1000.0, "litre": 1000.0,
     "fl oz": 29.5735, "fluid ounce": 29.5735, "cup": 240.0,
     "tbsp": 15.0, "tablespoon": 15.0, "tsp": 5.0, "teaspoon": 5.0,
 }
+
+# A cup of these weighs much more or less than a cup of the food as people serve it.
+_OTHER_FORM = re.compile(
+    r"\b(?:pureed?|mashed|melted|yields?|dry|crushed|ground|thin|thick|thawed|unpopped|whipped|\d+ oz)\b",
+    re.IGNORECASE,
+)
 
 _PRIMARY_PATTERNS: tuple[re.Pattern[str], ...] = tuple(
     re.compile(pat)
@@ -118,7 +132,7 @@ def _extract_usda_nutrients(food_nutrients: list[dict]) -> dict[str, float] | No
     Foundation records leave out carbs and fat, and counting those as 0 g would make
     mayonnaise a 5 kcal food.
     """
-    values: dict[str, float] = {}
+    found: dict[tuple[str, int], float] = {}
     for entry in food_nutrients:
         nutrient_obj = entry.get("nutrient") or {}
         nid = entry.get("nutrientId") or nutrient_obj.get("id")
@@ -133,8 +147,14 @@ def _extract_usda_nutrients(food_nutrients: list[dict]) -> dict[str, float] | No
         except (TypeError, ValueError):
             continue
         for key, ids in NUTRIENT_IDS.items():
-            if nid in ids and values.get(key, 0.0) == 0.0 and amount >= 0:
-                values[key] = amount
+            if nid in ids and amount >= 0:
+                found[key, nid] = amount
+
+    values: dict[str, float] = {}
+    for key, ids in NUTRIENT_IDS.items():
+        amounts = [found[key, nid] for nid in ids if (key, nid) in found]
+        if amounts:
+            values[key] = next((amount for amount in amounts if amount > 0), 0.0)
 
     known_macros = sum(key in values for key in ("protein", "carbs", "fat"))
     if "calories" not in values and 0 < known_macros < 3:
@@ -199,6 +219,9 @@ def _normalise_portion_label(raw_unit: str, modifier: str, desc: str, food_lower
     low = re.sub(r"^1\s+", "", low).strip()
     if not low or any(skip in low for skip in ("racc", "quantity not specified", "undetermined")):
         return None
+    low = re.sub(r"^serving (?:1 )?(?=[a-z])", "", low)  # "serving 1 cup" is a cup
+    if low.startswith("serving "):  # but not "serving 1/4 cup" or "serving 4 pieces"
+        return "serving"
     for vol in ("fl oz", "tbsp", "tablespoon", "tsp", "teaspoon", "cup", "ml", "liter", "litre"):
         if re.search(rf"\b{re.escape(vol)}\b", low):
             return {"tablespoon": "tbsp", "teaspoon": "tsp", "litre": "L", "liter": "L"}.get(vol, vol)
@@ -229,7 +252,7 @@ def detect_liquid_and_density(raw_desc: str, category: str, raw_portions: list[d
     is_drink = (
         "beverages" in cat
         or ("fruit juices" in cat and "juice" in desc)
-        or any(kw in desc for kw in _LIQUID_KEYWORDS)
+        or bool(_LIQUID_WORDS.search(_ADDED_LIQUID.sub("", desc)))
     )
     if not (is_oil or is_drink):
         return False, 1.0
@@ -252,6 +275,13 @@ def detect_liquid_and_density(raw_desc: str, category: str, raw_portions: list[d
     return True, default_density
 
 
+def _portion_order(portion: dict) -> tuple[bool, int]:
+    """The usual form of the food first, then USDA's own order: of "cup, pureed", "cup, halves"
+    and "cup, whole" strawberries only the first one is kept as a cup."""
+    label = f"{portion.get('modifier') or ''} {portion.get('portionDescription') or ''}"
+    return bool(_OTHER_FORM.search(re.sub(r"\(.*?\)", "", label))), int(portion.get("sequenceNumber") or 0)
+
+
 def extract_clean_portions(
     raw_portions: list[dict], food_name: str, is_liquid: bool, density: float
 ) -> list[CleanedPortion]:
@@ -266,7 +296,7 @@ def extract_clean_portions(
         seen["tbsp"] = round(density * 15.0, 2)
         seen["tsp"] = round(density * 5.0, 2)
 
-    for portion in raw_portions:
+    for portion in sorted(raw_portions, key=_portion_order):
         gw = portion.get("gramWeight")
         amount = portion.get("amount") or 1.0
         try:

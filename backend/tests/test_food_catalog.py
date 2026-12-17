@@ -4,6 +4,7 @@ import asyncio
 from pathlib import Path
 
 import httpx
+import pytest
 
 from app.models.food import Food
 from app.models.user import User
@@ -85,6 +86,35 @@ def test_a_food_without_calories_or_all_macros_is_left_out():
     assert cleaned(protein) is None
     assert cleaned(protein, carbs) is None
     assert cleaned(protein, carbs, fat).calories_per_100g == 49.02
+
+
+def test_the_energy_made_for_the_food_is_used_before_the_general_one():
+    """Real case: Foundation almonds have 626 kcal (general factors) and 584 (their own)."""
+    general = {"nutrient": {"id": 2047, "unitName": "kcal"}, "amount": 626}
+    specific = {"nutrient": {"id": 2048, "unitName": "kcal"}, "amount": 584}
+
+    def calories(*nutrients):
+        almonds = _usda_entry("Nuts, almonds, whole, raw", "Nut and Seed Products", list(nutrients))
+        return clean_usda_food(almonds, "usda_foundation").calories_per_100g
+
+    assert calories(general, specific) == calories(specific, general) == 584
+    assert calories(general) == 626
+
+
+@pytest.mark.parametrize(
+    ("name", "is_liquid"),
+    [
+        ("Soymilk, original and vanilla, unfortified", True),
+        ("Orange juice, raw", True),
+        ("Watermelon, raw", False),
+        ("Nectarines, raw", False),
+        ("Candies, semisweet chocolate", False),
+        ("Pork, cured, ham -- water added, whole, boneless, roasted", False),
+        ("Cereals, farina, enriched, cooked with water, with salt", False),
+    ],
+)
+def test_only_drinks_are_liquid(name, is_liquid):
+    assert clean_usda_food(_usda_entry(name, "Other"), "usda_sr_legacy").is_liquid is is_liquid
 
 
 def test_seeding_again_removes_foods_the_datasets_dropped(db_session):
