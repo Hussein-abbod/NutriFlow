@@ -17,6 +17,8 @@ from app.utils.food_cleaner import (
     extract_clean_portions,
 )
 
+GRAMS_PER_OUNCE = 28.35
+
 
 def search_local_foods(
     db: Session, query: str, limit: int = 10, offset: int = 0
@@ -130,6 +132,27 @@ def cache_barcode_food(db: Session, barcode: str, raw: dict) -> Food:
         raise
 
 
+def _portions(food: Food) -> list[FoodPortionOut]:
+    """The food's portions. Some USDA records call a whole package "oz": an ounce is an ounce."""
+    return [
+        FoodPortionOut(unit=portion.unit_name, gram_weight=portion.gram_weight)
+        for portion in food.portions
+        if portion.unit_name.lower() != "oz" or abs(portion.gram_weight - GRAMS_PER_OUNCE) < 1
+    ]
+
+
+def portion_from_similar(foods: list[Food], unit: str) -> FoodPortionOut | None:
+    """The weight of a "slice" or "cup" that the first food lacks, from the next similar one
+    (a slice of another cheese pizza). `foods` are search results, best first."""
+    if any(portion.unit_name.lower() == unit for portion in foods[0].portions):
+        return None
+    for food in foods[1:]:
+        for portion in food.portions:
+            if portion.unit_name.lower() == unit:
+                return FoodPortionOut(unit=portion.unit_name, gram_weight=portion.gram_weight)
+    return None
+
+
 def resolve_portion_unit(food: Food, requested_unit: str) -> str:
     """Map generic AI units (e.g. 'egg') to the food's exact verified portion name ('large egg')."""
     low = requested_unit.strip().lower()
@@ -158,7 +181,7 @@ def to_food_item_result(
         is_liquid=food.is_liquid,
         serving_size=size,
         serving_unit=unit,
-        portions=[FoodPortionOut(unit=p.unit_name, gram_weight=p.gram_weight) for p in food.portions],
+        portions=_portions(food),
         calories=food.calories_per_100g,
         protein=food.protein_per_100g,
         carbs=food.carbs_per_100g,

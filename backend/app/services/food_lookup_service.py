@@ -29,6 +29,9 @@ logger = logging.getLogger(__name__)
 DEFAULT_SERVING_G = 100.0
 TEXT_SEARCH_PAGE_SIZE = 10
 MAX_AI_ITEMS = 10
+# Their weight depends on the food; when the matched food has none, a similar one gives it.
+HOUSEHOLD_UNITS = frozenset({"cup", "tbsp", "tsp", "slice", "piece"})
+SIMILAR_FOODS = 10
 FOOD_NAME_MAX = 255
 UNIT_MAX = 50
 EXTERNAL_DB_UNAVAILABLE = "The food database is not available right now. Please try again."
@@ -87,10 +90,12 @@ def _match_in_local_catalog(
     db: Session, foods: list[ParsedFood], language: Language
 ) -> list[FoodItemResult]:
     """Match every AI-named food in the local verified catalog; unknown foods keep 0 nutrients."""
-    matches = [
-        next(iter(food_catalog_service.search_local_foods(db, parsed.name, limit=1)), None)
+    found = [
+        food_catalog_service.search_local_foods(
+            db, parsed.name, limit=SIMILAR_FOODS if parsed.unit in HOUSEHOLD_UNITS else 1)
         for parsed in foods
     ]
+    matches = [next(iter(similar), None) for similar in found]
     _with_arabic_names(db, [food for food in matches if food is not None], language)
     unmatched = [parsed.name for parsed, food in zip(foods, matches) if food is None]
     unmatched_ar = (
@@ -98,13 +103,15 @@ def _match_in_local_catalog(
     )
 
     results: list[FoodItemResult] = []
-    for parsed, food in zip(foods, matches):
+    for parsed, food, similar in zip(foods, matches, found):
         if food is not None:
-            results.append(
-                food_catalog_service.to_food_item_result(
-                    food, serving_size=parsed.quantity, serving_unit=parsed.unit
-                )
+            result = food_catalog_service.to_food_item_result(
+                food, serving_size=parsed.quantity, serving_unit=parsed.unit
             )
+            if parsed.unit in HOUSEHOLD_UNITS:
+                borrowed = food_catalog_service.portion_from_similar(similar, parsed.unit)
+                result.portions += [borrowed] if borrowed else []
+            results.append(result)
         else:
             results.append(
                 FoodItemResult(

@@ -9,7 +9,12 @@ from app.models.food import Food
 from app.models.user import User
 from app.services import barcode_client, coach_agent, food_catalog_service, usda_client
 from app.utils.food_cleaner import clean_usda_food
-from scripts.seed_foods import load_custom_csv, merge_and_deduplicate, upsert_foods
+from scripts.seed_foods import (
+    load_custom_csv,
+    merge_and_deduplicate,
+    remove_dropped_foods,
+    upsert_foods,
+)
 
 REAL_OPENFOODFACTS = barcode_client.search_openfoodfacts
 
@@ -66,6 +71,35 @@ def test_cleaner_filters_industrial_powders_babyfood_and_bad_calories():
     assert water.name == "Water, tap, drinking"
     assert water.is_liquid is True
     assert water.default_unit == "ml"
+
+
+def test_a_food_without_calories_or_all_macros_is_left_out():
+    """Real case: Foundation "Blackberries, raw" has protein but no energy, carbs or fat."""
+    protein = {"nutrient": {"id": 1003, "unitName": "g"}, "amount": 1.53}
+    carbs = {"nutrient": {"id": 1005, "unitName": "g"}, "amount": 9.6}
+    fat = {"nutrient": {"id": 1004, "unitName": "g"}, "amount": 0.5}
+
+    def cleaned(*nutrients):
+        return clean_usda_food(_usda_entry("Blackberries, raw", "Fruits", list(nutrients)), "usda_foundation")
+
+    assert cleaned(protein) is None
+    assert cleaned(protein, carbs) is None
+    assert cleaned(protein, carbs, fat).calories_per_100g == 49.02
+
+
+def test_seeding_again_removes_foods_the_datasets_dropped(db_session):
+    def berry(name, fdc_id):
+        return clean_usda_food(_usda_entry(name, "Fruits", fdc_id=fdc_id), "usda_foundation")
+
+    old, kept = berry("Oldberry, raw", 501), berry("Keptberry, raw", 502)
+    upsert_foods(db_session, [old, kept])
+    db_session.query(Food).filter(Food.fdc_id == 169757).update({"source": "custom"})
+
+    remove_dropped_foods(db_session, [kept])
+
+    remaining = {food.fdc_id for food in db_session.query(Food)}
+    assert 501 not in remaining
+    assert remaining == {502, 169757}  # foods from other sources stay
 
 
 def test_cleaner_detects_liquids_computes_density_and_excludes_solid_dairy():

@@ -62,7 +62,7 @@ _PRIMARY_PATTERNS: tuple[re.Pattern[str], ...] = tuple(
         r"^eggs, grade a, large, egg whole$",
         r"^egg, white, raw, fresh$",
         r"^chicken breast, (meat only, )?cooked, (roasted|grilled)",
-        r"^rice, (white|brown), long-grain, (regular, )?(enriched, |unenriched, )?cooked$",
+        r"^rice, (white|brown), long-grain, (regular, )?(enriched, |unenriched, )?cooked( without salt)?$",
         r"^milk, (whole|reduced fat|lowfat|nonfat)",
         r"^(bananas|apples|oranges|strawberries|blueberries|avocados), raw",
         r"^bread, (white|whole-wheat), commercially prepared(, toasted)?$",
@@ -112,7 +112,12 @@ class CleanedFood:
     portions: list[CleanedPortion] = field(default_factory=list)
 
 
-def _extract_usda_nutrients(food_nutrients: list[dict]) -> dict[str, float]:
+def _extract_usda_nutrients(food_nutrients: list[dict]) -> dict[str, float] | None:
+    """
+    Nutrients per 100 g, or None when the calories are neither given nor computable: some
+    Foundation records leave out carbs and fat, and counting those as 0 g would make
+    mayonnaise a 5 kcal food.
+    """
     values: dict[str, float] = {}
     for entry in food_nutrients:
         nutrient_obj = entry.get("nutrient") or {}
@@ -131,6 +136,9 @@ def _extract_usda_nutrients(food_nutrients: list[dict]) -> dict[str, float]:
             if nid in ids and values.get(key, 0.0) == 0.0 and amount >= 0:
                 values[key] = amount
 
+    known_macros = sum(key in values for key in ("protein", "carbs", "fat"))
+    if "calories" not in values and 0 < known_macros < 3:
+        return None
     protein = values.get("protein", 0.0)
     carbs = values.get("carbs", 0.0)
     fat = values.get("fat", 0.0)
@@ -295,7 +303,7 @@ def clean_usda_food(raw: dict, source: str) -> CleanedFood | None:
 
     nutrients = _extract_usda_nutrients(raw.get("foodNutrients") or [])
     name = clean_food_name(raw_desc)
-    if not _nutrients_are_valid(nutrients, f"{name} {raw_desc}".lower()):
+    if nutrients is None or not _nutrients_are_valid(nutrients, f"{name} {raw_desc}".lower()):
         return None
 
     raw_portions = raw.get("foodPortions") or []

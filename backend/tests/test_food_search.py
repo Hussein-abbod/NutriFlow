@@ -57,6 +57,106 @@ def test_stem_folds_plurals(word, stemmed):
     assert food_search.stem(word) == stemmed
 
 
+@pytest.mark.parametrize(
+    ("query", "expected"),
+    [
+        ("salmon, baked", "Fish, salmon, Atlantic, wild, cooked, dry heat"),
+        ("salmon nuggets", "Salmon nuggets, cooked as purchased, unheated"),
+        ("salsa, red, cooked", "Sauce, salsa, ready-to-serve"),
+        ("salad greens, mixed, raw", "Lettuce, green leaf, raw"),
+        ("bacon, cooked", "Pork, cured, bacon, cooked, baked"),
+        ("granola", "Cereals ready-to-eat, granola, homemade"),
+        ("cherry tomatoes", "Tomatoes, grape, raw"),
+        ("Caesar salad with dressing", "McDONALD'S, Bacon Ranch Salad without chicken"),
+        ("skim milk", "Milk, nonfat, fluid (fat free or skim)"),
+        ("garden salad", "McDONALD'S, Side Salad"),
+        ("salad dressing, caesar", "Salad dressing, caesar dressing, regular"),
+        ("salad dressing, caesar, fat-free", "Salad dressing, caesar, fat-free"),
+        ("mayonnaise", "Salad dressing, mayonnaise, regular"),
+    ],
+)
+def test_the_food_itself_comes_before_products_made_from_it(db_session, query, expected):
+    for name in (
+        "Salmon nuggets, cooked as purchased, unheated",
+        "Salmon, red (sockeye), filets with skin, smoked (Alaska Native)",
+        "Fish, salmon, Atlantic, wild, cooked, dry heat",
+        "Pigeon peas (red gram), mature seeds, cooked, boiled, with salt",
+        "Sauce, salsa, ready-to-serve",
+        "Salad dressing, green goddess, regular",
+        "Lettuce, green leaf, raw",
+        "Canadian bacon, cooked, pan-fried",
+        "Pork, cured, bacon, cooked, baked",
+        "McDONALD'S, Bacon Ranch Salad without chicken",
+        "Milk, nonfat, fluid (fat free or skim)",
+        "Milk, lowfat, fluid, 1% milkfat, with added nonfat milk solids",
+        "McDONALD'S, Side Salad",
+        "Salad dressing, caesar, fat-free",
+        "Salad dressing, caesar dressing, regular",
+        "Tomatoes, grape, raw",
+        "Cherries, sweet, raw",
+        "Salad dressing, mayonnaise, regular",
+        "Mayonnaise, made with tofu, imitation",
+        "Granola bar, soft, milk chocolate coated, peanut butter",
+        "Cereals ready-to-eat, granola, homemade",
+    ):
+        db_session.add(Food(name=name, search_text=name.lower(), source="usda_sr_legacy", is_verified=True))
+    db_session.commit()
+    assert food_search.search_foods(db_session, query, 1)[0].name == expected
+
+
+@pytest.mark.parametrize(
+    ("query", "expected"),
+    [
+        ("yellow rice, cooked", "Rice, white, long-grain, cooked"),
+        ("yellow rice", "Yellow rice with seasoning, dry packet mix, unprepared"),
+        ("sausage slices, pan-fried", "Pork sausage, link/patty, cooked, pan-fried"),
+        ("chicken sausage, sliced, pan-browned", "Sausage, chicken, beef, pork, skinless, smoked"),
+        ("wheat noodles, cooked", "Noodles, egg, enriched, cooked"),
+        ("vegetable noodles", "Noodles, egg, enriched, cooked"),
+        ("noodles, cooked, cold salad", "Noodles, egg, enriched, cooked"),
+        ("salad dressing, vinaigrette", "Salad dressing, home recipe, vinegar and oil"),
+        ("lettuce with vinaigrette", "Lettuce, green leaf, raw"),
+        ("fried rice", "Restaurant, Chinese, fried rice, without meat"),
+        ("salmon, cooked", "Fish, salmon, cooked, dry heat"),
+        ("salad, caesar, with croutons and cheese", "McDONALD'S, Bacon Ranch Salad without chicken"),
+        ("restaurant, family style, caesar salad", "McDONALD'S, Bacon Ranch Salad without chicken"),
+        ("fish fillet, baked", "Fish, salmon, cooked, dry heat"),
+        ("grapes, raw", "Grapes, red, seedless, raw"),
+        ("grape leaves", "Grape leaves, raw"),
+        ("parmesan cheese, shaved", "Cheese, parmesan, hard"),
+        ("zucchini, saut\u00e9ed", "Squash, zucchini, baby, raw"),
+    ],
+)
+def test_descriptions_do_not_change_the_food(db_session, query, expected):
+    for name in (
+        "Yellow rice with seasoning, dry packet mix, unprepared",
+        "Restaurant, Chinese, fried rice, without meat",
+        "Oscar Mayer, Braunschweiger Liver Sausage (sliced)",
+        "Pork sausage, link/patty, cooked, pan-fried",
+        "Chicken, ground, crumbles, cooked, pan-browned",
+        "Sausage, chicken, beef, pork, skinless, smoked",
+        "Wheat, khorasan, cooked",
+        "Noodles, egg, enriched, cooked",
+        "Restaurant, Chinese, vegetable chow mein, without meat or noodles",
+        "Salad dressing, coleslaw",
+        "Salad dressing, home recipe, vinegar and oil",
+        "Lettuce, green leaf, raw",
+        "Fish, salmon, cooked, dry heat",
+        "DENNY'S, fish fillet, battered or breaded, fried",
+        "McDONALD'S, Bacon Ranch Salad without chicken",
+        "Fish, tuna salad",
+        "Frostings, cream cheese-flavor, ready-to-eat",
+        "Grape leaves, raw",
+        "Grapes, red, seedless, raw",
+        "Parmesan cheese topping, fat free",
+        "Cheese, parmesan, hard",
+        "Squash, zucchini, baby, raw",
+    ):
+        db_session.add(Food(name=name, search_text=name.lower(), source="usda_sr_legacy", is_verified=True))
+    db_session.commit()
+    assert food_search.search_foods(db_session, query, 1)[0].name == expected
+
+
 def test_parse_query_splits_food_words_from_preparation_words():
     parsed = food_search.parse_query("Cooked tomatoes with salt")
     assert parsed.food_words == ("tomato",)

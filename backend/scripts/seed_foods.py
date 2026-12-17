@@ -230,6 +230,16 @@ def upsert_foods(db: Session, items: list[CleanedFood]) -> int:
     return written
 
 
+def remove_dropped_foods(db: Session, items: list[CleanedFood]) -> int:
+    """Delete USDA foods that the cleaned datasets no longer contain (e.g. incomplete records)."""
+    kept = {item.fdc_id for item in items}
+    dropped = [food for food in db.query(Food).filter(Food.source.like("usda_%")) if food.fdc_id not in kept]
+    for food in dropped:
+        db.delete(food)
+    db.commit()
+    return len(dropped)
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description="Seed verified USDA foods and optional custom CSV.")
     parser.add_argument("--custom", type=Path, help="Optional path to a custom foods CSV to import.")
@@ -252,6 +262,8 @@ def main() -> None:
 
     with SessionLocal() as db:
         total = upsert_foods(db, items)
+        if not args.custom_only:
+            logger.info("Removed %d foods with unusable data.", remove_dropped_foods(db, items))
         logger.info("Done! Upserted %d clean foods into database.", total)
 
 
