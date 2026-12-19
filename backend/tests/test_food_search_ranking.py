@@ -116,6 +116,25 @@ CATALOG = (
     "Syrups, maple",
     "Tomatoes, red, ripe, cooked",
     "Wine, non-alcoholic",
+    "Cake, pound, commercially prepared",
+    "Cheese, white, queso blanco",
+    "Chicken, canned, no broth",
+    "Crustaceans, crab, blue, crab cakes, home recipe",
+    "Flour, oat, whole grain",
+    "Wheat flour, white, all-purpose, unenriched",
+    "Oil, vegetable, soybean, refined",
+    "Vegetable oil, palm kernel",
+    "Potatoes, boiled, cooked in skin, flesh, with salt",
+    "Potatoes, roasted, salt added in processing, frozen",
+    "Poultry salad sandwich spread",
+    "Rice bowl with chicken, frozen entree, prepared (includes fried, teriyaki, and sweet and sour varieties)",
+    "Salad dressing, mayonnaise, regular",
+    "Salmon, red (sockeye), filets with skin, smoked (Alaska Native)",
+    "Fish, salmon, Atlantic, farmed, cooked, dry heat",
+    "Fish, salmon, chum, cooked, dry heat",
+    "Sauce, alfredo mix, dry",
+    "Sauce, white, thin, prepared-from-recipe, with butter",
+    "Lettuce, green leaf, raw",
 )
 
 
@@ -137,6 +156,7 @@ def names(db_session, query: str, limit: int = 10) -> list[str]:
 SIDE_SALAD = "McDONALD'S, Side Salad"
 RIPE_OLIVES = "Olives, ripe, canned (small-extra large)"
 BOILED_EGG = "Egg, whole, cooked, hard-boiled"
+ROASTED_POTATOES = "Potatoes, roasted, salt added in processing, frozen"
 CHIA_PUDDING = "Puddings, rice, ready-to-eat"
 
 
@@ -193,7 +213,23 @@ CHIA_PUDDING = "Puddings, rice, ready-to-eat"
         ("barley", "Barley, pearled, cooked"),
         ("brown rice", "Rice, brown, long-grain, cooked"),
         ("barley, raw", "Barley, pearled, raw"),
+        # A salad with mayonnaise, unless something says that it has leaves.
+        ("chicken salad", "Poultry salad sandwich spread"),
+        ("chicken salad, prepared", "Poultry salad sandwich spread"),
+        ("turkey salad", "Poultry salad sandwich spread"),
+        ("grilled chicken salad", "McDONALD'S, Bacon Ranch Salad with Grilled Chicken"),
+        ("salad mix, raw, chopped", "Lettuce, green leaf, raw"),
+        ("salad, vegetable, without dressing", SIDE_SALAD),
+        # The closest food when the catalog has another name for it, or does not have it.
+        ("fish cake, pan-fried", "Crustaceans, crab, blue, crab cakes, home recipe"),
+        ("halloumi cheese, grilled", "Cheese, white, queso blanco"),
+        ("cream sauce", "Sauce, white, thin, prepared-from-recipe, with butter"),
+        ("spicy mayonnaise", "Salad dressing, mayonnaise, regular"),
         # The usual kind when only the food is named.
+        ("fish, salmon, cooked", "Fish, salmon, Atlantic, farmed, cooked, dry heat"),
+        ("flour", "Wheat flour, white, all-purpose, unenriched"),
+        ("cooking oil", "Oil, vegetable, soybean, refined"),
+        ("vegetable oil, used in sautéing", "Oil, vegetable, soybean, refined"),
         ("eggs", BOILED_EGG),
         ("cheese, shredded", "Cheese, cheddar"),
         ("goat cheese", "Cheese, goat, soft type"),
@@ -209,7 +245,10 @@ CHIA_PUDDING = "Puddings, rice, ready-to-eat"
         # The preparation asked for, or nearly the same one.
         ("sausage, pork, cooked", "Pork sausage, link/patty, cooked, pan-fried"),
         ("almonds, roasted", "Nuts, almonds, oil roasted, lightly salted"),
-        ("potatoes, roasted", "Potatoes, baked, flesh, with salt"),
+        ("potatoes, roasted", ROASTED_POTATOES),
+        ("potatoes, cooked, roasted", ROASTED_POTATOES),  # not the "boiled, cooked" ones
+        ("potatoes, cooked, baked", "Potatoes, baked, flesh, with salt"),
+        ("salmon, skin on, cooked, pan-seared", "Fish, salmon, Atlantic, farmed, cooked, dry heat"),
         ("sweet potato, roasted", "Sweet potato, cooked, baked in skin, flesh, with salt"),
         ("sweet potato fries",
          "Potatoes, french fried, steak fries, salt added in processing, frozen, oven-heated"),
@@ -253,3 +292,22 @@ def test_a_stuffed_pepper_is_not_a_pepperoni_pizza(catalog):
     found = names(catalog, "stuffed pepper", 30)
     assert found[0] == "Peppers, bell, red, raw"
     assert name in found
+
+
+def test_chicken_broth_is_a_soup(catalog):
+    name = "Soup, chicken broth, ready-to-serve"
+    catalog.add(Food(name=name, search_text=name.lower(), source="usda_sr_legacy", is_verified=True))
+    catalog.commit()
+    assert names(catalog, "chicken broth", 1) == [name]
+
+
+def test_words_in_brackets_are_not_the_preparation(catalog):
+    assert names(catalog, "rice, cooked, fried", 1)[0].endswith("long-grain, cooked")  # not the bowl
+
+
+def test_a_restaurant_version_comes_after_the_plain_food(catalog):
+    name = "Rice, white, steamed, Chinese restaurant"
+    catalog.add(Food(name=name, search_text=name.lower(), source="usda_sr_legacy", is_verified=True))
+    catalog.commit()
+    assert names(catalog, "rice, white, steamed", 1) == ["Rice, white, long-grain, cooked"]
+    assert names(catalog, "restaurant white rice, steamed", 1) == [name]

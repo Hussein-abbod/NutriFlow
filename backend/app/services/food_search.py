@@ -32,6 +32,7 @@ from app.services.food_search_words import (
     DETAILS,
     DISHES,
     MADE_OF_THEIR_NAME,
+    MAYONNAISE_SALADS,
     MODIFIERS,
     PHRASES,
     STOP_WORDS,
@@ -56,6 +57,7 @@ def _catalog_text(query: str) -> str:
     main, with_word, extras = ALIASES.get(low, low).partition(" with ")
     main = ALIASES.get(main, main)
     words = _WORD.findall(main)
+    main = MAYONNAISE_SALADS.get(frozenset(words) - STOP_WORDS, main)
     plain = " ".join(word for word in words if word not in MODIFIERS)
     if plain in ALIASES and not UNCOOKED_REQUEST.intersection(words):  # "oatmeal, cooked"
         main = " ".join([ALIASES[plain], *(word for word in words if word in MODIFIERS)])

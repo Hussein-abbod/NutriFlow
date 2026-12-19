@@ -12,7 +12,7 @@ STOP_WORDS = frozenset(
 DETAILS = frozenset(
     {"or", "pan", "stir", "deep", "oven", "browned", "slice", "piece", "strip", "cube", "cubed",
      "shredded", "shaved", "seasoned", "melted", "chunk", "fillet", "filet", "spear", "floret",
-     "creamy", "cut", "cooking", "method", "type", "unspecified", "cob", "kernel", "mixed",
+     "creamy", "spicy", "cut", "cooking", "method", "type", "unspecified", "cob", "kernel", "mixed",
      "assorted", "patty", "variety"}
 )
 
@@ -44,6 +44,12 @@ ALIASES: dict[str, str] = {
     "bacon": "pork cured bacon cooked",
     "berries": "raspberries",  # see "mixed berries" below
     "pepper": "pepper black",  # the spice; the vegetable is "peppers" or "bell pepper"
+}
+
+# Salads mixed with mayonnaise, when nothing else is named: a "grilled chicken salad" has leaves.
+MAYONNAISE_SALADS: dict[frozenset[str], str] = {
+    frozenset({"chicken", "salad"}): "poultry salad sandwich spread",
+    frozenset({"turkey", "salad"}): "poultry salad sandwich spread",
 }
 
 # Names the catalog does not use, replaced in the query up to "with".
@@ -85,6 +91,11 @@ PHRASES: dict[str, str] = {
     "black olive": "ripe olive",
     "kalamata olive": "ripe olive",
     "guacamole": "avocado",
+    "fish cake": "crab cakes",  # the closest dish the catalog has
+    "halloumi": "queso blanco",  # both are white cheeses that do not melt
+    "chicken broth": "soup chicken broth",
+    "cream sauce": "white sauce",
+    "cooking oil": "vegetable oil",
     "mayonnaise": "salad dressing mayonnaise",
     "alfredo sauce": "white sauce",
     "low-fat milk": "milk lowfat",
@@ -101,6 +112,7 @@ PHRASES: dict[str, str] = {
     # Leaves for a salad, before the salads themselves.
     "mixed salad greens": "lettuce green leaf",
     "salad greens": "lettuce green leaf",
+    "salad mix": "lettuce green leaf",
     "green salad mix": "lettuce green leaf",
     "salad leaves": "lettuce green leaf",
     "mixed greens": "lettuce green leaf",
@@ -110,6 +122,7 @@ PHRASES: dict[str, str] = {
     "green salad": "side salad",
     "tossed salad": "side salad",
     "mixed salad": "side salad",
+    "vegetable salad": "side salad",
     "greek salad": "side salad",
     "caesar salad": "bacon ranch salad without chicken",
     "mixed berries": "raspberries",  # no mix in the catalog; their calories are in the middle
@@ -181,6 +194,9 @@ USUAL_KIND: dict[frozenset[str], frozenset[str]] = {
     frozenset({"wine"}): frozenset({"table"}),
     frozenset({"ginger"}): frozenset({"root"}),
     frozenset({"cola"}): frozenset({"regular"}),
+    frozenset({"oil"}): frozenset({"vegetable", "soybean"}),
+    frozenset({"vegetable", "oil"}): frozenset({"soybean"}),
+    frozenset({"flour"}): frozenset({"wheat", "white", "purpose"}),
     frozenset({"beer"}): frozenset({"regular"}),
     frozenset({"salad"}): frozenset({"side"}),
     frozenset({"cereal"}): frozenset({"ready", "eat"}),

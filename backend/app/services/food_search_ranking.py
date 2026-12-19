@@ -59,6 +59,9 @@ from app.services.food_search_words import (
 # How USDA starts the names of restaurant dishes; they say nothing about the food.
 _RESTAURANT_GROUP = re.compile(r"^(?:restaurant|fast foods?)(?:, (?:family style|chinese|italian|latino|mexican))?, ")
 
+# "Rice bowl with chicken (includes fried, teriyaki...)" is not fried rice.
+_IN_BRACKETS = re.compile(r"\([^)]*\)")
+
 # "McDONALD'S, Side Salad"
 _BRAND_GROUP = re.compile(r"^(?:Mc)?[A-Z][A-Z'&. -]{2,}, ")
 
@@ -91,7 +94,12 @@ class Request:
         self.served_with = self.raw_words - before_with
         self.salad = "salad" in self.raw_words and not before_with & {"dressing", "oil", "vinaigrette"}
         naming = frozenset(word for word in parsed.food_words if word in self.naming_words)
-        self.usual_kind = USUAL_KIND.get(frozenset(parsed.food_words)) or USUAL_KIND.get(naming, frozenset())
+        self.usual_kind = next(
+            (USUAL_KIND[words] for words in (
+                frozenset(parsed.food_words), naming, frozenset(parsed.food_words) - ANY_MEAT_OR_FISH,
+            ) if words in USUAL_KIND),  # the last for "fish, salmon"
+            frozenset(),
+        )
         self.head_words = naming or frozenset(parsed.food_words)
         self.details = {word for word in modifiers if word in DETAILS or word in KNIFE_WORDS}
         self.preparation = modifiers - self.details
@@ -154,11 +162,17 @@ class Request:
         return 0
 
     def preparation_score(self, food_words: set[str]) -> float:
-        """The preparation words found; a similar way of cooking counts for half."""
-        return sum(
+        """The preparation words found; a similar way of cooking counts for half. A food cooked in
+        the way asked for is "cooked" too, also when its name leaves that word out: "potatoes,
+        cooked, roasted" are roasted ones before "boiled, cooked" ones."""
+        score = sum(
             1 if word in food_words else 0.5 if SIMILAR_COOKING.get(word) in food_words else 0
             for word in self.preparation
         )
+        ways = self.preparation & COOKED_WORDS - {"cooked"}
+        if "cooked" in self.preparation - food_words and ways & food_words:
+            score += 0.9
+        return score
 
 
 def is_dry_product(name: str) -> bool:
@@ -180,6 +194,9 @@ def _first_words(name: str) -> set[str]:
 
 
 def _has_unasked_brand(name: str, query: str) -> bool:
+    """A brand, or a restaurant's version, that the query does not name."""
+    if "restaurant" in name.lower() and "restaurant" not in query:
+        return True
     return any(brand.lower() not in query for brand in BRAND.findall(USDA_NOTE.sub("", name)))
 
 
@@ -247,7 +264,7 @@ def ranked(foods: list[Food], request: Request, require_all: bool) -> list[Food]
             hits,
             sum(matches),
             is_usual_kind or not _has_unasked_brand(food.name, request.raw),
-            request.preparation_score(food_words),
+            request.preparation_score(food_words & words_of(_IN_BRACKETS.sub("", food.name))),
             is_usual_kind,
             request.readiness(food.name),
             request.diet or not any(word in own_name for word in DIET_WORDS),
