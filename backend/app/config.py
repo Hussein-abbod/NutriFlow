@@ -40,7 +40,9 @@ class Settings(BaseSettings):
     GROQ_API_KEY: str = ""
     # Groq retires models; when calls fail with model_not_found, set a current one in .env.
     GROQ_MODEL: str = "openai/gpt-oss-120b"
-    GEMINI_API_KEY: str = ""
+    # Photos, meal text and the coach. Chosen for photos and meal text in evaluation/tables/findings.md.
+    OPENROUTER_API_KEY: str = ""
+    OPENROUTER_MODEL: str = "openai/gpt-6.2-sol"
     OPENAI_API_KEY: str = ""
 
     # Offline Arabic <-> English translation models (scripts/download_translation_models.py).

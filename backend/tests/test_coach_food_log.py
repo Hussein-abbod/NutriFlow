@@ -39,7 +39,7 @@ class ScriptedLLM:
 def parser(monkeypatch):
     def use(answer) -> ScriptedLLM:
         fake = ScriptedLLM(answer if isinstance(answer, str) else json.dumps(answer))
-        monkeypatch.setattr(food_report_parser, "get_groq_llm", lambda: fake)
+        monkeypatch.setattr(food_report_parser, "get_openrouter_llm", lambda: fake)
         return fake
 
     return use
@@ -48,7 +48,7 @@ def parser(monkeypatch):
 @pytest.fixture
 def coach(monkeypatch) -> ScriptedLLM:
     fake = ScriptedLLM("Coach answer")
-    monkeypatch.setattr(coach_agent, "get_groq_llm", lambda: fake)
+    monkeypatch.setattr(coach_agent, "get_openrouter_llm", lambda: fake)
     return fake
 
 
@@ -169,7 +169,7 @@ class FailingLLM:
 
 @pytest.mark.parametrize("llm", [None, FailingLLM()])
 def test_a_missing_or_failing_parser_falls_back_to_the_coach(client, auth_headers, coach, monkeypatch, llm):
-    monkeypatch.setattr(food_report_parser, "get_groq_llm", lambda: llm)
+    monkeypatch.setattr(food_report_parser, "get_openrouter_llm", lambda: llm)
     reply = say(client, auth_headers).json()
     assert (reply["content"], reply["food_draft"]) == ("Coach answer", None)
 

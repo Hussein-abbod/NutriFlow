@@ -4,7 +4,7 @@ Shared pytest fixtures.
 - Uses a separate test database: in-memory SQLite by default, or TEST_DATABASE_URL.
   The dev DATABASE_URL from .env is never used (env vars override .env).
 - Verified food staples are seeded into the local `foods` + `food_portions` tables.
-- Groq, Gemini, USDA and OpenFoodFacts are mocked; real outbound HTTP is blocked.
+- Groq, OpenRouter, USDA and OpenFoodFacts are mocked; real outbound HTTP is blocked.
 """
 
 import os
@@ -17,7 +17,7 @@ TEST_ENV = {
     "REFRESH_COOKIE_SECURE": "true",
     "REFRESH_COOKIE_SAMESITE": "strict",
     "GROQ_API_KEY": "",
-    "GEMINI_API_KEY": "",
+    "OPENROUTER_API_KEY": "",
     "OPENAI_API_KEY": "",
     "USDA_API_KEY": "test-usda-key",
     # Never load the real translation models; tests that need one use `fake_translator`.
@@ -230,13 +230,13 @@ def rate_limited():
 
 @pytest.fixture(autouse=True)
 def mock_external_services(monkeypatch):
-    """No test may reach Groq, Gemini, USDA or OpenFoodFacts."""
+    """No test may reach Groq, OpenRouter, USDA or OpenFoodFacts."""
     monkeypatch.setattr(llm_config, "get_groq_llm", lambda: None)
-    monkeypatch.setattr(llm_config, "get_gemini_llm", lambda: None)
+    monkeypatch.setattr(llm_config, "get_openrouter_llm", lambda: None)
     monkeypatch.setattr(advice_agent, "get_groq_llm", lambda: None)
-    monkeypatch.setattr(advice_agent, "get_gemini_llm", lambda: None)
-    monkeypatch.setattr(coach_agent, "get_groq_llm", lambda: None)
-    monkeypatch.setattr(food_report_parser, "get_groq_llm", lambda: None)
+    monkeypatch.setattr(advice_agent, "get_openrouter_llm", lambda: None)
+    monkeypatch.setattr(coach_agent, "get_openrouter_llm", lambda: None)
+    monkeypatch.setattr(food_report_parser, "get_openrouter_llm", lambda: None)
 
     async def fake_search_foods(query, page_size=10):
         return [dict(FAKE_USDA_FOOD, food_name=f"{query} (USDA)")]

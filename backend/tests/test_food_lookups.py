@@ -25,7 +25,7 @@ def b64(data: bytes) -> str:
 
 @pytest.fixture
 def identified(monkeypatch):
-    """Fake Gemini: records the MIME type it was given and returns two foods."""
+    """Fake recognition model: records the MIME type it was given and returns two foods."""
     calls = []
 
     async def fake_identify(image_base64, mime_type="image/jpeg"):

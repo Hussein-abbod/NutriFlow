@@ -1,6 +1,6 @@
 """
 Reads a coach chat message and, when the user reports food they ate or drank, extracts each
-food with its amount and unit (LangChain + Groq). Nutrients never come from the model: the
+food with its amount and unit (OpenRouter, OPENROUTER_MODEL). Nutrients never come from the model: the
 foods are matched against the verified local catalog by coach_food_service.
 """
 
@@ -11,7 +11,7 @@ import re
 
 from langchain_core.messages import HumanMessage, SystemMessage
 
-from app.services.llm_config import get_groq_llm
+from app.services.llm_config import get_openrouter_llm
 
 logger = logging.getLogger(__name__)
 
@@ -127,7 +127,7 @@ def to_report(parsed: dict | None, max_items: int) -> FoodReport | None:
 
 async def parse_food_report(message: str, max_items: int) -> FoodReport | None:
     """The foods the user reports eating, or None (not a report, no model, or a bad answer)."""
-    llm = get_groq_llm()
+    llm = get_openrouter_llm()
     if llm is None:
         return None
     try:

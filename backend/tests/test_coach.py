@@ -11,7 +11,7 @@ from tests.helpers import submit
 
 
 class FakeLLM:
-    """Stands in for ChatGroq: records every prompt and answers from a script."""
+    """Stands in for the chat model: records every prompt and answers from a script."""
 
     def __init__(self, replies=None, error: Exception | None = None):
         self.replies = list(replies or [])
@@ -29,7 +29,7 @@ class FakeLLM:
 @pytest.fixture
 def llm(monkeypatch) -> FakeLLM:
     fake = FakeLLM()
-    monkeypatch.setattr(coach_agent, "get_groq_llm", lambda: fake)
+    monkeypatch.setattr(coach_agent, "get_openrouter_llm", lambda: fake)
     return fake
 
 
@@ -116,9 +116,9 @@ def test_a_2000_character_message_is_accepted(client, auth_headers, llm):
     assert ask(client, auth_headers, "x" * 2000).status_code == 200
 
 
-@pytest.mark.parametrize("fake", [None, FakeLLM(error=RuntimeError("groq down")), FakeLLM(replies=["   "])])
+@pytest.mark.parametrize("fake", [None, FakeLLM(error=RuntimeError("provider down")), FakeLLM(replies=["   "])])
 def test_unavailable_model_is_a_503_and_nothing_is_stored(client, auth_headers, monkeypatch, fake):
-    monkeypatch.setattr(coach_agent, "get_groq_llm", lambda: fake)
+    monkeypatch.setattr(coach_agent, "get_openrouter_llm", lambda: fake)
     response = ask(client, auth_headers)
     assert response.status_code == 503
     assert response.json() == {"detail": "Coach AI is unavailable right now. Please try again in a moment."}

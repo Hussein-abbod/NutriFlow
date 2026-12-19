@@ -1,7 +1,6 @@
 """
-Post-meal AI advice agent for NutriFlow.
-Uses LangChain + Groq (GROQ_MODEL) to generate
-short, personalised feedback about a logged meal, in the user's language.
+The AI calls about one meal: short, personalised advice after it is logged (Groq, GROQ_MODEL), in
+the user's language, and naming the foods in a photo or a written meal (OpenRouter, OPENROUTER_MODEL).
 """
 
 import logging
@@ -9,7 +8,7 @@ import logging
 from langchain_core.messages import HumanMessage, SystemMessage
 
 from app.services import allergy_guard, food_recognition
-from app.services.llm_config import get_gemini_llm, get_groq_llm
+from app.services.llm_config import get_groq_llm, get_openrouter_llm
 from app.utils.language import LANGUAGE_INSTRUCTIONS, Language
 from app.utils.translations import meal_name
 
@@ -92,10 +91,10 @@ def generate_meal_advice(
 
 async def identify_foods_from_image(image_base64: str, mime_type: str = "image/jpeg") -> list[dict]:
     """
-    Use Gemini to identify food items from a base64 image (already validated by the caller).
+    Identify food items from a base64 image (already validated by the caller).
     Returns a list of dicts: [{food_name, estimated_quantity, unit}], empty when the AI fails.
     """
-    llm = get_gemini_llm()
+    llm = get_openrouter_llm()
     if llm is None:
         return []
     try:
@@ -108,11 +107,11 @@ async def identify_foods_from_image(image_base64: str, mime_type: str = "image/j
 
 async def parse_food_text(text: str) -> list[dict]:
     """
-    Use Groq to parse a free-text meal description into [{food_name, quantity, unit}].
+    Parse a free-text meal description into [{food_name, quantity, unit}].
     When the AI fails, the whole text comes back as one 100 g food to search for.
     """
     as_one_food = [{"food_name": text, "quantity": 100.0, "unit": "g"}]
-    llm = get_groq_llm()
+    llm = get_openrouter_llm()
     if llm is None:
         return as_one_food
     try:

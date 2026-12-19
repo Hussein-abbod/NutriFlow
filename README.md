@@ -5,7 +5,7 @@
 Tracking daily nutrition is often tedious, requiring users to manually search for ingredients, measure portions, and calculate macronutrients. NutriFlow eliminates this friction by leveraging AI and image recognition to seamlessly log meals. Additionally, it provides a personalised, conversational AI coach to keep users motivated and on track with their specific health goals, making mindful eating accessible and engaging.
 
 ## 🌟 Key Features
-- **AI Food Logging**: Take a photo of your meal and let Gemini Vision identify it, or parse natural text ("2 eggs and toast") using Groq.
+- **AI Food Logging**: Take a photo of your meal and let the AI name the foods and amounts, or write it in your own words ("2 eggs and toast").
 - **Barcode Scanning**: Scan product barcodes with the phone camera (or type the number) to pull nutrition data from USDA FoodData Central.
 - **Coach AI**: A conversational AI coach that knows your goals, intake and allergies, remembers the conversation, and can discuss the advice you got for a meal.
 - **Dynamic Goals**: Realistic calorie and macronutrient targets from your body metrics and weight goal (gain / lose / maintain); extend or reset a goal at any time.
@@ -24,7 +24,7 @@ Tracking daily nutrition is often tedious, requiring users to manually search fo
 
 - **Web app (main client)** — `frontend/`: React 18, TypeScript (strict), Vite, PWA (vite-plugin-pwa / Workbox), React Router, TanStack Query, Zustand, react-hook-form + zod, Recharts, @zxing/browser (barcodes), CSS Modules with design tokens. Tests: Vitest, React Testing Library, MSW, Playwright.
 - **Backend** — `backend/`: Python, FastAPI, SQLAlchemy, Alembic, MySQL, LangChain, slowapi (rate limits). Tests: pytest.
-- **AI providers**: Groq (Llama 3.3 70B) for text parsing, advice and the coach; Google Gemini for photos.
+- **AI providers**: GPT-6.2 Sol through OpenRouter for photos, meal text and the coach; GPT-OSS 120B on Groq for the advice after a meal.
 - **Food data**: USDA FoodData Central (free public API).
 
 ## 🏗️ Architecture Flow
@@ -34,8 +34,8 @@ graph TD
     A -.->|later: same code in a Capacitor shell| N[Android / iOS apps]
     B --> C[(MySQL Database)]
     B --> D{AI & External APIs}
-    D -->|Text parsing / advice / coach| E[Groq Llama 3.3]
-    D -->|Image recognition| F[Google Gemini Vision]
+    D -->|Meal advice| E[Groq GPT-OSS 120B]
+    D -->|Photos / meal text / coach| F[OpenRouter GPT-6.2 Sol]
     D -->|Food & barcode lookup| G[USDA FoodData Central]
 ```
 
@@ -75,7 +75,7 @@ Important `.env` values (see `backend/.env.example` for all of them):
 | `REFRESH_COOKIE_SECURE` / `REFRESH_COOKIE_SAMESITE` | Refresh-cookie flags (`true` / `strict` by default) |
 | `USDA_API_KEY` | https://api.data.gov/signup (`DEMO_KEY` works with low limits) |
 | `GROQ_API_KEY` | https://console.groq.com/keys |
-| `GEMINI_API_KEY` | https://aistudio.google.com/ |
+| `OPENROUTER_API_KEY` | https://openrouter.ai/keys (photos, meal text and the coach; paid, so set a spending limit) |
 
 ### 3. Web app (Node 20+)
 ```bash
@@ -121,27 +121,26 @@ All routes except the health checks, register, login, refresh and logout need `A
 
 Auth, the AI endpoints and password changes are rate-limited.
 
-## 🧠 Upgrading AI Models
-NutriFlow currently uses free-tier API keys for high performance at zero cost. If you wish to upgrade to paid models:
+## 🧠 AI models
+| Used for | Model | Setting |
+| --- | --- | --- |
+| Foods in a photo, a written meal or a coach message | GPT-6.2 Sol through OpenRouter (paid) | `OPENROUTER_MODEL` |
+| Coach answers | GPT-6.2 Sol through OpenRouter (paid) | `OPENROUTER_MODEL` |
+| Advice after a logged meal | GPT-OSS 120B on Groq | `GROQ_MODEL` |
 
-1. **Groq to OpenAI (GPT-4o)**:
-   In `backend/app/services/llm_config.py`, replace `ChatGroq` with:
-   ```python
-   from langchain_openai import ChatOpenAI
-   return ChatOpenAI(model="gpt-4o", api_key=settings.OPENAI_API_KEY)
-   ```
+GPT-6.2 Sol was chosen by comparing four models on photos and written meals with known values. The coach was not part of that test: it uses other prompts. In the test it cost about $0.25 per 100 photos and $0.16 per 100 written meals. Both models can be changed in `backend/.env`; the results below are only for the model above.
 
-2. **Gemini Flash to Pro**:
-   In `backend/app/services/llm_config.py`, change the model string:
-   ```python
-   model="gemini-2.5-pro"
-   ```
+## 📈 Results
+Measured on 100 photos and 100 written meals that were not used before (details and limits: [evaluation/tables/findings.md](evaluation/tables/findings.md)):
 
-## 📈 Results / Metrics
-- **Lightning-Fast AI Vision:** Seamlessly identifies complex meals and calculates macro estimates in under **3.5 seconds** using Gemini Vision.
-- **Real-Time Coaching:** LangChain and Groq integration delivers highly accurate, personalized dietary advice with an average response time of **<2.5 seconds**.
-- **Accuracy:** Successfully parsed 95%+ of natural language food queries ("2 eggs, toast, and black coffee") without manual correction during beta testing.
-- **Reliable Data:** Barcode scanning successfully fetches 100% of recognized USDA-verified products instantly.
+| Mean calorie error per meal | Photos | Written meals |
+| --- | --- | --- |
+| NutriFlow (AI names the foods, USDA catalog gives the nutrients) | 104 kcal | 16 kcal |
+| Asking the AI for the nutrients directly | 86 kcal | 20 kcal |
+
+- On photos, asking the AI directly was significantly more accurate. On written meals there was no significant difference.
+- With the true foods and weights, the catalog alone is only 12-15 kcal off: most of the photo error comes from reading the photo.
+- A typical answer took about 2.5 seconds for a photo and 1.8 seconds for a written meal.
 
 ## 📲 Next: Capacitor for Android / iOS
 The web app was written to be wrapped by [Capacitor](https://capacitorjs.com/) without rewrites:

@@ -15,7 +15,7 @@ from app.config import get_settings
 from app.utils.language import request_language
 from app.utils.translations import translate
 
-# Endpoints that call Groq / Gemini / USDA (paid or quota-limited services).
+# Endpoints that call Groq / OpenRouter / USDA (paid or quota-limited services).
 AI_RATE_LIMIT = "20/minute"
 
 limiter = Limiter(

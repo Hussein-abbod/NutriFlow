@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test';
 import { signUpAndOnboard } from './helpers';
 
 /**
- * Real backend + MySQL; USDA / Groq / Gemini are the fixed fakes of backend/tests/e2e_server.py
+ * Real backend + MySQL; USDA / Groq / OpenRouter are the fixed fakes of backend/tests/e2e_server.py
  * (rice = 130 kcal per 100 g; advice "Solid <meal>: <kcal> kcal. You have <left> kcal left today.").
  * Daily target from the onboarding answers: 1651 kcal; lunch share 35 % = 578 kcal.
  */

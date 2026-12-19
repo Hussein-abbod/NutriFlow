@@ -1,5 +1,5 @@
 """
-Coach AI agent for NutriFlow: LangChain + Groq with the user's data as context.
+Coach AI agent for NutriFlow: LangChain + OpenRouter (OPENROUTER_MODEL) with the user's data as context.
 
 The conversation memory is the stored chat history (passed in by coach_service), so it
 survives restarts, is shared by all workers and is gone when the user clears the chat.
@@ -18,7 +18,7 @@ from app.models.food_log import FoodLog
 from app.models.goal import Goal
 from app.models.user import User
 from app.services import allergy_guard, food_catalog_service
-from app.services.llm_config import get_groq_llm
+from app.services.llm_config import get_openrouter_llm
 from app.utils.language import LANGUAGE_INSTRUCTIONS, Language
 
 logger = logging.getLogger(__name__)
@@ -161,7 +161,7 @@ async def generate_reply(
     user_context: str, history: Sequence[CoachMessage], message: str, language: Language = "en"
 ) -> str:
     """The coach's answer to `message` in `language`, given the earlier chat. Raises CoachUnavailableError."""
-    llm = get_groq_llm()
+    llm = get_openrouter_llm()
     if llm is None:
         raise CoachUnavailableError("No language model configured.")
     prompt = [

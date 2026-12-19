@@ -73,12 +73,12 @@ def test_advice_falls_back_when_the_model_fails(monkeypatch, llm):
     ],
 )
 def test_photo_answers(monkeypatch, content, expected):
-    monkeypatch.setattr(advice_agent, "get_gemini_llm", lambda: FakeLLM(content))
+    monkeypatch.setattr(advice_agent, "get_openrouter_llm", lambda: FakeLLM(content))
     assert asyncio.run(advice_agent.identify_foods_from_image("aaaa")) == expected
 
 
 def test_a_failed_photo_call_gives_no_foods(monkeypatch):
-    monkeypatch.setattr(advice_agent, "get_gemini_llm", lambda: FakeLLM(error=RuntimeError("down")))
+    monkeypatch.setattr(advice_agent, "get_openrouter_llm", lambda: FakeLLM(error=RuntimeError("down")))
     assert asyncio.run(advice_agent.identify_foods_from_image("aaaa")) == []
 
 
@@ -87,7 +87,7 @@ def test_a_failed_photo_call_gives_no_foods(monkeypatch):
 
 def test_text_answer(monkeypatch):
     answer = '[{"food_name": "egg, whole", "quantity": 2, "unit": "EGG"}, {"food_name": "rice", "quantity": -5}, {"food_name": ""}]'
-    monkeypatch.setattr(advice_agent, "get_groq_llm", lambda: FakeLLM(answer))
+    monkeypatch.setattr(advice_agent, "get_openrouter_llm", lambda: FakeLLM(answer))
     assert asyncio.run(advice_agent.parse_food_text("2 eggs and rice")) == [
         {"food_name": "egg, whole", "quantity": 2.0, "unit": "egg"},
         {"food_name": "rice", "quantity": 100.0, "unit": "g"},
@@ -96,7 +96,7 @@ def test_text_answer(monkeypatch):
 
 @pytest.mark.parametrize("llm", [None, FakeLLM("sorry"), FakeLLM("[]"), FakeLLM(error=RuntimeError("down"))])
 def test_unreadable_text_becomes_one_food(monkeypatch, llm):
-    monkeypatch.setattr(advice_agent, "get_groq_llm", lambda: llm)
+    monkeypatch.setattr(advice_agent, "get_openrouter_llm", lambda: llm)
     assert asyncio.run(advice_agent.parse_food_text("my lunch")) == [
         {"food_name": "my lunch", "quantity": 100.0, "unit": "g"}
     ]

@@ -152,7 +152,7 @@ def test_a_coach_draft_in_arabic_has_arabic_names(client, auth_headers, monkeypa
                    "quantity": 1, "unit": "breast"}],
     }
     parser = ScriptedLLM(json.dumps(report))
-    monkeypatch.setattr(food_report_parser, "get_groq_llm", lambda: parser)
+    monkeypatch.setattr(food_report_parser, "get_openrouter_llm", lambda: parser)
     response = client.post(
         "/coach/message", json={"message": "أكلت صدر دجاج", "local_hour": 13}, headers=auth_headers
     )

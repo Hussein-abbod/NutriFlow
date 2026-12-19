@@ -1,6 +1,6 @@
 """
 Backend for the Playwright E2E tests: the real app and the real database (DATABASE_URL from
-.env), with canonical verified E2E foods ensured in the local `foods` table and Groq, Gemini
+.env), with canonical verified E2E foods ensured in the local `foods` table and Groq, OpenRouter
 and external barcode APIs replaced by deterministic offline fakes.
 
     venv/Scripts/python -m uvicorn tests.e2e_server:app --port 8001

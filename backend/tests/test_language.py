@@ -33,7 +33,7 @@ class ScriptedLLM:
 @pytest.fixture
 def coach(monkeypatch) -> ScriptedLLM:
     fake = ScriptedLLM("جواب المدرب")
-    monkeypatch.setattr(coach_agent, "get_groq_llm", lambda: fake)
+    monkeypatch.setattr(coach_agent, "get_openrouter_llm", lambda: fake)
     return fake
 
 
@@ -41,7 +41,7 @@ def coach(monkeypatch) -> ScriptedLLM:
 def parser(monkeypatch):
     def use(answer: dict) -> ScriptedLLM:
         fake = ScriptedLLM(json.dumps(answer, ensure_ascii=False))
-        monkeypatch.setattr(food_report_parser, "get_groq_llm", lambda: fake)
+        monkeypatch.setattr(food_report_parser, "get_openrouter_llm", lambda: fake)
         return fake
 
     return use
