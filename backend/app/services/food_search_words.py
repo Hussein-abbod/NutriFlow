@@ -41,6 +41,7 @@ ALIASES: dict[str, str] = {
     "hot chocolate": "hot cocoa milk",
     "cocoa": "cocoa dry powder",
     "coriander": "cilantro leaves",
+    "whey protein": "protein powder whey based",
     "bacon": "pork cured bacon cooked",
     "berries": "raspberries",  # see "mixed berries" below
     "pepper": "pepper black",  # the spice; the vegetable is "peppers" or "bell pepper"
@@ -72,6 +73,8 @@ PHRASES: dict[str, str] = {
     "jam": "jams and preserves",
     "mint leaves": "spearmint",
     "lemon zest": "lemon peel",
+    "whey protein shake": "meal replacement high protein shake",  # a drink, not powder or a milkshake
+    "whey shake": "meal replacement high protein shake",
     "protein shake": "meal replacement high protein shake",
     "vegetarian burger": "veggie burger",
     "ramen noodles": "egg noodles",

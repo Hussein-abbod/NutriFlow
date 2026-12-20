@@ -6,7 +6,12 @@ import pytest
 from app.models.food import Food
 from app.services import food_search
 
+PROTEIN_SHAKE = "SLIMFAST, Meal replacement, High Protein Shake, Ready-To-Drink, 3-2-1 plan"
 CATALOG = (
+    PROTEIN_SHAKE,
+    "Protein powder whey based",
+    "Shake, fast food, strawberry",
+    "UNILEVER, SLIMFAST Shake Mix, high protein, whey powder, 3-2-1 Plan,",
     "Alcoholic beverage, beer, regular, all",
     "Alcoholic beverage, wine, table, red",
     "Amaranth grain, cooked",
@@ -260,6 +265,12 @@ CHIA_PUDDING = "Puddings, rice, ready-to-eat"
         # No brand nobody asked for.
         ("pizza, cheese, baked", "Pizza, cheese topping, regular crust, frozen, cooked"),
         ("digiorno cheese pizza", "DIGIORNO Pizza, cheese topping, rising crust, frozen, baked"),
+        # A protein drink is neither a milkshake nor its powder.
+        ("whey protein shake", PROTEIN_SHAKE),
+        ("whey protein shake, prepared with water", PROTEIN_SHAKE),
+        ("protein shake", PROTEIN_SHAKE),
+        ("whey protein", "Protein powder whey based"),
+        ("strawberry milkshake", "Shake, fast food, strawberry"),
         # Other ways to write berries.
         ("berries, raw, variety unspecified", "Raspberries, raw"),
         ("berries, blue, raw", "Blueberries, raw"),

@@ -40,6 +40,8 @@ from app.services.food_search_words import (
 )
 
 _WORD = re.compile(r"[a-z0-9%]+")
+# How a drink is made, not a food it is served with ("protein shake, mixed with water").
+_MADE_WITH_WATER = re.compile(r",?\s*\b(?:prepared|mixed|made|blended)\s+with\s+water\b")
 CANDIDATE_LIMIT = 1500
 _TYPO_CUTOFF = 0.8
 
@@ -53,7 +55,7 @@ _PHRASES = [
 
 def _catalog_text(query: str) -> str:
     """The query in catalog words: ALIASES and PHRASES apply to the part before "with"."""
-    low = query.lower().strip()
+    low = _MADE_WITH_WATER.sub("", query.lower()).strip()
     main, with_word, extras = ALIASES.get(low, low).partition(" with ")
     main = ALIASES.get(main, main)
     words = _WORD.findall(main)
