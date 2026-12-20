@@ -28,6 +28,9 @@ DEFAULT_PROTEIN_TARGET = 50
 
 MEALS = ("breakfast", "lunch", "snack", "dinner")
 
+# How many earlier tips the advice model sees, so that it does not repeat them.
+RECENT_ADVICE_LIMIT = 5
+
 # How many of the newest logged items are scanned for distinct recent foods.
 RECENT_SCAN_LIMIT = 500
 
@@ -62,6 +65,17 @@ def _allergies(user: User) -> list[str]:
     return [str(allergy) for allergy in allergies] if isinstance(allergies, list) else []
 
 
+def _recent_advice(db: Session, user: User, log: FoodLog) -> list[str]:
+    """The advice the user got for the meals logged before this one, newest first."""
+    rows = (
+        db.query(FoodLog.ai_advice)
+        .filter(FoodLog.user_id == user.id, FoodLog.id < log.id, FoodLog.ai_advice.isnot(None))
+        .order_by(FoodLog.id.desc())
+        .limit(RECENT_ADVICE_LIMIT)
+    )
+    return [advice for (advice,) in rows]
+
+
 def _meal_advice(db: Session, user: User, log: FoodLog, language: Language) -> str:
     day_logs = _day_logs(db, user, log.log_date)
     eaten_calories = sum(day_log.total_calories or 0 for day_log in day_logs)
@@ -78,6 +92,7 @@ def _meal_advice(db: Session, user: User, log: FoodLog, language: Language) -> s
         goal_type=_enum_value(user.goal_type or "maintain_weight"),
         allergies=_allergies(user),
         language=language,
+        recent_advice=_recent_advice(db, user, log),
     )
 
 

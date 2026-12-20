@@ -59,6 +59,44 @@ def test_advice_falls_back_when_the_model_fails(monkeypatch, llm):
     assert advice(monkeypatch, llm).startswith("You logged lunch with 260 kcal.")
 
 
+def advice_request(**changes) -> tuple[str, str]:
+    """(system prompt, user prompt) for a logged meal."""
+    meal = {"meal_type": "lunch", "food_items_summary": "Rice (200g)", "calories": 260, "protein": 5, "carbs": 56,
+            "fat": 1, "remaining_calories": 740.4, "remaining_protein": 45, "goal_type": "lose_weight", "allergies": []}
+    system, user = advice_agent.meal_advice_messages(**(meal | changes))
+    return system.content, user.content
+
+
+def test_the_model_is_told_what_is_left_and_the_allergies():
+    _, request = advice_request(allergies=["Eggs", "Soy"])
+    assert "Remaining today: 740kcal, 45g protein." in request
+    assert "Allergies: Eggs, Soy." in request
+
+
+@pytest.mark.parametrize(
+    "meal_type, left, expected",
+    [
+        ("breakfast", 1500, "about half of the calories left"),
+        ("lunch", 700, "dinner, the last main meal"),
+        ("dinner", 300, "no other big meal"),
+        ("snack", 700, "the next meal"),
+        ("lunch", 0, "used up"),
+        ("dinner", 49, "used up"),
+    ],
+)
+def test_the_suggestion_depends_on_the_meal_and_the_room_left(meal_type, left, expected):
+    system, _ = advice_request(meal_type=meal_type, remaining_calories=left)
+    assert expected in system
+
+
+def test_earlier_tips_are_shown_only_when_there_are_some():
+    assert "last tips" not in advice_request()[1]
+    _, request = advice_request(recent_advice=["Try\nsoup.", "x" * 1000])
+    assert "- Try soup.\n" in request
+    assert "x" * advice_agent.RECENT_TIP_MAX_LENGTH in request
+    assert "x" * (advice_agent.RECENT_TIP_MAX_LENGTH + 1) not in request
+
+
 # ---------- Photo ----------
 
 

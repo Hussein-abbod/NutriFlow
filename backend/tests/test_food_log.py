@@ -84,6 +84,23 @@ def test_advice_uses_the_logged_day_and_the_users_goal(client, onboarded_headers
     assert advice_args["remaining_calories"] == pytest.approx(target - 172)
 
 
+def test_advice_gets_the_users_own_last_five_tips(client, onboarded_headers, other_auth_headers, monkeypatch):
+    seen = []
+
+    def fake_advice(**kwargs):
+        seen.append(kwargs["recent_advice"])
+        return f"Tip {len(seen)}"
+
+    monkeypatch.setattr(advice_agent, "generate_meal_advice", fake_advice)
+    assert submit(client, other_auth_headers).status_code == 200
+    for _ in range(7):
+        assert submit(client, onboarded_headers).status_code == 200
+
+    assert seen[1] == []  # another user's tip is never shown
+    assert seen[2] == ["Tip 2"]
+    assert seen[-1] == ["Tip 7", "Tip 6", "Tip 5", "Tip 4", "Tip 3"]
+
+
 def test_submitted_meal_updates_the_dashboard(client, onboarded_headers):
     submit(client, onboarded_headers)
     today = client.get("/dashboard/today", headers=onboarded_headers).json()

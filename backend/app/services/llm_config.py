@@ -34,8 +34,9 @@ def get_groq_llm():
             model=settings.GROQ_MODEL,
             api_key=settings.GROQ_API_KEY,
             temperature=0.3,
-            # Reasoning models spend part of this on thinking; too low leaves an empty reply.
-            max_tokens=1024,
+            # Thinking counts towards this, and adding up a meal's calories takes a lot of it: with
+            # 1,024 half of the trial answers came back empty or cut off.
+            max_tokens=4000,
         )
     except Exception:
         return None
