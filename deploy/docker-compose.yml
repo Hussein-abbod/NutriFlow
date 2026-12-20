@@ -42,8 +42,6 @@ services:
       REFRESH_COOKIE_SAMESITE: strict
       RATE_LIMIT_ENABLED: "true"
       USDA_API_KEY: ${USDA_API_KEY:-DEMO_KEY}
-      GROQ_API_KEY: ${GROQ_API_KEY:-}
-      GROQ_MODEL: ${GROQ_MODEL:-openai/gpt-oss-120b}
       OPENROUTER_API_KEY: ${OPENROUTER_API_KEY:-}
       OPENROUTER_MODEL: ${OPENROUTER_MODEL:-openai/gpt-6.2-sol}
       OPENAI_API_KEY: ${OPENAI_API_KEY:-}

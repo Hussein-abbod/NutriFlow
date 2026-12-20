@@ -4,7 +4,7 @@ Shared pytest fixtures.
 - Uses a separate test database: in-memory SQLite by default, or TEST_DATABASE_URL.
   The dev DATABASE_URL from .env is never used (env vars override .env).
 - Verified food staples are seeded into the local `foods` + `food_portions` tables.
-- Groq, OpenRouter, USDA and OpenFoodFacts are mocked; real outbound HTTP is blocked.
+- OpenRouter, USDA and OpenFoodFacts are mocked; real outbound HTTP is blocked.
 """
 
 import os
@@ -16,7 +16,6 @@ TEST_ENV = {
     "RATE_LIMIT_ENABLED": "false",
     "REFRESH_COOKIE_SECURE": "true",
     "REFRESH_COOKIE_SAMESITE": "strict",
-    "GROQ_API_KEY": "",
     "OPENROUTER_API_KEY": "",
     "OPENAI_API_KEY": "",
     "USDA_API_KEY": "test-usda-key",
@@ -230,10 +229,8 @@ def rate_limited():
 
 @pytest.fixture(autouse=True)
 def mock_external_services(monkeypatch):
-    """No test may reach Groq, OpenRouter, USDA or OpenFoodFacts."""
-    monkeypatch.setattr(llm_config, "get_groq_llm", lambda: None)
+    """No test may reach OpenRouter, USDA or OpenFoodFacts."""
     monkeypatch.setattr(llm_config, "get_openrouter_llm", lambda: None)
-    monkeypatch.setattr(advice_agent, "get_groq_llm", lambda: None)
     monkeypatch.setattr(advice_agent, "get_openrouter_llm", lambda: None)
     monkeypatch.setattr(coach_agent, "get_openrouter_llm", lambda: None)
     monkeypatch.setattr(food_report_parser, "get_openrouter_llm", lambda: None)

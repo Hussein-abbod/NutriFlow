@@ -1,6 +1,6 @@
 """
-The AI calls about one meal: short, personalised advice after it is logged (Groq, GROQ_MODEL), in
-the user's language, and naming the foods in a photo or a written meal (OpenRouter, OPENROUTER_MODEL).
+The AI calls about one meal: short, personalised advice after it is logged, in the user's language,
+and naming the foods in a photo or a written meal.
 """
 
 import logging
@@ -9,7 +9,7 @@ from collections.abc import Sequence
 from langchain_core.messages import BaseMessage, HumanMessage, SystemMessage
 
 from app.services import allergy_guard, food_recognition
-from app.services.llm_config import get_groq_llm, get_openrouter_llm
+from app.services.llm_config import get_openrouter_llm
 from app.utils.language import LANGUAGE_INSTRUCTIONS, Language
 from app.utils.translations import meal_name
 
@@ -131,7 +131,7 @@ def generate_meal_advice(
     new one is different.
     Falls back to a static message if the LLM is unavailable or suggests an allergen.
     """
-    llm = get_groq_llm()
+    llm = get_openrouter_llm()
     if llm is None:
         return _fallback_advice(meal_type, calories, remaining_calories, language)
 

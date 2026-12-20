@@ -5,13 +5,11 @@ import json
 
 import httpx
 import pytest
-from langchain_core.messages import AIMessage
 
 from app.models.coach_message import CoachMessage, MessageRole
 from app.services import advice_agent, coach_agent, food_recognition, food_report_parser, llm_config
 
-# conftest replaces these in every test; keep the real ones. Building a client makes no network call.
-real_get_groq_llm = llm_config.get_groq_llm
+# conftest replaces these in every test; keep the real one. Building a client makes no network call.
 real_get_openrouter_llm = llm_config.get_openrouter_llm
 
 TESTED_SETTINGS = {"model": "openai/gpt-6.2-sol", "reasoning": {"effort": "low"}, "max_tokens": 4000}
@@ -37,6 +35,11 @@ class FakeOpenRouter:
         self.requests.append(request)
         return self.answer
 
+    def handle_sync(self, request: httpx.Request) -> httpx.Response:
+        request.read()
+        self.requests.append(request)
+        return self.answer
+
 
 def sent(request: httpx.Request) -> tuple[dict, list[dict]]:
     """(model and settings, messages) of a request."""
@@ -49,26 +52,11 @@ def sent(request: httpx.Request) -> tuple[dict, list[dict]]:
 def openrouter(monkeypatch) -> FakeOpenRouter:
     server = FakeOpenRouter()
     monkeypatch.setattr(httpx.AsyncHTTPTransport, "handle_async_request", lambda _, request: server.handle(request))
+    monkeypatch.setattr(httpx.HTTPTransport, "handle_request", lambda _, request: server.handle_sync(request))
     monkeypatch.setattr(llm_config.settings, "OPENROUTER_API_KEY", "sk-or-test")
     for module in (advice_agent, coach_agent, food_report_parser):
         monkeypatch.setattr(module, "get_openrouter_llm", real_get_openrouter_llm)
     return server
-
-
-def test_groq_llm_uses_the_configured_model(monkeypatch):
-    monkeypatch.setattr(llm_config.settings, "GROQ_API_KEY", "gsk_test")
-    monkeypatch.setattr(llm_config.settings, "GROQ_MODEL", "openai/gpt-oss-20b")
-
-    llm = real_get_groq_llm()
-
-    assert llm is not None
-    assert llm.model_name == "openai/gpt-oss-20b"
-
-
-def test_groq_llm_is_off_without_a_key(monkeypatch):
-    monkeypatch.setattr(llm_config.settings, "GROQ_API_KEY", "")
-
-    assert real_get_groq_llm() is None
 
 
 def test_openrouter_is_off_without_a_key(monkeypatch):
@@ -127,19 +115,21 @@ def test_coach_answers_use_the_same_model(openrouter):
     assert [message["role"] for message in messages] == ["system", "user", "assistant", "user"]
 
 
-def test_meal_advice_stays_on_groq(openrouter, monkeypatch):
-    class Groq:
-        def invoke(self, messages):
-            return AIMessage(content="Good lunch. Try fish for dinner.")
+MEAL = {
+    "meal_type": "lunch", "food_items_summary": "Rice (200g)", "calories": 260, "protein": 5, "carbs": 56, "fat": 1,
+    "remaining_calories": 1740, "remaining_protein": 45, "goal_type": "lose_weight", "allergies": [],
+}
 
-    monkeypatch.setattr(advice_agent, "get_groq_llm", Groq)
-    advice = advice_agent.generate_meal_advice(
-        meal_type="lunch", food_items_summary="Rice (200g)", calories=260, protein=5, carbs=56, fat=1,
-        remaining_calories=1740, remaining_protein=45, goal_type="lose_weight", allergies=[],
-    )
 
-    assert advice == "Good lunch. Try fish for dinner."
-    assert openrouter.requests == []
+def test_meal_advice_uses_the_same_model(openrouter):
+    openrouter.say("Good lunch. Try fish for dinner.")
+
+    assert advice_agent.generate_meal_advice(**MEAL) == "Good lunch. Try fish for dinner."
+    settings, messages = sent(openrouter.requests[0])
+    assert settings == TESTED_SETTINGS
+    assert [message["content"] for message in messages] == [
+        message.content for message in advice_agent.meal_advice_messages(**MEAL)
+    ]
 
 
 @pytest.mark.parametrize(
@@ -159,6 +149,7 @@ def test_openrouter_errors_use_the_fallback_and_hide_the_key(openrouter, caplog,
         {"food_name": "my lunch", "quantity": 100.0, "unit": "g"}
     ]
     assert asyncio.run(food_report_parser.parse_food_report("I ate 2 eggs", max_items=5)) is None
+    assert advice_agent.generate_meal_advice(**MEAL).startswith("You logged lunch with 260 kcal.")
     with pytest.raises(coach_agent.CoachUnavailableError):
         asyncio.run(coach_agent.generate_reply("CONTEXT", [], "Dinner?"))
     assert "recognition failed" in caplog.text

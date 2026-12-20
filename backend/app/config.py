@@ -37,10 +37,7 @@ class Settings(BaseSettings):
 
     # External API keys
     USDA_API_KEY: str = "DEMO_KEY"  # Free at: https://api.data.gov/signup
-    GROQ_API_KEY: str = ""
-    # Groq retires models; when calls fail with model_not_found, set a current one in .env.
-    GROQ_MODEL: str = "openai/gpt-oss-120b"
-    # Photos, meal text and the coach. Chosen for photos and meal text in evaluation/tables/findings.md.
+    # The model of every AI function. Chosen for photos and meal text in evaluation/tables/findings.md.
     OPENROUTER_API_KEY: str = ""
     OPENROUTER_MODEL: str = "openai/gpt-6.2-sol"
     OPENAI_API_KEY: str = ""

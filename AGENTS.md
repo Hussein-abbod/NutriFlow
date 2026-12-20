@@ -10,7 +10,7 @@ NutriFlow is an AI-driven nutrition tracking app (FYP project).
 
 | Folder | What it is |
 | --- | --- |
-| `backend/` | Python · FastAPI · SQLAlchemy · MySQL · Alembic · LangChain (Groq, OpenRouter) · USDA API |
+| `backend/` | Python · FastAPI · SQLAlchemy · MySQL · Alembic · LangChain (OpenRouter) · USDA API |
 | `frontend/` | React · TypeScript · Vite · PWA (to be wrapped with Capacitor for Android/iOS) |
 | `screenshots/` | App screenshots used in the README |
 
@@ -142,7 +142,7 @@ Errors are always `{"detail": "..."}` (422 → list of `{loc, msg, type}`).
 
 - Frontend: Vitest (utils, hooks, schemas), Testing Library (components), MSW (API mocking),
   Playwright (main user flows against the real backend).
-- Backend: pytest + `TestClient` in `backend/tests/`, in-memory SQLite, Groq/OpenRouter/USDA mocked.
+- Backend: pytest + `TestClient` in `backend/tests/`, in-memory SQLite, OpenRouter/USDA mocked.
   Test happy path, 422, 401/403, and that other users' data is not accessible.
 
 ### Run only the tests the change needs

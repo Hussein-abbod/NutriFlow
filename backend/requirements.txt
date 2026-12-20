@@ -15,7 +15,6 @@ python-multipart==0.0.12
 
 # Task 3 — AI & Food Data
 langchain==0.3.25
-langchain-groq==0.3.2
 langchain-openai==0.3.35
 httpx==0.28.1
 pillow==11.2.1

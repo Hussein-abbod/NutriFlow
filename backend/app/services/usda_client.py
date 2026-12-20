@@ -148,7 +148,7 @@ async def search_foods(query: str, page_size: int = 10) -> list[dict]:
     Returns a simplified list of food results.
     """
     # Normalise common food words to better USDA search terms.
-    # Also try the first segment of compound Groq-style queries like 'egg, whole, raw' -> 'egg'
+    # Also try the first segment of compound queries from the AI like 'egg, whole, raw' -> 'egg'
     q_lower = query.lower().strip()
     first_segment = q_lower.split(",")[0].strip()
     normalised_query = (

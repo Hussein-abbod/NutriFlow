@@ -1,10 +1,7 @@
 """
-LLM configuration for NutriFlow.
-
-Initializes:
-  - OpenRouter (OPENROUTER_MODEL, default openai/gpt-6.2-sol) — foods in a photo, a written meal or
-    a chat message, and the coach's answers
-  - Groq (GROQ_MODEL, default openai/gpt-oss-120b)            — advice after a logged meal
+LLM configuration for NutriFlow. Every AI function uses one model through OpenRouter
+(OPENROUTER_MODEL, default openai/gpt-6.2-sol): foods in a photo, a written meal or a chat message,
+the advice after a logged meal, and the coach's answers.
 """
 
 import logging
@@ -24,28 +21,10 @@ OPENROUTER_TIMEOUT_SECONDS = 25
 OPENROUTER_RETRIES = 1
 
 
-def get_groq_llm():
-    """Return a ChatGroq instance for the configured GROQ_MODEL."""
-    if not settings.GROQ_API_KEY:
-        return None
-    try:
-        from langchain_groq import ChatGroq
-        return ChatGroq(
-            model=settings.GROQ_MODEL,
-            api_key=settings.GROQ_API_KEY,
-            temperature=0.3,
-            # Thinking counts towards this, and adding up a meal's calories takes a lot of it: with
-            # 1,024 half of the trial answers came back empty or cut off.
-            max_tokens=4000,
-        )
-    except Exception:
-        return None
-
-
 def get_openrouter_llm():
     """Return a ChatOpenAI instance for the configured OPENROUTER_MODEL."""
     if not settings.OPENROUTER_API_KEY:
-        logger.warning("OPENROUTER_API_KEY is not set: photos, meal text and the coach do not work.")
+        logger.warning("OPENROUTER_API_KEY is not set: the AI functions do not work.")
         return None
     try:
         from langchain_openai import ChatOpenAI

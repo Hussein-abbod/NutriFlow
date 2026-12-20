@@ -24,7 +24,7 @@ Tracking daily nutrition is often tedious, requiring users to manually search fo
 
 - **Web app (main client)** — `frontend/`: React 18, TypeScript (strict), Vite, PWA (vite-plugin-pwa / Workbox), React Router, TanStack Query, Zustand, react-hook-form + zod, Recharts, @zxing/browser (barcodes), CSS Modules with design tokens. Tests: Vitest, React Testing Library, MSW, Playwright.
 - **Backend** — `backend/`: Python, FastAPI, SQLAlchemy, Alembic, MySQL, LangChain, slowapi (rate limits). Tests: pytest.
-- **AI providers**: GPT-6.2 Sol through OpenRouter for photos, meal text and the coach; GPT-OSS 120B on Groq for the advice after a meal.
+- **AI providers**: GPT-6.2 Sol through OpenRouter for photos, meal text, the advice after a meal and the coach.
 - **Food data**: USDA FoodData Central (free public API).
 
 ## 🏗️ Architecture Flow
@@ -34,8 +34,7 @@ graph TD
     A -.->|later: same code in a Capacitor shell| N[Android / iOS apps]
     B --> C[(MySQL Database)]
     B --> D{AI & External APIs}
-    D -->|Meal advice| E[Groq GPT-OSS 120B]
-    D -->|Photos / meal text / coach| F[OpenRouter GPT-6.2 Sol]
+    D -->|Photos / meal text / meal advice / coach| F[OpenRouter GPT-6.2 Sol]
     D -->|Food & barcode lookup| G[USDA FoodData Central]
 ```
 
@@ -74,8 +73,7 @@ Important `.env` values (see `backend/.env.example` for all of them):
 | `CORS_ORIGINS` | Comma-separated web app origins, e.g. `http://localhost:5173` (never `*`) |
 | `REFRESH_COOKIE_SECURE` / `REFRESH_COOKIE_SAMESITE` | Refresh-cookie flags (`true` / `strict` by default) |
 | `USDA_API_KEY` | https://api.data.gov/signup (`DEMO_KEY` works with low limits) |
-| `GROQ_API_KEY` | https://console.groq.com/keys |
-| `OPENROUTER_API_KEY` | https://openrouter.ai/keys (photos, meal text and the coach; paid, so set a spending limit) |
+| `OPENROUTER_API_KEY` | https://openrouter.ai/keys (photos, meal text, meal advice and the coach; paid, so set a spending limit) |
 
 ### 3. Web app (Node 20+)
 ```bash
@@ -126,9 +124,9 @@ Auth, the AI endpoints and password changes are rate-limited.
 | --- | --- | --- |
 | Foods in a photo, a written meal or a coach message | GPT-6.2 Sol through OpenRouter (paid) | `OPENROUTER_MODEL` |
 | Coach answers | GPT-6.2 Sol through OpenRouter (paid) | `OPENROUTER_MODEL` |
-| Advice after a logged meal | GPT-OSS 120B on Groq | `GROQ_MODEL` |
+| Advice after a logged meal | GPT-6.2 Sol through OpenRouter (paid) | `OPENROUTER_MODEL` |
 
-GPT-6.2 Sol was chosen by comparing four models on photos and written meals with known values. The coach was not part of that test: it uses other prompts. In the test it cost about $0.25 per 100 photos and $0.16 per 100 written meals. Both models can be changed in `backend/.env`; the results below are only for the model above.
+GPT-6.2 Sol was chosen by comparing four models on photos and written meals with known values. The coach was not part of that test: it uses other prompts. In the test it cost about $0.25 per 100 photos and $0.16 per 100 written meals. The model can be changed in `backend/.env`; the results below are only for the model above.
 
 ## 📈 Results
 Measured on 100 photos and 100 written meals that were not used before (details and limits: [evaluation/tables/findings.md](evaluation/tables/findings.md)):

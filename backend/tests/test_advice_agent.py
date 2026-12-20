@@ -25,7 +25,7 @@ class FakeLLM:
 
 
 def advice(monkeypatch, llm, allergies=(), language="en") -> str:
-    monkeypatch.setattr(advice_agent, "get_groq_llm", lambda: llm)
+    monkeypatch.setattr(advice_agent, "get_openrouter_llm", lambda: llm)
     return advice_agent.generate_meal_advice(
         meal_type="lunch", food_items_summary="Rice (200g)", calories=260, protein=5, carbs=56, fat=1,
         remaining_calories=1740, remaining_protein=45, goal_type="lose_weight",

@@ -9,7 +9,7 @@ const backendPython = isWindows ? String.raw`venv\Scripts\python.exe` : 'venv/bi
 /**
  * E2E tests run against the REAL backend (FastAPI + MySQL from backend/.env) and the Vite
  * dev server, both started automatically. The backend entry point `tests.e2e_server` is the
- * real app with only USDA / Groq / OpenRouter replaced by fixed fake data (deterministic, free,
+ * real app with only USDA / OpenRouter replaced by fixed fake data (deterministic, free,
  * offline); see backend/tests/e2e_server.py.
  */
 export default defineConfig({
