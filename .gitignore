@@ -39,3 +39,6 @@ report/
 # Private notes (kept local, not published)
 /UPDATE.md
 /deploy/DEPLOYMENT.md
+
+# Evaluation of the app (kept local, not published)
+/evaluation/

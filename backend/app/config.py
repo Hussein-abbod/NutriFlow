@@ -37,7 +37,7 @@ class Settings(BaseSettings):
 
     # External API keys
     USDA_API_KEY: str = "DEMO_KEY"  # Free at: https://api.data.gov/signup
-    # The model of every AI function. Chosen for photos and meal text in evaluation/tables/findings.md.
+    # The model of every AI function. Chosen by a test on photos and meal text.
     OPENROUTER_API_KEY: str = ""
     OPENROUTER_MODEL: str = "openai/gpt-6.2-sol"
     OPENAI_API_KEY: str = ""

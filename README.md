@@ -129,7 +129,7 @@ Auth, the AI endpoints and password changes are rate-limited.
 GPT-6.2 Sol was chosen by comparing four models on photos and written meals with known values. The coach was not part of that test: it uses other prompts. In the test it cost about $0.25 per 100 photos and $0.16 per 100 written meals. The model can be changed in `backend/.env`; the results below are only for the model above.
 
 ## 📈 Results
-Measured on 100 photos and 100 written meals that were not used before (details and limits: [evaluation/tables/findings.md](evaluation/tables/findings.md)):
+Measured on 100 photos and 100 written meals that were not used before:
 
 | Mean calorie error per meal | Photos | Written meals |
 | --- | --- | --- |
