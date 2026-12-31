@@ -7,6 +7,7 @@ evaluation (`evaluation/`) sends the same ones to other models.
 """
 
 import json
+import math
 import re
 
 from langchain_core.messages import BaseMessage, HumanMessage, SystemMessage
@@ -61,7 +62,9 @@ TEXT_PROMPT = (
 )
 
 _JSON_LIST = re.compile(r"\[.*\]", re.DOTALL)
+# A food without a readable amount ("chicken") counts as 100 g, whatever unit the model gave.
 DEFAULT_QUANTITY = 100.0
+DEFAULT_UNIT = "g"
 
 
 class InvalidAnswerError(ValueError):
@@ -92,6 +95,17 @@ def _json_list(answer: str) -> list:
         raise InvalidAnswerError("The JSON list in the answer is broken.") from exc
 
 
+def amount_or_default(quantity: object, unit: object) -> tuple[float, str]:
+    """The model's amount, or 100 g when it gives none: 100 of its unit could be 100 pieces."""
+    try:
+        amount = float(quantity)
+    except (TypeError, ValueError):
+        return DEFAULT_QUANTITY, DEFAULT_UNIT
+    if not (math.isfinite(amount) and amount > 0):
+        return DEFAULT_QUANTITY, DEFAULT_UNIT
+    return amount, str(unit or DEFAULT_UNIT).strip().lower() or DEFAULT_UNIT
+
+
 def read_photo_answer(answer: str) -> list:
     """[{food_name, estimated_quantity, unit}], not validated yet. Raises InvalidAnswerError."""
     return _json_list(answer)
@@ -102,17 +116,13 @@ def read_text_answer(answer: str) -> list[dict]:
     foods = []
     for item in _json_list(answer):
         try:
-            name = str(item.get("food_name", "")).strip()
-            quantity = float(item.get("quantity", DEFAULT_QUANTITY))
-            unit = str(item.get("unit", "g")).lower().strip()
+            float(item.get("quantity") or 0)  # no amount is fine, "two" is not
         except (AttributeError, TypeError, ValueError) as exc:
             raise InvalidAnswerError("A food in the answer is not readable.") from exc
+        name = str(item.get("food_name") or "").strip()
         if name:
-            foods.append({
-                "food_name": name,
-                "quantity": quantity if quantity > 0 else DEFAULT_QUANTITY,
-                "unit": unit,
-            })
+            quantity, unit = amount_or_default(item.get("quantity"), item.get("unit"))
+            foods.append({"food_name": name, "quantity": quantity, "unit": unit})
     if not foods:
         raise InvalidAnswerError("The answer names no food.")
     return foods

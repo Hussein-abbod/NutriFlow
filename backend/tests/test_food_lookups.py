@@ -92,7 +92,7 @@ def test_ai_parse_keeps_valid_items_with_their_verified_portions(client, auth_he
     foods = response.json()
     assert [(f["food_name"], f["serving_size"], f["serving_unit"]) for f in foods] == [
         ("Egg, whole, raw", 2, "large egg"),
-        ("Milk, whole, 3.25% milkfat", 100, "cup"),
+        ("Milk, whole, 3.25% milkfat", 100, "g"),
         ("Bread, white, commercially prepared, toasted", 100, "g"),
     ]
 

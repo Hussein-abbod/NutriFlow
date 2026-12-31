@@ -96,6 +96,34 @@ def test_an_arabic_search_nobody_understands_finds_nothing(client, auth_headers,
     assert response.json() == []
 
 
+def ai_search(client, headers, query):
+    return client.post(
+        "/food-log/text",
+        json={"query": query, "meal_type": "lunch", "use_ai_parse": True},
+        headers={**headers, **ARABIC},
+    )
+
+
+def test_an_arabic_meal_is_searched_in_the_catalog_when_the_ai_fails(
+    client, auth_headers, monkeypatch, fake_translator
+):
+    monkeypatch.setattr(advice_agent, "get_openrouter_llm", lambda: None)
+    response = ai_search(client, auth_headers, "صدر دجاج")
+    assert response.status_code == 200, response.text
+    [food] = response.json()
+    assert (food["food_name"], food["food_name_ar"], food["calories"]) == (
+        "Chicken breast, cooked, roasted", CHICKEN_AR, 165)
+
+
+def test_an_unknown_arabic_meal_keeps_the_words_of_the_user(
+    client, auth_headers, monkeypatch, fake_translator
+):
+    monkeypatch.setattr(advice_agent, "get_openrouter_llm", lambda: None)
+    [food] = ai_search(client, auth_headers, "زقزق").json()
+    assert (food["food_name"], food["food_name_ar"], food["is_verified"]) == ("زقزق", None, False)
+    assert all(direction != "en-ar" for direction, _ in fake_translator)
+
+
 def test_searching_requires_auth(client):
     assert search(client, {}, "دجاج").status_code == 401
 

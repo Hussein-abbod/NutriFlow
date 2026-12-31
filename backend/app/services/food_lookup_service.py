@@ -20,6 +20,7 @@ from tenacity import RetryError
 from app.schemas.food_log import QUANTITY_MAX, FoodItemResult
 from app.models.food import Food
 from app.services import advice_agent, barcode_client, food_catalog_service, food_translation
+from app.services.food_recognition import amount_or_default
 from app.utils.arabic import has_arabic
 from app.utils.image_validation import decode_image
 from app.utils.language import Language
@@ -45,14 +46,6 @@ class ParsedFood:
     unit: str
 
 
-def _valid_quantity(value: object) -> float:
-    try:
-        quantity = float(value)
-    except (TypeError, ValueError):
-        return DEFAULT_SERVING_G
-    return quantity if 0 < quantity <= QUANTITY_MAX else DEFAULT_SERVING_G
-
-
 async def _from_external(call):
     """Await an external barcode call; network/5xx/retry failures become a clean 503."""
     try:
@@ -76,8 +69,10 @@ def _parsed_foods(raw_items: object, quantity_key: str) -> list[ParsedFood]:
         name = str(raw.get("food_name") or "").strip()[:FOOD_NAME_MAX]
         if not name:
             continue
-        unit = str(raw.get("unit") or "g").strip().lower()[:UNIT_MAX] or "g"
-        foods.append(ParsedFood(name=name, quantity=_valid_quantity(raw.get(quantity_key)), unit=unit))
+        quantity, unit = amount_or_default(raw.get(quantity_key), raw.get("unit"))
+        if quantity > QUANTITY_MAX:
+            quantity, unit = DEFAULT_SERVING_G, "g"
+        foods.append(ParsedFood(name=name, quantity=quantity, unit=unit[:UNIT_MAX]))
     return foods
 
 
@@ -86,18 +81,26 @@ def _with_arabic_names(db: Session, foods: list[Food], language: Language) -> No
         food_translation.fill_arabic_names(db, foods)
 
 
+def _search_words(db: Session, name: str) -> str:
+    """The catalog is English. A name is Arabic when the AI failed and the user's own text is used."""
+    return food_translation.english_query(db, name) if has_arabic(name) else name
+
+
 def _match_in_local_catalog(
     db: Session, foods: list[ParsedFood], language: Language
 ) -> list[FoodItemResult]:
     """Match every AI-named food in the local verified catalog; unknown foods keep 0 nutrients."""
     found = [
         food_catalog_service.search_local_foods(
-            db, parsed.name, limit=SIMILAR_FOODS if parsed.unit in HOUSEHOLD_UNITS else 1)
+            db, _search_words(db, parsed.name), limit=SIMILAR_FOODS if parsed.unit in HOUSEHOLD_UNITS else 1)
         for parsed in foods
     ]
     matches = [next(iter(similar), None) for similar in found]
     _with_arabic_names(db, [food for food in matches if food is not None], language)
-    unmatched = [parsed.name for parsed, food in zip(foods, matches) if food is None]
+    unmatched = [
+        parsed.name for parsed, food in zip(foods, matches)
+        if food is None and not has_arabic(parsed.name)
+    ]
     unmatched_ar = (
         food_translation.arabic_names(db, unmatched) if language == "ar" and unmatched else {}
     )

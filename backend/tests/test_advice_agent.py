@@ -132,6 +132,15 @@ def test_text_answer(monkeypatch):
     ]
 
 
+@pytest.mark.parametrize("amount", ['"quantity": null, "unit": null', '"quantity": null, "unit": "piece"', '"unit": "piece"',
+                                    '"quantity": 0, "unit": "cup"'])
+def test_a_food_without_an_amount_is_100_g(amount):
+    answer = f'[{{"food_name": "chicken, cooked", {amount}}}]'
+    assert food_recognition.read_text_answer(answer) == [
+        {"food_name": "chicken, cooked", "quantity": 100.0, "unit": "g"}
+    ]
+
+
 @pytest.mark.parametrize("llm", [None, FakeLLM("sorry"), FakeLLM("[]"), FakeLLM(error=RuntimeError("down"))])
 def test_unreadable_text_becomes_one_food(monkeypatch, llm):
     monkeypatch.setattr(advice_agent, "get_openrouter_llm", lambda: llm)
