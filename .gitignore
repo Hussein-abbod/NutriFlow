@@ -42,3 +42,9 @@ report/
 
 # Evaluation of the app (kept local, not published)
 /evaluation/
+
+# Local tooling (kept local, not published)
+/CLAUDE.md
+/AGENTS.md
+/run.bat
+/run_phone.bat
