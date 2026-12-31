@@ -66,26 +66,35 @@ _HINT_STOP = frozenset(
         "eat", "eating", "meal", "meals", "food", "foods", "good", "best", "today",
         "calories", "protein", "carbs", "diet", "weight", "lose", "gain", "much", "many",
         "with", "from", "that", "this", "discuss", "advice", "want", "wants", "user",
+        "how", "left", "for", "after", "and", "the", "are", "can", "will", "had", "has", "some", "more",
+        "breakfast", "lunch", "dinner", "snack", "tonight", "tomorrow", "now", "please", "instead",
+        "better", "than", "versus", "between", "compared", "healthy", "give",
     }
 )
+HINT_FOODS = 3
+
+
+def _foods_in(message: str) -> list[str]:
+    """
+    The foods a message may be about. Words that stand together are one food, so "150 g of roasted
+    chicken breast" is looked up as chicken breast and not as any roasted chicken.
+    """
+    foods: list[list[str]] = [[]]
+    for raw in message.split():
+        word = raw.strip(".,!?;:\"'()").lower()
+        if len(word) >= 3 and word.isalpha() and word not in _HINT_STOP:
+            foods[-1].append(word)
+            if raw[-1].isalpha():
+                continue
+        foods.append([])
+    return [" ".join(words) for words in foods if words][:HINT_FOODS]
 
 
 def _catalog_context(db: Session, query_hint: str | None, allergies: list[str]) -> str:
-    if not query_hint:
-        return ""
-    words = [
-        w.strip(".,!?;:\"'()").lower()
-        for w in query_hint.split()
-        if len(w.strip(".,!?;:\"'()")) >= 3
-    ]
-    keywords = [w for w in words if w.isalpha() and w not in _HINT_STOP][:3]
-    if not keywords:
-        return ""
-
     seen_ids: set[int] = set()
     lines: list[str] = []
-    for kw in keywords:
-        for food in food_catalog_service.search_local_foods(db, kw, limit=2):
+    for name in _foods_in(query_hint or ""):
+        for food in food_catalog_service.search_local_foods(db, name, limit=2):
             if food.id in seen_ids or not food.is_verified:
                 continue
             if allergy_guard.food_has_allergen(f"{food.name} {food.search_text or ''}", allergies):

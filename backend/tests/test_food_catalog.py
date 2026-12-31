@@ -364,3 +364,15 @@ def test_coach_context_includes_verified_foods_and_respects_allergies(db_session
     assert "VERIFIED CATALOG REFERENCE:" in context
     assert "Chicken breast, cooked, roasted" in context
     assert "Milk, whole" not in context
+
+@pytest.mark.parametrize(
+    ("message", "foods"),
+    [
+        ("How many calories are left if I have 150 g of roasted chicken breast for dinner?", ["roasted chicken breast"]),
+        ("Is grilled salmon better than white rice?", ["grilled salmon", "white rice"]),
+        ("a banana, an apple or greek yogurt", ["banana", "apple", "greek yogurt"]),
+        ("What should I eat today?", []),
+    ],
+)
+def test_coach_looks_up_whole_food_names(message, foods):
+    assert coach_agent._foods_in(message) == foods
